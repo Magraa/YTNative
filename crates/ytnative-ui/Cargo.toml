@@ -1,0 +1,28 @@
+[package]
+name = "ytnative-ui"
+description = "YTNative's views, drawn with egui from the application's state"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+demo = []
+
+[dependencies]
+ytnative-app.workspace = true
+ytnative-appearance.workspace = true
+ytnative-core.workspace = true
+ytnative-desktop.workspace = true
+ytnative-i18n.workspace = true
+ytnative-logic.workspace = true
+ytnative-mpv.workspace = true
+ytnative-storage.workspace = true
+ytnative-youtube.workspace = true
+egui.workspace = true
+fastframe-scroll.workspace = true
+jiff.workspace = true
+
+[lints]
+workspace = true

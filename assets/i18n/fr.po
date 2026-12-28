@@ -1,0 +1,2456 @@
+# YTNative French translations. GPL-3.0-only.
+msgid ""
+msgstr ""
+"Project-Id-Version: YTNative\n"
+"PO-Revision-Date: 2026-10-20 00:00+0000\n"
+"Last-Translator: YTNative contributors\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid " · left at {time}"
+msgstr " · arrêté à {time}"
+
+msgid ", next check in {minutes} min"
+msgstr ", prochaine vérification dans {minutes} min"
+
+msgid "...more"
+msgstr "...plus"
+
+msgid "1 comment"
+msgstr "1 commentaire"
+
+msgid "1 reply"
+msgstr "1 réponse"
+
+msgid "4–20 minutes"
+msgstr "De 4 à 20 minutes"
+
+msgid "A channel"
+msgstr "Une chaîne"
+
+msgid "A subscriptions row exceeds 1 MiB."
+msgstr "Une ligne d'abonnements dépasse 1 Mio."
+
+msgid "About"
+msgstr "À propos"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Account name"
+msgstr "Nom du compte"
+
+msgid "Accounts"
+msgstr "Comptes"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Add an account"
+msgstr "Ajouter un compte"
+
+msgid "Add an account below"
+msgstr "Ajoutez un compte ci-dessous"
+
+msgid "Add to queue"
+msgstr "Ajouter à la file d'attente"
+
+msgid "Added"
+msgstr "Ajouté"
+
+msgid "Added to queue"
+msgstr "Ajouté à la file d'attente"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Adds channels from a Takeout subscriptions.csv to this device"
+msgstr "Ajoute à cet appareil les chaînes issues du fichier subscriptions.csv de Takeout"
+
+msgid "Alerts are off"
+msgstr "Les alertes sont désactivées"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "Another browser or profile"
+msgstr "Autre navigateur ou profil"
+
+msgid "Any duration"
+msgstr "Toutes durées"
+
+msgid "Any time"
+msgstr "Toutes dates"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "At the end of a video, the next one starts after a countdown: first the queue, then the source list, then related videos."
+msgstr "À la fin d'une vidéo, la suivante démarre après un compte à rebours : d'abord la file d'attente, puis la liste source, puis les vidéos suggérées."
+
+msgid "Auto"
+msgstr "Automatique"
+
+msgid "Auto (up to {resolution}p)"
+msgstr "Automatique (jusqu'à {resolution}p)"
+
+msgid "Auto · {resolution}"
+msgstr "Automatique · {resolution}"
+
+msgid "Automatic"
+msgstr "Automatique"
+
+msgid "Automatic uses YTNative's dark theme."
+msgstr "Le mode automatique utilise le thème sombre de YTNative."
+
+msgid "Autoplay"
+msgstr "Lecture automatique"
+
+msgid "Back (Alt+←)"
+msgstr "Retour (Alt+←)"
+
+msgid "Back / forward"
+msgstr "Reculer / avancer"
+
+msgid "Back / forward 10 s"
+msgstr "Reculer / avancer de 10 s"
+
+msgid "Back / forward 5 s"
+msgstr "Reculer / avancer de 5 s"
+
+msgid "Back to live"
+msgstr "Revenir au direct"
+
+msgid "Back to the video"
+msgstr "Revenir à la vidéo"
+
+msgid "Before you sign in"
+msgstr "Avant de vous connecter"
+
+msgid "By the creator"
+msgstr "Par le créateur"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Caption appearance"
+msgstr "Apparence des sous-titres"
+
+msgid "Captions"
+msgstr "Sous-titres"
+
+msgid "Captions (c)"
+msgstr "Sous-titres (c)"
+
+msgid "Captions off"
+msgstr "Sous-titres désactivés"
+
+msgid "Captions on"
+msgstr "Sous-titres activés"
+
+msgid "Channel tabs"
+msgstr "Onglets de la chaîne"
+
+msgid "Channels"
+msgstr "Chaînes"
+
+msgid "Chapters"
+msgstr "Chapitres"
+
+msgid "Chapters (Option on Mac)"
+msgstr "Chapitres (Option sur Mac)"
+
+msgid "Check every"
+msgstr "Vérifier toutes les"
+
+msgid "Check for new uploads"
+msgstr "Vérifier les nouvelles vidéos"
+
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+msgid "Checked at {time}"
+msgstr "Vérifié à {time}"
+
+msgid "Checks the same sources as Home. YouTube's notifications have no API, so the app watches subscribed channels instead."
+msgstr "Vérifie les mêmes sources que l'accueil. Les notifications YouTube n'ayant pas d'API, l'application surveille directement les chaînes suivies."
+
+msgid "Choose the cookies.txt exported from YouTube"
+msgstr "Choisissez le fichier cookies.txt exporté depuis YouTube"
+
+msgid "Choose the language used by the interface."
+msgstr "Choisissez la langue de l'interface."
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Clear history"
+msgstr "Effacer l'historique"
+
+msgid "Clear this device's history and resume positions"
+msgstr "Effacer l'historique et les positions de reprise de cet appareil"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Close and pause"
+msgstr "Fermer et mettre en pause"
+
+msgid "Close details"
+msgstr "Fermer les détails"
+
+msgid "Close or go back"
+msgstr "Fermer ou revenir en arrière"
+
+msgid "Comment animation"
+msgstr "Animation du commentaire"
+
+msgid "Comment image"
+msgstr "Image du commentaire"
+
+msgid "Comments"
+msgstr "Commentaires"
+
+msgid "Community thumbnails (DeArrow — sends video ID)"
+msgstr "Miniatures de la communauté (DeArrow — envoie l'ID de la vidéo)"
+
+msgid "Community titles (DeArrow)"
+msgstr "Titres de la communauté (DeArrow)"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Copy link"
+msgstr "Copier le lien"
+
+msgid "Copy video URL"
+msgstr "Copier l'URL de la vidéo"
+
+msgid "Copy video URL at current time"
+msgstr "Copier l'URL de la vidéo avec le minutage actuel"
+
+msgid "Could not change the playlist: {error}"
+msgstr "Impossible de modifier la playlist : {error}"
+
+msgid "Could not check for uploads: {error}"
+msgstr "Impossible de vérifier les nouvelles vidéos : {error}"
+
+msgid "Could not complete the YouTube request. Retry."
+msgstr "Impossible de terminer la requête YouTube. Réessayez."
+
+msgid "Could not verify YouTube's certificate. Check the system date and any proxy or antivirus inspecting HTTPS, then retry."
+msgstr "Impossible de vérifier le certificat de YouTube. Vérifiez la date du système et tout proxy ou antivirus qui inspecte le HTTPS, puis réessayez."
+
+msgid "Could not import this Takeout file."
+msgstr "Impossible d'importer ce fichier Takeout."
+
+msgid "Could not load image · Retry"
+msgstr "Impossible de charger l'image · Réessayer"
+
+msgid "Could not load the next playlist videos. Use Next to retry."
+msgstr "Impossible de charger les vidéos suivantes de la playlist. Utilisez Suivant pour réessayer."
+
+msgid "Could not load the transcript."
+msgstr "Impossible de charger la transcription."
+
+msgid "Could not load the transcript. Try again."
+msgstr "Impossible de charger la transcription. Réessayez."
+
+msgid "Could not merge this Takeout file."
+msgstr "Impossible de fusionner ce fichier Takeout."
+
+msgid "Could not open this Takeout file."
+msgstr "Impossible d'ouvrir ce fichier Takeout."
+
+msgid "Could not play this video. The player did not identify the cause. Try reopening the video."
+msgstr "Impossible de lire cette vidéo. Le lecteur n'a pas pu identifier la cause. Essayez de rouvrir la vidéo."
+
+msgid "Could not rate the video: {error}"
+msgstr "Impossible d'évaluer la vidéo : {error}"
+
+msgid "Could not read the transcript."
+msgstr "Impossible de lire la transcription."
+
+msgid "Could not read this file (64 MiB limit)."
+msgstr "Impossible de lire ce fichier (limite de 64 Mio)."
+
+msgid "Could not read this history file. Check its JSON format and the 64 MiB size limit."
+msgstr "Impossible de lire ce fichier d'historique. Vérifiez son format JSON et la limite de taille de 64 Mio."
+
+msgid "Could not read this subscriptions file (64 MiB limit)."
+msgstr "Impossible de lire ce fichier d'abonnements (limite de 64 Mio)."
+
+msgid "Could not save the library: {error}"
+msgstr "Impossible d'enregistrer la bibliothèque : {error}"
+
+msgid "Could not save the settings: {error}"
+msgstr "Impossible d'enregistrer les paramètres : {error}"
+
+msgid "Could not start the YouTube session."
+msgstr "Impossible de démarrer la session YouTube."
+
+msgid "Country"
+msgstr "Pays"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Dark background"
+msgstr "Arrière-plan sombre"
+
+msgid "Default view (t)"
+msgstr "Vue par défaut (t)"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Description and comments"
+msgstr "Description et commentaires"
+
+msgid "Desktop notifications"
+msgstr "Notifications sur le bureau"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Disliked"
+msgstr "Je n'aime pas"
+
+msgid "Drag to reorder"
+msgstr "Glisser pour réorganiser"
+
+msgid "Earlier"
+msgstr "Plus tôt"
+
+msgid "Enter the profile folder (\"Profile 2\" in Chromium and similar browsers, \"xxxx.default-release\" in Firefox). Leave blank for the default profile. On Linux, Chromium, Chrome, Brave and similar browsers encrypt cookies using the desktop keyring, which needs Python secretstorage (python-secretstorage on Arch)."
+msgstr "Indiquez le dossier du profil (« Profile 2 » dans Chromium et similaires, « xxxx.default-release » dans Firefox). Laissez vide pour le profil par défaut. Sous Linux, Chromium, Chrome, Brave et similaires chiffrent les cookies avec le trousseau du bureau, qui nécessite Python secretstorage (python-secretstorage sur Arch)."
+
+msgid "Exit full screen"
+msgstr "Quitter le plein écran"
+
+msgid "Exit full screen (f)"
+msgstr "Quitter le plein écran (f)"
+
+msgid "First / last item"
+msgstr "Premier / dernier élément"
+
+msgid "Focus search"
+msgstr "Activer la recherche"
+
+msgid "Follow this channel on this device: its videos join your feed"
+msgstr "Suivre sur cet appareil : ses vidéos rejoignent votre flux"
+
+msgid "Follow video"
+msgstr "Suivre la vidéo"
+
+msgid "For you"
+msgstr "Pour vous"
+
+msgid "Forgets the session on this computer. The account stays listed."
+msgstr "Oublie la session sur cet ordinateur. Le compte reste dans la liste."
+
+msgid "Forward (Alt+→)"
+msgstr "Avancer (Alt+→)"
+
+msgid "Full screen"
+msgstr "Plein écran"
+
+msgid "Full screen (f)"
+msgstr "Plein écran (f)"
+
+msgid "GIF paused to save memory · Play"
+msgstr "GIF en pause pour économiser la mémoire · Lire"
+
+msgid "Handle"
+msgstr "Identifiant"
+
+msgid "Hearted by the creator"
+msgstr "Cœur ajouté par le créateur"
+
+msgid "Helps preserve your browser session, which YouTube can change:\n1. Open a private window and sign in to youtube.com.\n2. Export cookies with an extension such as \"Get cookies.txt LOCALLY\".\n3. Close the private window without signing out."
+msgstr "Aide à préserver votre session de navigateur, que YouTube peut modifier :\n1. Ouvrez une fenêtre de navigation privée et connectez-vous à youtube.com.\n2. Exportez les cookies avec une extension telle que « Get cookies.txt LOCALLY ».\n3. Fermez la fenêtre privée sans vous déconnecter."
+
+msgid "Hide replies"
+msgstr "Masquer les réponses"
+
+msgid "Hide transcript"
+msgstr "Masquer la transcription"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "I dislike this"
+msgstr "Je n'aime pas"
+
+msgid "I like this"
+msgstr "J'aime"
+
+msgid "Image / GIF unavailable · Retry"
+msgstr "Image / GIF indisponible · Réessayer"
+
+msgid "Image data invalid · Retry"
+msgstr "Données d'image non valides · Réessayer"
+
+msgid "Image exceeds safety limits · Retry"
+msgstr "L'image dépasse les limites de sécurité · Réessayer"
+
+msgid "Image removed or unavailable · Retry"
+msgstr "Image supprimée ou indisponible · Réessayer"
+
+msgid "Image temporarily limited · Retry later"
+msgstr "Image temporairement limitée · Réessayer plus tard"
+
+msgid "Image unavailable · Retry source"
+msgstr "Image indisponible · Réinterroger la source"
+
+msgid "Import from Google Takeout"
+msgstr "Importer depuis Google Takeout"
+
+msgid "Import from Takeout"
+msgstr "Importer depuis Takeout"
+
+msgid "Imported {subscriptions} new subscriptions and {history} new videos of history."
+msgstr "{subscriptions} nouveaux abonnements et {history} nouvelles vidéos d'historique ont été importés."
+
+msgid "Install python-secretstorage, unlock the desktop keyring, and retry browser sign-in."
+msgstr "Installez python-secretstorage, déverrouillez le trousseau de clés du bureau et réessayez la connexion."
+
+msgid "Interaction reminder skipped"
+msgstr "Rappel d'interaction ignoré"
+
+msgid "Interface font"
+msgstr "Police de l'interface"
+
+msgid "Joined"
+msgstr "A rejoint le"
+
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
+
+msgid "Keyboard shortcuts (? / F1)"
+msgstr "Raccourcis clavier (? / F1)"
+
+msgid "LIVE"
+msgstr "EN DIRECT"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Last hour"
+msgstr "Dernière heure"
+
+msgid "Latest"
+msgstr "Plus récents"
+
+msgid "Leave blank to use the profile name"
+msgstr "Laissez vide pour utiliser le nom du profil"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Liked"
+msgstr "J'aime"
+
+msgid "Liked videos"
+msgstr "Vidéos « J'aime »"
+
+msgid "Link copied"
+msgstr "Lien copié"
+
+msgid "Link copied (demo)"
+msgstr "Lien copié (démo)"
+
+msgid "Links"
+msgstr "Liens"
+
+msgid "Live"
+msgstr "En direct"
+
+msgid "Live now"
+msgstr "En direct"
+
+msgid "Load more"
+msgstr "Charger plus"
+
+msgid "Load next videos / retry (Shift+N)"
+msgstr "Charger les vidéos suivantes / réessayer (Maj+N)"
+
+msgid "Loading GIF…"
+msgstr "Chargement du GIF…"
+
+msgid "Loading image…"
+msgstr "Chargement de l'image…"
+
+msgid "Loading next videos…"
+msgstr "Chargement des vidéos suivantes…"
+
+msgid "Loading palettes…"
+msgstr "Chargement des palettes…"
+
+msgid "Loading {what}…"
+msgstr "Chargement de {what}…"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "Loop video"
+msgstr "Lire en boucle"
+
+msgid "Mark all as seen"
+msgstr "Tout marquer comme vu"
+
+msgid "Members only"
+msgstr "Réservé aux membres"
+
+msgid "Miniplayer"
+msgstr "Mini-lecteur"
+
+msgid "Miniplayer (i)"
+msgstr "Mini-lecteur (i)"
+
+msgid "More actions"
+msgstr "Plus d'actions"
+
+msgid "More info"
+msgstr "Plus d'informations"
+
+msgid "Move down"
+msgstr "Descendre"
+
+msgid "Move up"
+msgstr "Monter"
+
+msgid "Mute"
+msgstr "Couper le son"
+
+msgid "Mute (m)"
+msgstr "Couper le son (m)"
+
+msgid "Muted"
+msgstr "Son coupé"
+
+msgid "Name (optional)"
+msgstr "Nom (facultatif)"
+
+msgid "New videos from subscribed channels appear here"
+msgstr "Les nouvelles vidéos de vos chaînes suivies apparaîtront ici"
+
+msgid "Next (Shift+N)"
+msgstr "Suivant (Maj+N)"
+
+msgid "Next / previous"
+msgstr "Suivant / précédent"
+
+msgid "Next Short (↓)"
+msgstr "Short suivant (↓)"
+
+msgid "Next account"
+msgstr "Compte suivant"
+
+msgid "Next item"
+msgstr "Élément suivant"
+
+msgid "Next video"
+msgstr "Vidéo suivante"
+
+msgid "Next: {title} (Shift+N)"
+msgstr "Suivant : {title} (Maj+N)"
+
+msgid "No accounts"
+msgstr "Aucun compte"
+
+msgid "No captions"
+msgstr "Aucun sous-titre"
+
+msgid "No channel speeds saved."
+msgstr "Aucune vitesse enregistrée par chaîne."
+
+msgid "No channels found"
+msgstr "Aucune chaîne trouvée"
+
+msgid "No comments yet"
+msgstr "Aucun commentaire pour le moment"
+
+msgid "No content in {tab}"
+msgstr "Aucun contenu dans {tab}"
+
+msgid "No playlists"
+msgstr "Aucune playlist"
+
+msgid "No playlists found"
+msgstr "Aucune playlist trouvée"
+
+msgid "No results"
+msgstr "Aucun résultat"
+
+msgid "No session is kept on this computer any more."
+msgstr "Plus aucune session n'est conservée sur cet ordinateur."
+
+msgid "No supported browser was found on this computer."
+msgstr "Aucun navigateur pris en charge n'a été trouvé sur cet ordinateur."
+
+msgid "No video matches this filter"
+msgstr "Aucune vidéo ne correspond à ce filtre"
+
+msgid "No video on this channel matches “{query}”"
+msgstr "Aucune vidéo sur cette chaîne ne correspond à « {query} »"
+
+msgid "No video up next"
+msgstr "Aucune vidéo à suivre"
+
+msgid "No videos found in history"
+msgstr "Aucune vidéo trouvée dans l'historique"
+
+msgid "No videos in this playlist"
+msgstr "Aucune vidéo dans cette playlist"
+
+msgid "Nobody has commented on this video."
+msgstr "Personne n'a encore commenté cette vidéo."
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Not checked yet"
+msgstr "Pas encore vérifié"
+
+msgid "Nothing from your subscriptions yet"
+msgstr "Aucune nouveauté de vos abonnements pour le moment"
+
+msgid "Nothing here"
+msgstr "Rien ici"
+
+msgid "Nothing new"
+msgstr "Rien de nouveau"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Notifications: {count} new"
+msgstr "Notifications : {count} nouvelles"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Oldest"
+msgstr "Plus anciennes"
+
+msgid "On"
+msgstr "Activé"
+
+msgid "Only the first 128 palettes in the folder are listed."
+msgstr "Seules les 128 premières palettes du dossier sont répertoriées."
+
+msgid "Open channel"
+msgstr "Ouvrir la chaîne"
+
+msgid "Open chapters"
+msgstr "Ouvrir les chapitres"
+
+msgid "Open in browser"
+msgstr "Ouvrir dans le navigateur"
+
+msgid "Open item"
+msgstr "Ouvrir l'élément"
+
+msgid "Open notifications"
+msgstr "Ouvrir les notifications"
+
+msgid "Or a cookies.txt file"
+msgstr "Ou un fichier cookies.txt"
+
+msgid "Original title: {title}"
+msgstr "Titre d'origine : {title}"
+
+msgid "Over 20 minutes"
+msgstr "Plus de 20 minutes"
+
+msgid "Palettes are JSON files in {path}"
+msgstr "Les palettes sont des fichiers JSON situés dans {path}"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Pause (k)"
+msgstr "Pause (k)"
+
+msgid "Pause GIF"
+msgstr "Mettre le GIF en pause"
+
+msgid "Picked from videos related to what you watched"
+msgstr "Sélectionné parmi les vidéos associées à ce que vous avez regardé"
+
+msgid "Pinned"
+msgstr "Épinglé"
+
+msgid "Play"
+msgstr "Lire"
+
+msgid "Play (k)"
+msgstr "Lire (k)"
+
+msgid "Play GIF"
+msgstr "Lire le GIF"
+
+msgid "Play GIF · pause another animation"
+msgstr "Lire le GIF · suspendre une autre animation"
+
+msgid "Play all"
+msgstr "Tout lire"
+
+msgid "Play next"
+msgstr "Lire ensuite"
+
+msgid "Play now"
+msgstr "Lire maintenant"
+
+msgid "Play or pause"
+msgstr "Lire ou mettre en pause"
+
+msgid "Play/pause in miniplayer"
+msgstr "Lire/pause dans le mini-lecteur"
+
+msgid "Playback"
+msgstr "Lecture"
+
+msgid "Per-channel playback speeds"
+msgstr "Vitesses de lecture par chaîne"
+
+msgid "Playback speed"
+msgstr "Vitesse de lecture"
+
+msgid "Playback was interrupted after the video loaded. The player did not identify the cause; the connection or stream link may no longer be valid. Try reopening the video."
+msgstr "La lecture a été interrompue après le chargement de la vidéo. Le lecteur n'a pas identifié la cause ; la connexion ou le flux peuvent être expirés. Essayez de rouvrir la vidéo."
+
+msgid "Playing next"
+msgstr "À suivre"
+
+msgid "Playlists"
+msgstr "Playlists"
+
+msgid "Popular"
+msgstr "Populaires"
+
+msgid "Preview only · Retry"
+msgstr "Aperçu uniquement · Réessayer"
+
+msgid "Previous / next frame"
+msgstr "Image précédente / suivante"
+
+msgid "Previous Short (↑)"
+msgstr "Short précédent (↑)"
+
+msgid "Previous item"
+msgstr "Élément précédent"
+
+msgid "Previous video"
+msgstr "Vidéo précédente"
+
+msgid "Profile folder"
+msgstr "Dossier du profil"
+
+msgid "Quality"
+msgstr "Qualité"
+
+msgid "Queue"
+msgstr "File d'attente"
+
+msgid "Rating"
+msgstr "Évaluation"
+
+msgid "Read more"
+msgstr "Lire plus"
+
+msgid "Recommended by YouTube for your account"
+msgstr "Recommandé par YouTube pour votre compte"
+
+msgid "Refresh page"
+msgstr "Actualiser la page"
+
+msgid "Related"
+msgstr "Suggestions"
+
+msgid "Relevance"
+msgstr "Pertinence"
+
+msgid "Remember for this channel"
+msgstr "Mémoriser pour cette chaîne"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid "Remove from Watch later"
+msgstr "Retirer de « À regarder plus tard »"
+
+msgid "Remove from queue"
+msgstr "Retirer de la file d'attente"
+
+msgid "Remove from this device's history"
+msgstr "Retirer de l'historique de cet appareil"
+
+msgid "Remove “{name}”?"
+msgstr "Supprimer « {name} » ?"
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Replay GIF"
+msgstr "Rejouer le GIF"
+
+msgid "Replaces clickbait video titles with community titles from DeArrow. Requests to sponsor.ajay.app send only the first four hex digits of a hash of the video ID, not the full ID; hover a replaced title to see the original."
+msgstr "Remplace les titres accrocheurs par des titres de la communauté DeArrow. Les requêtes vers sponsor.ajay.app n’envoient que les quatre premiers chiffres hexadécimaux d’un hachage de l’identifiant de la vidéo, pas l’identifiant complet. Survolez un titre remplacé pour voir l’original."
+
+msgid "Replaces video thumbnails with community thumbnails from DeArrow. Sends each video's ID directly to dearrow-thumb.ajay.app; thumbnails stay in memory only and are never saved to disk."
+msgstr "Remplace les miniatures vidéo par des miniatures de la communauté DeArrow. Envoie l'ID de chaque vidéo directement à dearrow-thumb.ajay.app ; les miniatures restent uniquement en mémoire et ne sont jamais enregistrées sur le disque."
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save videos from their page"
+msgstr "Enregistrez des vidéos depuis leur page"
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Search (Enter)"
+msgstr "Rechercher (Entrée)"
+
+msgid "Search for a channel"
+msgstr "Rechercher une chaîne"
+
+msgid "Search for a playlist"
+msgstr "Rechercher une playlist"
+
+msgid "Scroll page"
+msgstr "Faire défiler la page"
+
+msgid "Search for a video, channel or playlist"
+msgstr "Rechercher une vidéo, une chaîne ou une playlist"
+
+msgid "Search or open link"
+msgstr "Rechercher ou ouvrir un lien"
+
+msgid "Search or paste a link"
+msgstr "Rechercher ou coller un lien"
+
+msgid "Search results"
+msgstr "Résultats de recherche"
+
+msgid "Search this channel"
+msgstr "Rechercher sur cette chaîne"
+
+msgid "Search this device's history"
+msgstr "Rechercher dans l'historique de cet appareil"
+
+msgid "Search transcript"
+msgstr "Rechercher dans la transcription"
+
+msgid "Search: {query}"
+msgstr "Recherche : {query}"
+
+msgid "Seek to 0–90%"
+msgstr "Naviguer de 0 à 90 %"
+
+msgid "Segment skipped"
+msgstr "Segment ignoré"
+
+msgid "Self-promotion skipped"
+msgstr "Auto-promotion ignorée"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Shorts"
+msgstr "Shorts"
+
+msgid "Show less"
+msgstr "Moins"
+
+msgid "Show this list"
+msgstr "Afficher cette liste"
+
+msgid "Show transcript"
+msgstr "Afficher la transcription"
+
+msgid "Shows a desktop notification for each new video found."
+msgstr "Affiche une notification sur le bureau pour chaque nouvelle vidéo trouvée."
+
+msgid "Sidebar"
+msgstr "Volet latéral"
+
+msgid "Sidebar (b)"
+msgstr "Volet latéral (b)"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Sign in to rate"
+msgstr "Connectez-vous pour évaluer"
+
+msgid "Sign in to rate videos"
+msgstr "Connectez-vous pour évaluer les vidéos"
+
+msgid "Sign in to save to the account's playlists"
+msgstr "Connectez-vous pour enregistrer dans les playlists du compte"
+
+msgid "Sign in to youtube.com in your browser, then select its profile here. YTNative reads that profile's YouTube session through yt-dlp and reads it again when it expires."
+msgstr "Connectez-vous à youtube.com dans votre navigateur, puis sélectionnez son profil ici. YTNative lit la session YouTube de ce profil via yt-dlp et la relit lorsqu'elle expire."
+
+msgid "Sign in with cookies.txt"
+msgstr "Se connecter avec cookies.txt"
+
+msgid "Sign in with your browser"
+msgstr "Se connecter avec votre navigateur"
+
+msgid "Sign in with {browser}"
+msgstr "Se connecter avec {browser}"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Signing in"
+msgstr "Connexion en cours"
+
+msgid "Signing in…"
+msgstr "Connexion en cours…"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Skip sponsors (SponsorBlock)"
+msgstr "Ignorer les sponsors (SponsorBlock)"
+
+msgid "Skip {segment}"
+msgstr "Ignorer {segment}"
+
+msgid "Skips sponsors and offers to skip intros, credits and other segments marked by the SponsorBlock community. Requests to sponsor.ajay.app use a hash prefix matching thousands of videos."
+msgstr "Ignore les sponsors et propose d'ignorer les introductions, génériques et autres segments identifiés par la communauté SponsorBlock. Les requêtes vers sponsor.ajay.app utilisent un préfixe de hachage partagé par des milliers de vidéos."
+
+msgid "Sound"
+msgstr "Son"
+
+msgid "Space"
+msgstr "Espace"
+
+msgid "Space / k"
+msgstr "Espace / k"
+
+msgid "Speed 2×"
+msgstr "Vitesse 2×"
+
+msgid "Sponsor skipped"
+msgstr "Sponsor ignoré"
+
+msgid "Start / end"
+msgstr "Début / fin"
+
+msgid "Start at {time}"
+msgstr "Démarrer à {time}"
+
+msgid "Subscribe"
+msgstr "S'abonner"
+
+msgid "Subscribe from a video's page or import a Takeout"
+msgstr "Abonnez-vous depuis la page d'une vidéo ou importez un fichier Takeout"
+
+msgid "Subscribe to channels to fill your feed"
+msgstr "Abonnez-vous à des chaînes pour alimenter votre flux"
+
+msgid "Subscribed"
+msgstr "Abonné"
+
+msgid "Subscribers"
+msgstr "Abonnés"
+
+msgid "Subscriptions"
+msgstr "Abonnements"
+
+msgid "Subscriptions, history and Watch later also work on this computer alone. To import them from Google Takeout, select YouTube and YouTube Music, choose JSON for history, then import subscriptions.csv and watch-history.json."
+msgstr "Les abonnements, l'historique et « À regarder plus tard » fonctionnent aussi localement sur cet ordinateur. Pour les importer depuis Google Takeout, sélectionnez YouTube et YouTube Music, choisissez le format JSON pour l'historique, puis importez subscriptions.csv et watch-history.json."
+
+msgid "Switch"
+msgstr "Changer"
+
+msgid "System (default)"
+msgstr "Système (par défaut)"
+
+msgid "Takeout subscriptions or history"
+msgstr "Abonnements ou historique Takeout"
+
+msgid "That name is already used"
+msgstr "Ce nom est déjà utilisé"
+
+msgid "The account was removed, but its session could not be deleted from the keyring: {error}"
+msgstr "Le compte a été supprimé, mais sa session n'a pas pu être effacée du trousseau de clés : {error}"
+
+msgid "The account's Watch later"
+msgstr "« À regarder plus tard » du compte"
+
+msgid "The account's liked videos"
+msgstr "Vidéos « J'aime » du compte"
+
+msgid "The account's playlists"
+msgstr "Playlists du compte"
+
+msgid "The account's subscriptions"
+msgstr "Abonnements du compte"
+
+msgid "The account's watch history"
+msgstr "Historique des vidéos regardées du compte"
+
+msgid "The font that draws the interface. System uses your desktop's own."
+msgstr "La police qui dessine l'interface. « Système » utilise celle de votre bureau."
+
+msgid "The history file has invalid or oversized trailing data."
+msgstr "Le fichier d'historique contient des données finales non valides ou trop volumineuses."
+
+msgid "The library changed while importing. Retry the import to keep your latest changes."
+msgstr "La bibliothèque a été modifiée pendant l'importation. Réessayez pour conserver vos dernières modifications."
+
+msgid "The palettes could not be listed."
+msgstr "Impossible d'énumérer les palettes."
+
+msgid "The received transcript is invalid."
+msgstr "La transcription reçue n'est pas valide."
+
+msgid "The request timed out. Retry."
+msgstr "Le délai de la requête a expiré. Réessayez."
+
+msgid "The selected palette is unavailable; keeping the last usable appearance."
+msgstr "La palette sélectionnée est indisponible ; maintien de la dernière apparence valide."
+
+msgid "The system keyring could not complete the request. Unlock it and retry."
+msgstr "Le trousseau de clés du système n'a pas pu traiter la demande. Déverrouillez-le et réessayez."
+
+msgid "The system keyring did not respond."
+msgstr "Le trousseau de clés du système n'a pas répondu."
+
+msgid "The system keyring failed."
+msgstr "Le trousseau de clés du système a échoué."
+
+msgid "The system keyring is locked. Unlock it to stay signed in."
+msgstr "Le trousseau de clés du système est verrouillé. Déverrouillez-le pour rester connecté."
+
+msgid "The system keyring is unavailable, so the session cannot be kept."
+msgstr "Le trousseau de clés du système est indisponible, la session ne peut donc pas être conservée."
+
+msgid "The themes folder could not be read."
+msgstr "Impossible de lire le dossier des thèmes."
+
+msgid "The themes folder has more than 512 entries."
+msgstr "Le dossier des thèmes contient plus de 512 éléments."
+
+msgid "The transcript exceeds the allowed size."
+msgstr "La transcription dépasse la taille maximale autorisée."
+
+msgid "The transcript is unavailable. Try again."
+msgstr "La transcription est indisponible. Réessayez."
+
+msgid "Theater mode"
+msgstr "Mode cinéma"
+
+msgid "Theater mode (t)"
+msgstr "Mode cinéma (t)"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "This channel has no public playlists"
+msgstr "Cette chaîne n'a pas de playlists publiques"
+
+msgid "This channel has not posted anything here yet"
+msgstr "Cette chaîne n'a encore rien publié dans cet onglet"
+
+msgid "This device"
+msgstr "Cet appareil"
+
+msgid "This file exceeds 20,000 subscriptions."
+msgstr "Ce fichier dépasse 20 000 abonnements."
+
+msgid "This month"
+msgstr "Ce mois-ci"
+
+msgid "This session is too large for the Windows Credential Manager (2560 bytes), so it cannot be kept there."
+msgstr "Cette session est trop volumineuse pour le Gestionnaire d'identifiants Windows (2560 octets) et ne peut pas y être conservée."
+
+msgid "This subscriptions CSV has an unclosed quote."
+msgstr "Ce fichier CSV d'abonnements contient un guillemet non fermé."
+
+msgid "This video has no transcript available."
+msgstr "Cette vidéo n'a pas de transcription disponible."
+
+msgid "This video is age-restricted and needs signing in."
+msgstr "Cette vidéo est soumise à une limite d'âge et nécessite une connexion."
+
+msgid "This video is private or unavailable."
+msgstr "Cette vidéo est privée ou indisponible."
+
+msgid "This week"
+msgstr "Cette semaine"
+
+msgid "This year"
+msgstr "Cette année"
+
+msgid "Time between checks."
+msgstr "Intervalle entre les vérifications."
+
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgid "Transcript source unavailable."
+msgstr "Source de la transcription indisponible."
+
+msgid "Turn on"
+msgstr "Activer"
+
+msgid "Under 4 minutes"
+msgstr "Moins de 4 minutes"
+
+msgid "Unmute"
+msgstr "Réactiver le son"
+
+msgid "Unmute (m)"
+msgstr "Réactiver le son (m)"
+
+msgid "Unmuted"
+msgstr "Son réactivé"
+
+msgid "Unsubscribe on this device"
+msgstr "Ne plus suivre sur cet appareil"
+
+msgid "Unwatched"
+msgstr "Non regardé"
+
+msgid "Up next"
+msgstr "À suivre"
+
+msgid "Up next in {seconds}"
+msgstr "Vidéo suivante dans {seconds}"
+
+msgid "Upload date"
+msgstr "Date de mise en ligne"
+
+msgid "Videos"
+msgstr "Vidéos"
+
+msgid "Videos you liked"
+msgstr "Vidéos que vous avez aimées"
+
+msgid "Videos you watch appear here"
+msgstr "Les vidéos que vous regardez apparaîtront ici"
+
+msgid "View count"
+msgstr "Nombre de vues"
+
+msgid "Views"
+msgstr "Vues"
+
+msgid "Views (outside the video)"
+msgstr "Vues (hors vidéo)"
+
+msgid "Volume: 5%; switch Shorts"
+msgstr "Volume : 5 % ; changer de Short"
+
+msgid "Watch a few videos to get recommendations here"
+msgstr "Regardez quelques vidéos pour obtenir des recommandations ici"
+
+msgid "Watch later"
+msgstr "À regarder plus tard"
+
+msgid "Watch later on this computer"
+msgstr "« À regarder plus tard » sur cet ordinateur"
+
+msgid "Watch later on this device"
+msgstr "« À regarder plus tard » sur cet appareil"
+
+msgid "Watched {age}"
+msgstr "Regardé {age}"
+
+msgid "Watching live"
+msgstr "Spectateurs en direct"
+
+msgid "Without an account"
+msgstr "Sans compte"
+
+msgid "Yesterday"
+msgstr "Hier"
+
+msgid "YTNative could not start yt-dlp, which it needs to play videos. Install yt-dlp and Deno, then restart YTNative (sign out and back in first if you just installed them)."
+msgstr "YTNative n'a pas pu démarrer yt-dlp, dont il a besoin pour lire les vidéos. Installez yt-dlp et Deno, puis redémarrez YTNative (si vous venez de les installer, déconnectez-vous puis reconnectez-vous d'abord)."
+
+msgid "YTNative — demo"
+msgstr "YTNative — démo"
+
+msgid "YTNative needs OpenGL 2.0 or newer to draw its window. Update the graphics driver; in a virtual machine, turn on 3D acceleration."
+msgstr "YTNative a besoin d'OpenGL 2.0 ou plus récent pour dessiner sa fenêtre. Mettez à jour le pilote graphique ; dans une machine virtuelle, activez l'accélération 3D."
+
+msgid "YouTube did not accept this session. Sign in again on youtube.com and retry."
+msgstr "YouTube n'a pas accepté cette session. Reconnectez-vous sur youtube.com et réessayez."
+
+msgid "YouTube is limiting requests (HTTP 429). Wait a while before trying again."
+msgstr "YouTube limite les requêtes (HTTP 429). Patientez un instant avant de réessayer."
+
+msgid "YouTube asked to confirm you are not a bot for this connection. Sign in with a browser account or try again later."
+msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot pour cette connexion. Connectez-vous avec un compte de navigateur ou réessayez plus tard."
+
+msgid "YouTube asked to confirm you are not a bot even with your browser session. Verify your session in the browser or try again later."
+msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot même avec la session de votre navigateur. Vérifiez votre session dans le navigateur ou réessayez plus tard."
+
+msgid "YouTube is limiting requests. Retry later."
+msgstr "YouTube limite les requêtes. Réessayez plus tard."
+
+msgid "YouTube needs a valid session. Sign in again."
+msgstr "YouTube nécessite une session valide. Reconnectez-vous."
+
+msgid "YouTube offers no sign-in for apps like this, so YTNative uses your browser session, as yt-dlp does. Google may treat this as automated access and ask for verification, end the session or, in rare cases, suspend the account. A secondary account reduces this risk."
+msgstr "YouTube ne propose pas de connexion pour ce type d'application, donc YTNative utilise la session de votre navigateur, tout comme yt-dlp. Google peut considérer cela comme un accès automatisé et exiger une vérification, fermer la session ou, dans de rares cas, suspendre le compte. Un compte secondaire réduit ce risque."
+
+msgid "YouTube refused access to the stream (HTTP 403). The stream link may have expired or access may be restricted. Try reopening the video."
+msgstr "YouTube a refusé l'accès au flux (HTTP 403). Le lien de flux a peut-être expiré ou l'accès est restreint. Essayez de rouvrir la vidéo."
+
+msgid "YouTube refused the request from this connection. Retry later."
+msgstr "YouTube a refusé la requête depuis cette connexion. Réessayez plus tard."
+
+msgid "YouTube returned an unreadable response. Retry."
+msgstr "YouTube a renvoyé une réponse illisible. Réessayez."
+
+msgid "Your YouTube session has expired."
+msgstr "Votre session YouTube a expiré."
+
+msgid "Your account is subscribed. Manage it on youtube.com."
+msgstr "Compte abonné. Gérez vos abonnements sur youtube.com."
+
+msgid "Your feed is empty"
+msgstr "Votre flux est vide"
+
+msgid "Your rating could not be read"
+msgstr "Impossible de lire votre évaluation"
+
+msgid "Your system's interface font couldn't be loaded, so YTNative uses Inter."
+msgstr "La police d'interface du système n'a pas pu être chargée, YTNative utilise donc Inter."
+
+msgid "a cookies.txt file"
+msgstr "un fichier cookies.txt"
+
+msgid "and {count} more"
+msgstr "et {count} de plus"
+
+msgid "channel information"
+msgstr "informations sur la chaîne"
+
+msgid "channels"
+msgstr "chaînes"
+
+msgid "comments"
+msgstr "commentaires"
+
+msgid "credits"
+msgstr "générique de fin"
+
+msgid "feed"
+msgstr "flux"
+
+msgid "filler"
+msgstr "digression"
+
+msgid "hardware decoding ({decoder})"
+msgstr "décodage matériel ({decoder})"
+
+msgid "history"
+msgstr "historique"
+
+msgid "interaction reminder"
+msgstr "rappel d'interaction"
+
+msgid "intro"
+msgstr "introduction"
+
+msgid "just now"
+msgstr "à l'instant"
+
+msgid "live streams"
+msgstr "diffusions en direct"
+
+msgid "more"
+msgstr "plus"
+
+msgid "mpv could not initialize audio output. Check your audio device and try again."
+msgstr "mpv n'a pas pu initialiser la sortie audio. Vérifiez votre périphérique audio et réessayez."
+
+msgid "mpv could not initialize video output. Try restarting the app."
+msgstr "mpv n'a pas pu initialiser la sortie vidéo. Essayez de redémarrer l'application."
+
+msgid "mpv could not open the video stream. Check your connection and try reopening the video."
+msgstr "mpv n'a pas pu ouvrir le flux vidéo. Vérifiez votre connexion et essayez de rouvrir la vidéo."
+
+msgid "mpv could not recognize the stream format."
+msgstr "mpv n'a pas pu reconnaître le format du flux."
+
+msgid "new uploads"
+msgstr "nouvelles vidéos"
+
+msgid "non-music part"
+msgstr "passage non musical"
+
+msgid "non-music section"
+msgstr "section non musicale"
+
+msgid "outro"
+msgstr "outro"
+
+msgid "playlists"
+msgstr "playlists"
+
+msgid "preview"
+msgstr "aperçu"
+
+msgid "recommendations"
+msgstr "recommandations"
+
+msgid "reminder to subscribe"
+msgstr "rappel d'abonnement"
+
+msgid "replies"
+msgstr "réponses"
+
+msgid "results"
+msgstr "résultats"
+
+msgid "segment"
+msgstr "segment"
+
+msgid "self-promotion"
+msgstr "auto-promotion"
+
+msgid "shorts"
+msgstr "shorts"
+
+msgid "software decoding"
+msgstr "décodage logiciel"
+
+msgid "someone"
+msgstr "quelqu'un"
+
+msgid "sponsor"
+msgstr "sponsor"
+
+msgid "subscriptions"
+msgstr "abonnements"
+
+msgid "tangent"
+msgstr "digression"
+
+msgid "the replies' token is missing"
+msgstr "le jeton des réponses est manquant"
+
+msgid "transcript"
+msgstr "transcription"
+
+msgid "videos"
+msgstr "vidéos"
+
+msgid "yt-dlp could not extract the stream signature. Try updating yt-dlp and reopening the video."
+msgstr "yt-dlp n'a pas pu extraire la signature du flux. Mettez à jour yt-dlp et rouvrez la vidéo."
+
+msgid "yt-dlp could not get this video's streams. Update yt-dlp, make sure Deno is installed, and try reopening the video."
+msgstr "yt-dlp n'a pas pu obtenir les flux de cette vidéo. Mettez à jour yt-dlp, vérifiez que Deno est installé et essayez de rouvrir la vidéo."
+
+msgid "yt-dlp is not installed for Python, so the browser cannot be read."
+msgstr "yt-dlp n'est pas installé pour Python, le navigateur ne peut donc pas être lu."
+
+msgid "{channel} uploaded"
+msgstr "{channel} a publié une vidéo"
+
+msgid "{count} comments"
+msgstr "{count} commentaires"
+
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "il y a {count} jour"
+msgstr[1] "il y a {count} jours"
+
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "il y a {count} heure"
+msgstr[1] "il y a {count} heures"
+
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "il y a {count} minute"
+msgstr[1] "il y a {count} minutes"
+
+msgid "{count} month ago"
+msgid_plural "{count} months ago"
+msgstr[0] "il y a {count} mois"
+msgstr[1] "il y a {count} mois"
+
+msgid "{count} new videos"
+msgstr "{count} nouvelles vidéos"
+
+msgid "{count} replies"
+msgstr "{count} réponses"
+
+msgid "{count} subscriber"
+msgid_plural "{count} subscribers"
+msgstr[0] "{count} abonné"
+msgstr[1] "{count} abonnés"
+
+msgid "{count} subscribers"
+msgstr "{count} abonnés"
+
+msgid "{count} channel saved."
+msgid_plural "{count} channels saved."
+msgstr[0] "{count} chaîne enregistrée."
+msgstr[1] "{count} chaînes enregistrées."
+
+msgid "{count} video"
+msgid_plural "{count} videos"
+msgstr[0] "{count} vidéo"
+msgstr[1] "{count} vidéos"
+
+msgid "{count} videos"
+msgstr "{count} vidéos"
+
+msgid "{count} view"
+msgid_plural "{count} views"
+msgstr[0] "{count} vue"
+msgstr[1] "{count} vues"
+
+msgid "{count} views"
+msgstr "{count} vues"
+
+msgid "{count} watching now"
+msgstr "{count} spectateurs en direct"
+
+msgid "{count} week ago"
+msgid_plural "{count} weeks ago"
+msgstr[0] "il y a {count} semaine"
+msgstr[1] "il y a {count} semaines"
+
+msgid "{count} year ago"
+msgid_plural "{count} years ago"
+msgstr[0] "il y a {count} an"
+msgstr[1] "il y a {count} ans"
+
+msgid "{error} Sign in again to see your account."
+msgstr "{error} Connectez-vous à nouveau pour afficher votre compte."
+
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+msgid "{number} · Playing"
+msgstr "{number} · En cours de lecture"
+
+msgid "Miniplayer while scrolling"
+msgstr "Mini-lecteur pendant le défilement"
+
+msgid "Keep the video visible when scrolling down to the comments."
+msgstr "Gardez la vidéo visible lorsque vous faites défiler la page vers les commentaires."
+
+msgid "History sync"
+msgstr "Synchronisation de l’historique"
+
+msgid "Separate"
+msgstr "Historiques séparés"
+
+msgid "Merged in YTNative"
+msgstr "Fusionné dans YTNative"
+
+msgid "Merged and sent to YouTube"
+msgstr "Fusionné et envoyé à YouTube"
+
+msgid "Keep account and device history separate. Nothing is sent to YouTube."
+msgstr "Gardez les historiques du compte et de l’appareil séparés. Rien n’est envoyé à YouTube."
+
+msgid "Combine account and device history in YTNative. Nothing is sent to YouTube."
+msgstr "Fusionnez les historiques du compte et de l’appareil dans YTNative. Rien n’est envoyé à YouTube."
+
+msgid "Combine history and send playback reports to Google from your account. Google may treat this as automated access."
+msgstr "Fusionnez les historiques et envoyez des rapports de lecture à Google depuis votre compte. Google peut considérer cette activité comme un accès automatisé."
+
+msgid "Applies to signed-in accounts only."
+msgstr "S’applique uniquement aux comptes connectés."
+
+msgid "Search history"
+msgstr "Rechercher dans l’historique"
+
+msgid "Audio only"
+msgstr "Audio seul"
+
+msgid "Audio only (Shift+A)"
+msgstr "Audio seul (Shift+A)"
+
+msgid "Audio-only mode"
+msgstr "Mode audio seul"
+
+msgid "Video mode"
+msgstr "Mode vidéo"
+
+msgid "Video buffer"
+msgstr "Tampon vidéo"
+
+msgid "Large — up to 60s (150 / 50 MiB)"
+msgstr "Grand — jusqu'à 60 s (150 / 50 Mio)"
+
+msgid "Small — up to 30s (50 / 20 MiB)"
+msgstr "Petit — jusqu'à 30 s (50 / 20 Mio)"
+
+msgid "Large buffers up to 60s ahead (capped at 150 MiB ahead, 50 MiB back) for smoother playback on unstable connections and quick nearby seeks. Small buffers up to 30s ahead (50 / 20 MiB) for lower RAM and data use."
+msgstr "Grand met jusqu'à 60 s d'avance en tampon (plafond de 150 Mio devant, 50 Mio derrière) pour une lecture plus fluide sur connexion instable et des sauts proches rapides. Petit met jusqu'à 30 s d'avance (50 / 20 Mio) pour consommer moins de RAM et de données."
+
+msgid "Small buffers up to 30s ahead (capped at 50 MiB ahead, 20 MiB back) to keep RAM and data usage low when skipping videos, re-downloading sooner on longer seeks. Large buffers up to 60s ahead (150 / 50 MiB)."
+msgstr "Petit met jusqu'à 30 s d'avance en tampon (plafond de 50 Mio devant, 20 Mio derrière) afin de limiter la RAM et les données en changeant de vidéo, mais retélécharge plus vite lors de grands sauts. Grand met jusqu'à 60 s d'avance (150 / 50 Mio)."
+
+msgid "YTNative {version}"
+msgstr "YTNative {version}"
+
+msgid "What changed in v{version} (Changelog)"
+msgstr "Changements dans la v{version} (Changelog)"
+
+msgid "Hide changelog"
+msgstr "Masquer le changelog"
+
+msgid "View changelog"
+msgstr "Voir le changelog"
+
+msgid "Forget"
+msgstr "Oublier"
+
+msgid "Move {name} up"
+msgstr "Monter {name}"
+
+msgid "Move {name} down"
+msgstr "Descendre {name}"
+
+msgid "Restore default"
+msgstr "Rétablir les valeurs par défaut"
+
+msgid "{font} couldn't be loaded, so YTNative uses Inter."
+msgstr "Impossible de charger {font} : YTNative utilise donc Inter."
+
+msgid "Search fonts"
+msgstr "Rechercher des polices"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Player"
+msgstr "Lecteur"
+
+msgid "Filter channels"
+msgstr "Filtrer les chaînes"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Recent"
+msgstr "Récents"
+
+msgid "Most watched"
+msgstr "Plus regardées"
+
+msgid "Verified channel"
+msgstr "Chaîne vérifiée"
+
+msgid "YouTube channel"
+msgstr "Chaîne YouTube"
+
+msgid "Open latest video"
+msgstr "Ouvrir la dernière vidéo"
+
+msgid "Copy channel link"
+msgstr "Copier le lien de la chaîne"
+
+msgid "Last watched"
+msgstr "Dernière vue"
+
+msgid "No channels match this filter"
+msgstr "Aucune chaîne ne correspond à ce filtre"
+
+msgid "Clear filter"
+msgstr "Effacer le filtre"
+
+msgid "{count} watched"
+msgid_plural "{count} watched"
+msgstr[0] "{count} vue"
+msgstr[1] "{count} vues"
+
+msgid "{count} new"
+msgid_plural "{count} new"
+msgstr[0] "{count} nouvelle"
+msgstr[1] "{count} nouvelles"
+
+msgid "{count} active"
+msgid_plural "{count} active"
+msgstr[0] "{count} active"
+msgstr[1] "{count} actives"
+
+msgid "{count} matching"
+msgid_plural "{count} matching"
+msgstr[0] "{count} correspondante"
+msgstr[1] "{count} correspondantes"
+
+msgid "Previous Shorts"
+msgstr "Shorts précédents"
+
+msgid "Next Shorts"
+msgstr "Shorts suivants"
+
+msgid "Hide Shorts"
+msgstr "Masquer les Shorts"
+
+msgid "Show Shorts"
+msgstr "Afficher les Shorts"
+
+msgid "Filter videos"
+msgstr "Filtrer les vidéos"
+
+msgid "Filter playlists"
+msgstr "Filtrer les playlists"
+
+msgid "{count} in progress"
+msgid_plural "{count} in progress"
+msgstr[0] "{count} en cours"
+msgstr[1] "{count} en cours"
+
+msgid "Back up library"
+msgstr "Sauvegarder la bibliothèque"
+
+msgid "Export your device subscriptions, watch history with resume positions, and Watch later as JSON, or merge a backup file. Accounts and sessions are never exported."
+msgstr "Exportez les abonnements de cet appareil, l'historique avec les positions de reprise et À regarder plus tard en JSON, ou fusionnez une sauvegarde. Les comptes et sessions ne sont jamais exportés."
+
+msgid "Export library (JSON)"
+msgstr "Exporter la bibliothèque (JSON)"
+
+msgid "Import backup"
+msgstr "Importer une sauvegarde"
+
+msgid "Export subscriptions"
+msgstr "Exporter les abonnements"
+
+msgid "Export your device subscriptions as an OPML file for RSS readers and other apps."
+msgstr "Exportez les abonnements de cet appareil au format OPML pour les lecteurs RSS et d'autres applications."
+
+msgid "Export OPML"
+msgstr "Exporter en OPML"
+
+msgid "Export library"
+msgstr "Exporter la bibliothèque"
+
+msgid "YTNative library backup"
+msgstr "Sauvegarde de bibliothèque YTNative"
+
+msgid "OPML subscriptions"
+msgstr "Abonnements OPML"
+
+msgid "Library exported."
+msgstr "Bibliothèque exportée."
+
+msgid "Could not export the library."
+msgstr "Impossible d'exporter la bibliothèque."
+
+msgid "Subscriptions exported as OPML."
+msgstr "Abonnements exportés en OPML."
+
+msgid "Could not export subscriptions as OPML."
+msgstr "Impossible d'exporter les abonnements en OPML."
+
+msgid "Could not open this backup file."
+msgstr "Impossible d'ouvrir ce fichier de sauvegarde."
+
+msgid "Could not import this backup file."
+msgstr "Impossible d'importer ce fichier de sauvegarde."
+
+msgid "Could not read this backup file. Check its JSON format and the 64 MiB size limit."
+msgstr "Impossible de lire ce fichier de sauvegarde. Vérifiez son format JSON et la limite de 64 Mio."
+
+msgid "This backup file exceeds the 64 MiB size limit."
+msgstr "Ce fichier de sauvegarde dépasse la limite de 64 Mio."
+
+msgid "The backup file has invalid or oversized trailing data."
+msgstr "Le fichier de sauvegarde contient des données finales invalides ou trop volumineuses."
+
+msgid "This backup version is not supported. Update YTNative to import it."
+msgstr "Cette version de sauvegarde n'est pas prise en charge. Mettez à jour YTNative pour l'importer."
+
+msgid "This backup file exceeds 20,000 subscriptions."
+msgstr "Ce fichier de sauvegarde dépasse 20 000 abonnements."
+
+msgid "Imported {subscriptions} new subscriptions, {history} new videos of history, and {watch_later} Watch later videos."
+msgstr "{subscriptions} nouveaux abonnements, {history} nouvelles vidéos d'historique et {watch_later} vidéos À regarder plus tard ont été importés."
+msgid "Sponsor"
+msgstr "Sponsor"
+
+msgid "Self-promotion"
+msgstr "Auto-promotion"
+
+msgid "Interaction reminder"
+msgstr "Rappel d'interaction"
+
+msgid "Intro"
+msgstr "Introduction"
+
+msgid "Outro"
+msgstr "Outro"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Non-music section"
+msgstr "Section non musicale"
+
+msgid "Filler"
+msgstr "Digression"
+
+msgid "Skip automatically"
+msgstr "Ignorer automatiquement"
+
+msgid "Show skip button"
+msgstr "Afficher le bouton pour ignorer"
+
+msgid "Only mark on the seek bar"
+msgstr "Marquer uniquement sur la barre de progression"
+
+msgid "Ignore"
+msgstr "Ne rien faire"
+
+msgid "Intro skipped"
+msgstr "Introduction ignorée"
+
+msgid "Outro skipped"
+msgstr "Outro ignorée"
+
+msgid "Preview skipped"
+msgstr "Aperçu ignoré"
+
+msgid "Non-music section skipped"
+msgstr "Section non musicale ignorée"
+
+msgid "Filler skipped"
+msgstr "Digression ignorée"
+
+msgid "Sponsor muted"
+msgstr "Sponsor mis en sourdine"
+
+msgid "Self-promotion muted"
+msgstr "Auto-promotion mise en sourdine"
+
+msgid "Interaction reminder muted"
+msgstr "Rappel d'interaction mis en sourdine"
+
+msgid "Intro muted"
+msgstr "Introduction mise en sourdine"
+
+msgid "Outro muted"
+msgstr "Outro mise en sourdine"
+
+msgid "Preview muted"
+msgstr "Aperçu mis en sourdine"
+
+msgid "Non-music section muted"
+msgstr "Section non musicale mise en sourdine"
+
+msgid "Filler muted"
+msgstr "Digression mise en sourdine"
+
+msgid "Segment muted"
+msgstr "Segment mis en sourdine"
+msgid "Hide watched"
+msgstr "Masquer les vidéos vues"
+
+msgid "Not interested"
+msgstr "Pas intéressé"
+
+msgid "Don't recommend channel"
+msgstr "Ne pas recommander cette chaîne"
+
+msgid "Hidden videos"
+msgstr "Vidéos masquées"
+
+msgid "No hidden videos."
+msgstr "Aucune vidéo masquée."
+
+msgid "{count} video hidden."
+msgid_plural "{count} videos hidden."
+msgstr[0] "{count} vidéo masquée."
+msgstr[1] "{count} vidéos masquées."
+
+msgid "Blocked channels"
+msgstr "Chaînes bloquées"
+
+msgid "No blocked channels."
+msgstr "Aucune chaîne bloquée."
+
+msgid "{count} channel blocked."
+msgid_plural "{count} channels blocked."
+msgstr[0] "{count} chaîne bloquée."
+msgstr[1] "{count} chaînes bloquées."
+
+msgid "Unblock"
+msgstr "Débloquer"
+msgid "On this device"
+msgstr "Sur cet appareil"
+
+msgid "New playlist"
+msgstr "Nouvelle playlist"
+
+msgid "Playlist name"
+msgstr "Nom de la playlist"
+
+msgid "Create"
+msgstr "Créer"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete “{name}”?"
+msgstr "Supprimer « {name} » ?"
+
+msgid "Remove from playlist"
+msgstr "Retirer de la playlist"
+
+msgid "Create a playlist to save videos on this device"
+msgstr "Créez une playlist pour enregistrer des vidéos sur cet appareil"
+
+msgid "Create a playlist on this device or save one on your account"
+msgstr "Créez une playlist sur cet appareil ou enregistrez-en une sur votre compte"
+
+msgid "Save to playlist"
+msgstr "Enregistrer dans une playlist"
+
+msgid "No playlists on this device"
+msgstr "Aucune playlist sur cet appareil"
+
+msgid "No more device playlists can be created"
+msgstr "Impossible de créer d’autres playlists sur cet appareil"
+
+msgid "Playlist is full"
+msgstr "La playlist est pleine"
+
+msgid "Picture-in-picture"
+msgstr "Incrustation vidéo"
+
+msgid "Picture-in-picture (p)"
+msgstr "Incrustation vidéo (p)"
+
+msgid "Playing in picture-in-picture"
+msgstr "Lecture en incrustation vidéo"
+
+msgid "Return video to main window"
+msgstr "Renvoyer la vidéo vers la fenêtre principale"
+
+msgid "Command palette"
+msgstr "Palette de commandes"
+
+msgid "Type a command or search…"
+msgstr "Saisissez une commande ou recherchez…"
+
+msgid "No matching commands"
+msgstr "Aucune commande correspondante"
+
+msgid "View"
+msgstr "Vue"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Recent searches"
+msgstr "Recherches récentes"
+
+msgid "Toggle sidebar"
+msgstr "Afficher ou masquer le volet latéral"
+
+msgid "Back"
+msgstr "Précédent"
+
+msgid "Forward"
+msgstr "Suivant"
+
+msgid "New video tab"
+msgstr "Nouvel onglet vidéo"
+
+msgid "Mini player"
+msgstr "Mini-lecteur"
+
+msgid "Transcript"
+msgstr "Transcription"
+
+msgid "Loop"
+msgstr "Boucle"
+
+msgid "Local recommendation settings"
+msgstr "Réglages des recommandations locales"
+
+msgid "Use local ranking instead of YouTube recommendations"
+msgstr "Utiliser le classement local au lieu des recommandations YouTube"
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "Balanced"
+msgstr "Équilibré"
+
+msgid "Discover new channels"
+msgstr "Découvrir de nouvelles chaînes"
+
+msgid "Favor familiar channels"
+msgstr "Favoriser les chaînes connues"
+
+msgid "Ranking priority"
+msgstr "Priorité de classement"
+
+msgid "Recent uploads"
+msgstr "Vidéos récentes"
+
+msgid "Fewer views"
+msgstr "Moins de vues"
+
+msgid "Topics"
+msgstr "Sujets"
+
+msgid "Computing & Tech"
+msgstr "Informatique et technologie"
+
+msgid "Science"
+msgstr "Sciences"
+
+msgid "Gaming"
+msgstr "Jeux vidéo"
+
+msgid "Music"
+msgstr "Musique"
+
+msgid "Film & TV"
+msgstr "Cinéma et séries"
+
+msgid "News & World"
+msgstr "Actualités et monde"
+
+msgid "History & Culture"
+msgstr "Histoire et culture"
+
+msgid "Finance & Business"
+msgstr "Finance et entreprise"
+
+msgid "Education"
+msgstr "Éducation"
+
+msgid "Design & Art"
+msgstr "Design et art"
+
+msgid "Sports"
+msgstr "Sports"
+
+msgid "Podcasts & Talks"
+msgstr "Podcasts et discussions"
+
+msgid "The first four selected topics fetch videos from YouTube; additional topics boost matching titles locally."
+msgstr "Les quatre premiers sujets sélectionnés recherchent des vidéos sur YouTube ; les suivants favorisent localement les titres correspondants."
+
+msgid "Custom interests & muted terms"
+msgstr "Centres d’intérêt personnalisés et termes masqués"
+
+msgid "Custom interests (comma-separated)"
+msgstr "Centres d’intérêt personnalisés (séparés par des virgules)"
+
+msgid "Muted title terms (comma-separated)"
+msgstr "Termes masqués dans les titres (séparés par des virgules)"
+
+msgid "Search YouTube for custom interests without watch history (signed out)"
+msgstr "Rechercher des centres d’intérêt personnalisés sur YouTube sans historique de visionnage (sans compte)"
+
+msgid "Search YouTube for custom interests with watch history (signed out)"
+msgstr "Rechercher des centres d’intérêt personnalisés sur YouTube avec un historique de visionnage (sans compte)"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Reset to defaults"
+msgstr "Rétablir les valeurs par défaut"
+
+msgid "Ranked on this device"
+msgstr "Classé sur cet appareil"
+
+msgid "Watch a few videos or select topics to get recommendations"
+msgstr "Regardez quelques vidéos ou sélectionnez des sujets pour obtenir des recommandations"
+
+msgid "Interface style"
+msgstr "Style de l'interface"
+
+msgid "Classic"
+msgstr "Classique"
+
+msgid "Quiet precision with hairline dividers, a floating player dock, and smooth transitions."
+msgstr "Précision discrète avec séparateurs fins, barre flottante du lecteur et transitions fluides."
+
+msgid "Floating sidebar and controls with specular highlights, rounded glass surfaces, and spring motion."
+msgstr "Barre latérale et commandes flottantes avec reflets subtils, surfaces vitrées arrondies et mouvement élastique."
+
+msgid "Compact chrome, crisp corners, and fast silky transitions that keep the focus on video."
+msgstr "Habillage compact, angles nets et transitions rapides et fluides centrées sur la vidéo."
+
+msgid "Warm graphite and alabaster tones with generous spacing, softer corners, and tactile feedback."
+msgstr "Teintes chaudes graphite et albâtre avec espacement généreux, coins doux et retour tactile."
+
+msgid "The original YTNative appearance and timing."
+msgstr "L'apparence et le rythme d'origine de YTNative."
+
+msgid "Clean Linux desktop look with boxed cards, balanced contrast, and soft corners."
+msgstr "Aspect épuré de bureau Linux avec cartes délimitées, contraste équilibré et coins doux."
+
+msgid "Layered surfaces with subtle top highlights, 8 px corners, and crisp active indicators."
+msgstr "Surfaces superposées avec légers reflets supérieurs, coins de 8 px et indicateurs actifs nets."
+
+msgid "Studio-hardware precision with sharp 1 px borders, tactile bevels, and high-visibility tabular readouts."
+msgstr "Précision d'équipement de studio avec bordures nettes de 1 px, biseaux tactiles et affichages tabulaires très lisibles."
+
+msgid "Compact tiling-friendly chrome with 4 px corners, sharp outlines, and fast keyboard-first transitions."
+msgstr "Cadre compact adapté au pavage avec coins de 4 px, contours nets et transitions rapides pensées pour le clavier."
+
+msgid "Physical button feel with subtle top bevels, crisp short shadows, and responsive press depth."
+msgstr "Sensation de bouton physique avec biseau supérieur subtil, ombres courtes et nettes et enfoncement réactif."
+
+msgid "Tonal surface elevation tinted by the accent colour with generous rounded containers."
+msgstr "Élévation tonale des surfaces teintée par la couleur d'accentuation avec de grands conteneurs arrondis."
+
+msgid "Low-stimulation warm paper and ink tones designed for comfortable long reading sessions."
+msgstr "Tons chauds de papier et d'encre peu stimulants, conçus pour le confort des longues sessions."
+
+msgid "Select a topic to fetch new videos that match this duration. History-based results are only filtered."
+msgstr "Choisissez un sujet pour obtenir de nouvelles vidéos de cette durée. Les résultats issus de l’historique sont seulement filtrés."
+
+msgid "YouTube requests are paused to avoid a longer block."
+msgstr "Les requêtes à YouTube sont suspendues pour éviter un blocage plus long."
+
+msgid "Try again in {minutes} min"
+msgstr "Réessayez dans {minutes} min"
+
+msgid "Retry to check the connection."
+msgstr "Réessayez pour vérifier la connexion."
+
+msgid "Checking whether YouTube requests can resume…"
+msgstr "Vérification de la reprise possible des requêtes à YouTube…"
+
+msgid "Select"
+msgstr "Sélectionner"
+
+msgid "{count} selected"
+msgstr "{count} sélectionnés"
+
+msgid "Added to Watch later"
+msgstr "Ajouté à « À regarder plus tard »"
+msgid "Best up to 1080p"
+msgstr "Meilleure jusqu’à 1080p"
+
+msgid "Best up to 720p"
+msgstr "Meilleure jusqu’à 720p"
+
+msgid "Best up to 480p"
+msgstr "Meilleure jusqu’à 480p"
+
+msgid "360p (single file)"
+msgstr "360p (fichier unique)"
+
+msgid "Install yt-dlp to download videos."
+msgstr "Installez yt-dlp pour télécharger des vidéos."
+
+msgid "Install ffmpeg to merge video and audio."
+msgstr "Installez ffmpeg pour fusionner la vidéo et l’audio."
+
+msgid "YouTube asked to verify that you are not a bot."
+msgstr "YouTube a demandé de vérifier que vous n’êtes pas un robot."
+
+msgid "YouTube is limiting requests."
+msgstr "YouTube limite les requêtes."
+
+msgid "This video is not available signed out."
+msgstr "Cette vidéo n’est pas disponible hors connexion à un compte."
+
+msgid "This video is unavailable."
+msgstr "Cette vidéo n’est pas disponible."
+
+msgid "YouTube refused the download."
+msgstr "YouTube a refusé le téléchargement."
+
+msgid "Could not get the media streams. Try updating yt-dlp."
+msgstr "Impossible d’obtenir les flux multimédias. Essayez de mettre à jour yt-dlp."
+
+msgid "There is not enough free disk space."
+msgstr "L’espace disque disponible est insuffisant."
+
+msgid "Could not write to the download folder."
+msgstr "Impossible d’écrire dans le dossier de téléchargements."
+
+msgid "The connection failed during the download."
+msgstr "La connexion a échoué pendant le téléchargement."
+
+msgid "The download was interrupted."
+msgstr "Le téléchargement a été interrompu."
+
+msgid "Could not download this video."
+msgstr "Impossible de télécharger cette vidéo."
+
+msgid "Download finished"
+msgstr "Téléchargement terminé"
+
+msgid "Could not delete the downloaded file."
+msgstr "Impossible de supprimer le fichier téléchargé."
+
+msgid "Could not open the download folder."
+msgstr "Impossible d’ouvrir le dossier de téléchargements."
+
+msgid "Downloads"
+msgstr "Téléchargements"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "Downloaded"
+msgstr "Téléchargé"
+
+msgid "Downloaded ✓"
+msgstr "Téléchargé ✓"
+
+msgid "Download this video"
+msgstr "Télécharger cette vidéo"
+
+msgid "Download all"
+msgstr "Tout télécharger"
+
+msgid "Download all ({count})"
+msgstr "Tout télécharger ({count})"
+
+msgid "Downloads · Waiting for YouTube"
+msgstr "Téléchargements · En attente de YouTube"
+
+msgid "{count} downloading · {percent} · {eta}"
+msgstr "{count} en cours · {percent} · {eta}"
+
+msgid "{count} downloading · {percent}"
+msgstr "{count} en cours · {percent}"
+
+msgid "Downloading {percent}%"
+msgstr "Téléchargement {percent}%"
+
+msgid "Downloading…"
+msgstr "Téléchargement…"
+
+msgid "Downloading"
+msgstr "En cours"
+
+msgid "Queued"
+msgstr "En file d’attente"
+
+msgid "Waiting"
+msgstr "En attente"
+
+msgid "Waiting for YouTube"
+msgstr "En attente de YouTube"
+
+msgid "Paused"
+msgstr "En pause"
+
+msgid "Finished"
+msgstr "Terminés"
+
+msgid "Failed"
+msgstr "Échecs"
+
+msgid "Merging…"
+msgstr "Fusion…"
+
+msgid "Merging streams…"
+msgstr "Fusion des flux…"
+
+msgid "Resume"
+msgstr "Reprendre"
+
+msgid "Pause all"
+msgstr "Tout mettre en pause"
+
+msgid "Resume all"
+msgstr "Tout reprendre"
+
+msgid "Clear finished"
+msgstr "Effacer les terminés"
+
+msgid "Delete the files for {count} finished download?"
+msgid_plural "Delete the files for {count} finished downloads?"
+msgstr[0] "Supprimer les fichiers de {count} téléchargement terminé ?"
+msgstr[1] "Supprimer les fichiers de {count} téléchargements terminés ?"
+
+msgid "Deleting…"
+msgstr "Suppression des fichiers…"
+
+msgid "Removing…"
+msgstr "Suppression du compte…"
+
+msgid "No more account IDs are available."
+msgstr "Il ne reste plus d’identifiants de compte disponibles."
+
+msgid "Could not reserve an account ID."
+msgstr "Impossible de réserver un identifiant de compte."
+
+msgid "See all downloads"
+msgstr "Voir tous les téléchargements"
+
+msgid "No downloads yet"
+msgstr "Aucun téléchargement pour le moment"
+
+msgid "Open folder"
+msgstr "Ouvrir le dossier"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "Show in folder"
+msgstr "Afficher dans le dossier"
+
+msgid "Remove from list"
+msgstr "Retirer de la liste"
+
+msgid "Delete file"
+msgstr "Supprimer le fichier"
+
+msgid "Watch"
+msgstr "Regarder"
+
+msgid "Try now"
+msgstr "Essayer maintenant"
+
+msgid "Enable downloads"
+msgstr "Activer les téléchargements"
+
+msgid "I understand"
+msgstr "J’ai compris"
+
+msgid "Download only what you have the right to keep: your own uploads, Creative Commons or public-domain videos. YouTube's terms do not allow downloading other content."
+msgstr "Ne téléchargez que ce que vous avez le droit de conserver : vos propres vidéos, des contenus Creative Commons ou du domaine public. Les conditions de YouTube n’autorisent pas le téléchargement d’autres contenus."
+
+msgid "{count} videos will be queued in {quality} and download one at a time."
+msgstr "{count} vidéos seront mises en file d’attente en {quality} et téléchargées une par une."
+
+msgid "{count} videos will be queued in {quality} ({parallel} at a time)."
+msgstr "{count} vidéos seront mises en file d’attente en {quality} ({parallel} à la fois)."
+
+msgid "ffmpeg was not found. Only 360p (single file) and Audio only downloads are available."
+msgstr "ffmpeg est introuvable. Seuls les téléchargements en 360p (fichier unique) et Audio uniquement sont disponibles."
+
+msgid "Download videos from their watch page or card menu."
+msgstr "Téléchargez des vidéos depuis leur page de lecture ou le menu de la carte."
+
+msgid "Enable downloads in Settings to save videos."
+msgstr "Activez les téléchargements dans Paramètres pour enregistrer des vidéos."
+
+msgid "Offline: showing saved details"
+msgstr "Hors ligne : affichage des détails enregistrés"
+
+msgid "{downloaded} of {total}"
+msgstr "{downloaded} sur {total}"
+
+msgid "{hours} h {minutes} min left"
+msgstr "{hours} h {minutes} min restantes"
+
+msgid "{minutes} min left"
+msgstr "{minutes} min restantes"
+
+msgid "{seconds} s left"
+msgstr "{seconds} s restantes"
+
+msgid "Save local copies of videos for offline playback. Downloads always run signed out."
+msgstr "Enregistrez des copies locales des vidéos pour les lire hors ligne. Les téléchargements s’exécutent toujours sans compte."
+
+msgid "Download folder"
+msgstr "Dossier de téléchargements"
+
+msgid "Default quality"
+msgstr "Qualité par défaut"
+
+msgid "Used by card menus and Download all. Video resolutions above 360p require ffmpeg."
+msgstr "Utilisée par les menus de cartes et Tout télécharger. Les résolutions supérieures à 360p nécessitent ffmpeg."
+
+msgid "Simultaneous downloads"
+msgstr "Téléchargements simultanés"
+
+msgid "How many videos download at once. Keeping this at 1 reduces the chance of YouTube rate limits."
+msgstr "Nombre de vidéos téléchargées en même temps. Laisser sur 1 réduit le risque de limitation par YouTube."
+
+msgid "Notify when finished"
+msgstr "Notifier à la fin"
+
+msgid "Show a desktop notification when a download finishes."
+msgstr "Afficher une notification système lorsqu’un téléchargement est terminé."
+
+msgid "yt-dlp: found"
+msgstr "yt-dlp : trouvé"
+
+msgid "yt-dlp: missing"
+msgstr "yt-dlp : introuvable"
+
+msgid "ffmpeg: found"
+msgstr "ffmpeg : trouvé"
+
+msgid "ffmpeg: missing (needed for 480p, 720p and 1080p downloads)"
+msgstr "ffmpeg : introuvable (nécessaire pour les téléchargements en 480p, 720p et 1080p)"
+
+msgid "Checking yt-dlp and ffmpeg…"
+msgstr "Vérification de yt-dlp et ffmpeg…"
+
+msgid "Required tools"
+msgstr "Outils requis"
+
+msgid "Open Downloads"
+msgstr "Ouvrir Téléchargements"
+
+msgid "Move to top"
+msgstr "Déplacer en haut"
+
+msgid "Save subtitles"
+msgstr "Enregistrer les sous-titres"
+
+msgid "Download captions in your player languages and the original track. Embedded with ffmpeg, or saved as sidecar .vtt files without it."
+msgstr "Télécharger les sous-titres dans les langues du lecteur et la piste d'origine. Intégrés avec ffmpeg, ou enregistrés en fichiers .vtt séparés sans lui."
+
+msgid "Speed limit"
+msgstr "Limite de vitesse"
+
+msgid "Total download bandwidth cap divided across simultaneous downloads. Applies to jobs started afterwards."
+msgstr "Plafond total de bande passante réparti entre les téléchargements simultanés. S'applique aux téléchargements démarrés ensuite."
+
+msgid "1 MB/s"
+msgstr "1 Mo/s"
+
+msgid "2 MB/s"
+msgstr "2 Mo/s"
+
+msgid "5 MB/s"
+msgstr "5 Mo/s"
+
+msgid "10 MB/s"
+msgstr "10 Mo/s"
+
+msgid "Tab closed"
+msgstr "Onglet fermé"
+
+msgid "Close other tabs"
+msgstr "Fermer les autres onglets"
+
+msgid "Search YouTube"
+msgstr "Rechercher sur YouTube"
+
+msgid "Video tabs"
+msgstr "Onglets vidéo"
+
+msgid "Switch account"
+msgstr "Changer de compte"
+
+msgid "Clear queue"
+msgstr "Vider la file"
+
+msgid "Clear queue?"
+msgstr "Vider la file ?"
+
+msgid "Focus filter"
+msgstr "Activer le filtre"
+
+msgid "Fill suggestion"
+msgstr "Compléter la suggestion"
+
+msgid "Reopen tab"
+msgstr "Rouvrir un onglet"
+
+msgid "Close miniplayer"
+msgstr "Fermer le mini-lecteur"
+
+msgid "Grid columns"
+msgstr "Colonnes de la grille"
+
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+msgid "Select range"
+msgstr "Sélectionner une plage"
+
+msgid "Open or close tab"
+msgstr "Ouvrir ou fermer un onglet"
+
+msgid "Temporary 2×"
+msgstr "2× temporaire"
+
+msgid "Skip segment"
+msgstr "Passer le segment"
+
+msgid "Tabs and lists"
+msgstr "Onglets et listes"
+
+msgid "Middle click"
+msgstr "Clic central"
+
+msgid "Double click"
+msgstr "Double clic"
+
+msgid "Hold Space / click"
+msgstr "Maintenir espace / clic"
+
+msgid "Shift+click"
+msgstr "Maj+clic"
+
+msgid "Ctrl/Cmd+click"
+msgstr "Ctrl/Cmd+clic"
+
+msgid "Open in new tab"
+msgstr "Ouvrir dans un nouvel onglet"
+
+msgid "Close tab"
+msgstr "Fermer l’onglet"
+
+msgid "New tab"
+msgstr "Nouvel onglet"
+
+msgid "Next / previous video tab"
+msgstr "Onglet vidéo suivant / précédent"
+
+msgid "Mouse 4 / 5"
+msgstr "Souris 4 / 5"
+
+msgid "Back (Cmd+[)"
+msgstr "Retour (Cmd+[)"
+
+msgid "Forward (Cmd+])"
+msgstr "Suivant (Cmd+])"
+
+msgid "Refresh page (Ctrl+R)"
+msgstr "Actualiser la page (Ctrl+R)"
+
+msgid "Refresh page (Cmd+R)"
+msgstr "Actualiser la page (Cmd+R)"
+
+msgid "Copy details"
+msgstr "Copier les détails"
+
+msgid "Details copied"
+msgstr "Détails copiés"
+
+msgid "Get the next videos ready"
+msgstr "Préparer les vidéos suivantes"
+
+msgid "Looks up the next Shorts, the first results and the video under the pointer before you open them, so they start sooner. Uses a few more signed-out requests to YouTube."
+msgstr "Recherche les Shorts suivants, les premiers résultats et la vidéo sous le pointeur avant que vous ne les ouvriez, pour qu'ils démarrent plus tôt. Envoie quelques requêtes de plus à YouTube, sans votre compte."
+
+msgid "Unofficial native desktop client for YouTube (GPL-3.0-only, see NOTICE.md). Not affiliated with YouTube or Google."
+msgstr "Client de bureau natif non officiel pour YouTube (GPL-3.0-only, voir NOTICE.md). Sans lien avec YouTube ni Google."
+
+msgid "Choose which buttons the sidebar shows and in what order. The number keys 1 to 9 follow the buttons as shown. Account and Settings always stay."
+msgstr "Choisissez les boutons affichés dans le volet latéral et leur ordre. Les touches numériques 1 à 9 suivent les boutons tels qu'ils sont affichés. Compte et Paramètres restent toujours."

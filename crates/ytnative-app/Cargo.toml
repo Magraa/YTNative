@@ -1,0 +1,39 @@
+[package]
+name = "ytnative-app"
+description = "YTNative's application: its state, the actions the views push, and how they are carried out"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+demo = []
+
+[dependencies]
+ytnative-appearance.workspace = true
+ytnative-backend.workspace = true
+ytnative-core.workspace = true
+ytnative-desktop.workspace = true
+ytnative-i18n.workspace = true
+ytnative-logic.workspace = true
+ytnative-mpv.workspace = true
+ytnative-storage.workspace = true
+ytnative-youtube.workspace = true
+anyhow.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui_extras.workspace = true
+fastframe-now-playing.workspace = true
+fastframe-scroll.workspace = true
+fastframe-theme.workspace = true
+image.workspace = true
+log.workspace = true
+raw-window-handle.workspace = true
+rfd.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+eframe = { workspace = true, features = ["wgpu"] }
+
+[lints]
+workspace = true

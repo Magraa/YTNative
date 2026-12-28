@@ -1,0 +1,37 @@
+/target/
+**/target/
+.idea/
+.vscode/
+.claude/
+/.cache/
+/dist/
+/tasks.md
+/handoff/
+# Legacy: rustypipe wrote whole responses here. Still excluded so an old
+# directory can never be committed (packaging/release.py rejects it too).
+/rustypipe_reports/
+/.flatpak-builder/
+/build-dir/
+/repo/
+/vendor-deps/
+__pycache__/
+*.pyc
+.env
+.env.*
+cookies.txt
+/tools/benchmark/startup/probe.so
+
+# Cloudflare local deployment cache (not public site content).
+/.wrangler/
+
+# YTNative: private research notes and local databases
+.research/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Native libraries fetched or generated for local builds (see scripts/)
+/native/

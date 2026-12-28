@@ -1,0 +1,144 @@
+; NSIS installer script template for YTNative (Windows x86_64, per-user by default).
+Unicode True
+SetCompressor /SOLID lzma
+
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+!include "x64.nsh"
+!include "WinMessages.nsh"
+
+Name "YTNative"
+OutFile "@OUT_FILE@"
+InstallDir "$LOCALAPPDATA\Programs\YTNative"
+InstallDirRegKey HKCU "Software\YTNative" "InstallDir"
+RequestExecutionLevel user
+ManifestDPIAware true
+ShowInstDetails show
+ShowUnInstDetails show
+
+VIProductVersion "@VI_VERSION@"
+VIAddVersionKey "ProductName" "YTNative"
+VIAddVersionKey "CompanyName" "YTNative"
+VIAddVersionKey "FileDescription" "YTNative unofficial native desktop client for YouTube"
+VIAddVersionKey "FileVersion" "@VERSION@"
+VIAddVersionKey "ProductVersion" "@VERSION@"
+VIAddVersionKey "LegalCopyright" "GPL-3.0-only"
+
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\YTNative"
+!define MUI_ABORTWARNING
+!define MUI_ICON "@ICON_FILE@"
+!define MUI_UNICON "@ICON_FILE@"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\ytnative.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch YTNative"
+!define MUI_FINISHPAGE_RUN_FUNCTION LaunchYTNative
+
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "@LICENSE_FILE@"
+!insertmacro MUI_PAGE_COMPONENTS
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "PortugueseBR"
+
+Function .onInit
+  ${IfNot} ${RunningX64}
+    ${IfNot} ${Silent}
+      MessageBox MB_OK|MB_ICONSTOP "YTNative requires 64-bit Windows (x86_64)."
+    ${EndIf}
+    Abort
+  ${EndIf}
+FunctionEnd
+
+; Through Explorer, which reloads PATH on the broadcast in SecDeps: this
+; installer keeps the PATH it started with, from before winget added yt-dlp
+; and Deno, and the app's playback cannot start yt-dlp without them.
+Function LaunchYTNative
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\ytnative.exe"'
+FunctionEnd
+
+Section "YTNative (required)" SecCore
+  SectionIn RO
+  SetOutPath "$INSTDIR"
+
+@INSTALL_FILES@
+
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+  CreateDirectory "$SMPROGRAMS\YTNative"
+  CreateShortcut "$SMPROGRAMS\YTNative\YTNative.lnk" "$INSTDIR\ytnative.exe" "" "$INSTDIR\ytnative.exe" 0
+  CreateShortcut "$SMPROGRAMS\YTNative\Uninstall YTNative.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\Uninstall.exe" 0
+
+  WriteRegStr HKCU "Software\YTNative" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "YTNative"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "@VERSION@"
+  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "YTNative"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\ytnative.exe"
+  WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
+SectionEnd
+
+Section "Desktop shortcut" SecDesktop
+  CreateShortcut "$DESKTOP\YTNative.lnk" "$INSTDIR\ytnative.exe" "" "$INSTDIR\ytnative.exe" 0
+SectionEnd
+
+Section "Install playback tools (yt-dlp & Deno)" SecDeps
+  ; Silent/winget installs declare yt-dlp and Deno via PackageDependencies;
+  ; avoid invoking winget recursively during a winget transaction.
+  ${IfNot} ${Silent}
+    nsExec::Exec 'cmd.exe /c where /Q winget'
+    Pop $0
+    ${If} $0 == 0
+      nsExec::Exec 'cmd.exe /c where /Q yt-dlp'
+      Pop $0
+      ${If} $0 != 0
+        DetailPrint "Installing yt-dlp via winget..."
+        nsExec::ExecToLog 'winget install -e --id yt-dlp.yt-dlp --accept-source-agreements --accept-package-agreements --silent'
+        Pop $0
+      ${EndIf}
+
+      nsExec::Exec 'cmd.exe /c where /Q deno'
+      Pop $0
+      ${If} $0 != 0
+        DetailPrint "Installing Deno via winget..."
+        nsExec::ExecToLog 'winget install -e --id DenoLand.Deno --accept-source-agreements --accept-package-agreements --silent'
+        Pop $0
+      ${EndIf}
+      ; winget only writes PATH to the registry; programs started later
+      ; still inherit the old one until the shell is told to reload it.
+      SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+    ${Else}
+      DetailPrint "winget not found; install yt-dlp and Deno manually if needed."
+    ${EndIf}
+  ${EndIf}
+SectionEnd
+
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecCore} "YTNative application, bundled libmpv runtime DLLs, and licenses."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Create a YTNative shortcut on your Desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDeps} "Install missing yt-dlp and Deno runtime tools using winget."
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
+
+Section "Uninstall"
+  Delete "$DESKTOP\YTNative.lnk"
+  Delete "$SMPROGRAMS\YTNative\YTNative.lnk"
+  Delete "$SMPROGRAMS\YTNative\Uninstall YTNative.lnk"
+  RMDir "$SMPROGRAMS\YTNative"
+
+  Delete "$INSTDIR\Uninstall.exe"
+  Delete "$INSTDIR\*.exe.old-*"
+
+@UNINSTALL_FILES@
+
+  RMDir "$INSTDIR"
+
+  DeleteRegKey HKCU "${UNINST_KEY}"
+  DeleteRegKey HKCU "Software\YTNative"
+SectionEnd

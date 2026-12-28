@@ -1,0 +1,18 @@
+[package]
+name = "ytnative-desktop"
+description = "YTNative on the desktop: one running copy, local logs, the notes of this version"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+directories.workspace = true
+egui.workspace = true
+env_logger.workspace = true
+fastframe-instance.workspace = true
+log.workspace = true
+
+[lints]
+workspace = true

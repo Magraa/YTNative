@@ -1,0 +1,179 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/ytnative",
+    "crates/ytnative-i18n",
+    "crates/ytnative-mpv",
+    "crates/ytnative-core",
+    "crates/ytnative-http",
+    "crates/ytnative-appearance",
+    "crates/ytnative-storage",
+    "crates/ytnative-logic",
+    "crates/ytnative-youtube",
+    "crates/ytnative-desktop",
+    "crates/ytnative-backend",
+    "crates/ytnative-app",
+    "crates/ytnative-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+# Inter-crate dependencies.
+ytnative-i18n = { path = "crates/ytnative-i18n" }
+ytnative-mpv = { path = "crates/ytnative-mpv" }
+ytnative-core = { path = "crates/ytnative-core" }
+ytnative-http = { path = "crates/ytnative-http" }
+ytnative-appearance = { path = "crates/ytnative-appearance" }
+ytnative-storage = { path = "crates/ytnative-storage" }
+ytnative-logic = { path = "crates/ytnative-logic" }
+ytnative-youtube = { path = "crates/ytnative-youtube" }
+ytnative-desktop = { path = "crates/ytnative-desktop" }
+ytnative-backend = { path = "crates/ytnative-backend" }
+ytnative-app = { path = "crates/ytnative-app" }
+ytnative-ui = { path = "crates/ytnative-ui" }
+
+anyhow = "1"
+# Only the optional screenshot harness needs the full argument parser.
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+# Rotated local logs; all messages pass the application privacy redactor.
+env_logger = "0.11"
+# The whole UI, as in Spotifast and ZapFast. Linux and Windows use glow (the
+# video is drawn by libmpv's OpenGL renderer into a texture egui_glow blits on
+# screen); macOS adds the wgpu (Metal) feature and bridges libmpv via IOSurface.
+# `links` lets the native integration open browser URLs emitted by the UI;
+# `clipboard` became its own feature in eframe 0.37.
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "glow", "default_fonts", "links", "wayland", "x11", "persistence"] }
+# macOS zero-copy video bridge: wraps IOSurface frames from libmpv's dedicated
+# CGL context as Metal textures for egui_wgpu (versions match wgpu-hal).
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFBase", "CFDictionary", "CFNumber", "CFString"] }
+objc2-io-surface = { version = "0.3.2", default-features = false, features = ["std", "IOSurfaceBase", "IOSurfaceRef", "objc2-core-foundation"] }
+objc2-metal = { version = "0.3.2", default-features = false, features = ["std", "MTLAllocation", "MTLDevice", "MTLPixelFormat", "MTLResource", "MTLTexture", "MTLTypes", "objc2-io-surface"] }
+egui = "0.38"
+# Backend supplies bytes, including disk hits; egui only needs decoders.
+egui_extras = { version = "0.38", default-features = false, features = ["image"] }
+# Rasterize the static white icon set at build time, not on the interface thread.
+resvg = { version = "0.45", default-features = false }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+# The wl_display or X11 Display handed to libmpv, so hardware decoding can
+# share frames with the GL context instead of copying them back.
+raw-window-handle = "0.6"
+# The backend runtime: yt-dlp runs as a child process off the UI thread.
+# `time` bounds credential-store calls; a locked keyring must not hang.
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "macros", "process", "io-util", "time", "net"] }
+# Already in the tree through zbus, tempfile and the Wayland client: on Unix,
+# stopping a download signals yt-dlp's whole process group, so the ffmpeg
+# merge it started and a one-file build's real downloader stop with it.
+rustix = { version = "1", default-features = false, features = ["std", "process"] }
+# The icons! table and the Lucide icons shared with the sibling apps.
+fastframe-icons = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# Inter at its four weights (or the platform's interface face), with the
+# installed faces behind it for the scripts Inter lacks, as in the siblings.
+fastframe-fonts = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# Colour emoji in comments, titles and every other text, in the platform's
+# own style (Apple Color Emoji, Segoe UI Emoji, the desktop's emoji font on
+# Linux), painted over the bundled monochrome Noto Emoji, as in the siblings.
+fastframe-emoji = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# Reads the bundled faces' character maps and metrics in tests. The parser
+# fastframe-fonts and fastframe-emoji already use, at its version.
+skrifa = "0.50"
+# How the desktop renders text (hinting, coverage), applied to egui's.
+fastframe-text = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# Bundled translations, compiled from gettext catalogs; no runtime files.
+fastframe-i18n = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# Palette files and the shared palettes, followed live when they change.
+fastframe-theme = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# One running copy per user; a second launch hands its request over.
+fastframe-instance = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# The desktop's media controls: MPRIS on Linux, media keys and panels.
+fastframe-now-playing = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# The wheel step, the Linux touchpad scale and glide, and the axis a scroll
+# gesture holds.
+fastframe-scroll = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+# Where the library and caches live (XDG on Linux).
+directories = "6"
+# Google Takeout's RFC 3339 times.
+jiff = "0.2"
+# History playback reports use yt-dlp's random client playback nonce.
+rand = "0.10"
+url = "2"
+# Desktop notifications for new uploads (zbus for the D-Bus, no glib).
+# Desktop notifications for new uploads; "z" is zbus for the D-Bus.
+notify-rust = { version = "4", default-features = false, features = ["z"] }
+# Native file selection (desktop portal on Linux) for Takeout and cookies.txt.
+rfd = "0.18.0"
+# The signed-in session's cookies live in the platform credential store,
+# never in a file. One API, with each target's native provider below.
+keyring-core = "1"
+# Public downloads use Mozilla roots independently of InnerTube's OS verifier.
+webpki-roots = "1"
+# SponsorBlock's lookups name a prefix of the video id's SHA-256, not the id.
+sha2 = "0.11"
+# InnerTube's SAPISIDHASH authorization header is SHA-1 over
+# "timestamp SAPISID origin"; the protocol requires SHA-1, not a newer hash.
+sha1 = "0.11"
+# InnerTube's continuation tokens and search `params` are base64-encoded
+# protobuf messages.
+base64 = "0.23"
+# Channel feeds are Atom XML (`innertube::rss`).
+roxmltree = "0.21"
+# InnerTube's HTTP client checks certificates through the operating system
+# (`innertube::http`): a fresh Windows keeps few roots and fetches the rest
+# only when its own verifier asks.
+reqwest = { version = "0.13", default-features = false, features = ["form", "json", "query", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls-platform-verifier = "0.7"
+# Each target's native credential store provider for keyring-core.
+zbus-secret-service-keyring-store = { version = "1.0.1", features = ["rt-tokio-crypto-rust"] }
+apple-native-keyring-store = { version = "1.0.2", features = ["keychain"] }
+windows-native-keyring-store = { version = "1.1", default-features = false }
+
+[workspace.lints.rust]
+# libmpv's C API (crates/ytnative-mpv) is the one place for unsafe code; the
+# frame-cost benchmark's counting allocator is the one test-only exception.
+unsafe_code = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Image decoding and immediate-mode layout are too slow at opt-level 0.
+[profile.dev.package."*"]
+opt-level = 2
+
+# CI only checks and tests, so it skips the optimised dependencies and the
+# debug info the interactive profile carries.
+[profile.ci]
+inherits = "dev"
+debug = 0
+incremental = false
+
+[profile.ci.package."*"]
+opt-level = 0
+
+[patch.crates-io]
+# crmne/egui apps-0.38 and crmne/winit apps-0.30, the same revisions Spotifast
+# and ZapFast pin: Wayland frame pacing by the compositor's frame callbacks
+# (a window Hyprland hides never blocks in a vsync swap), plus the clipboard
+# and accessibility fixes listed in those projects' Cargo.toml. Move all of
+# them together with the sibling apps.
+ecolor = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+eframe = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+egui = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+egui-winit = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+egui_extras = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+egui_glow = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+emath = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+epaint = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+epaint_default_fonts = { git = "https://github.com/crmne/egui", rev = "b6bb69b899a7dac61bda919a47aa95aa10def5c0" }
+winit = { git = "https://github.com/crmne/winit", rev = "87de1de06e4561e7a77a1f05ab337fbaac4adbb9" }

@@ -1,0 +1,5 @@
+# Local Windows (MSVC) builds link libmpv through an import library that
+# scripts/setup-windows.ps1 generates from libmpv-2.dll. Other targets are
+# unaffected.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-L", "native=native/windows-x64"]

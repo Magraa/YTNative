@@ -1,0 +1,270 @@
+import unittest
+from pathlib import Path
+
+import http_check
+
+PUBLIC = """
+pub fn client(timeout: Duration, read: Duration, redirects: Policy) -> Option<Client> {
+    let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    let tls = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions().ok()?
+        .with_root_certificates(roots).with_no_client_auth();
+    Client::builder()
+        .tls_backend_preconfigured(tls)
+        .redirect(redirects)
+        .referer(false)
+        .timeout(timeout)
+        .connect_timeout(timeout)
+        .read_timeout(read)
+        .build()
+        .ok()
+}
+"""
+INNERTUBE = """
+pub fn http() -> reqwest::ClientBuilder {
+    let default_redirects = reqwest::redirect::Policy::default();
+    let builder = reqwest::ClientBuilder::new().redirect(reqwest::redirect::Policy::custom(move |a| {
+        if client::is_sorry(a.url()) { a.stop() } else { default_redirects.redirect(a) }
+    }));
+    builder.use_preconfigured_tls(config())
+}
+fn config() -> rustls::ClientConfig {
+    builder.with_safe_default_protocol_versions().with_platform_verifier()
+}
+"""
+SESSION = """
+fn request(&self, cookie: &str) -> RequestBuilder {
+    self.http.post(URL).header("Cookie", cookie).header("Authorization", auth)
+}
+async fn read(response: Response) -> Result<Value, Error> {
+    let bytes = response.bytes().await?;
+    Ok(serde_json::from_slice(&bytes)?)
+}
+"""
+FEATURE = "crates/ytnative-youtube/src/feature.rs"
+
+
+def run(**extra):
+    sources = {
+        "crates/ytnative-http/src/lib.rs": PUBLIC,
+        "crates/ytnative-youtube/src/innertube.rs": INNERTUBE,
+        "crates/ytnative-youtube/src/innertube/client.rs": SESSION,
+    }
+    sources.update(extra.get("files", {}))
+    return list(http_check.check(Path("."), sources))
+
+
+def feature(code):
+    return run(files={FEATURE: code})
+
+
+class EstablishedTests(unittest.TestCase):
+    def test_established_transports_pass(self):
+        self.assertEqual(run(), [])
+
+    def test_dropping_a_guarantee_is_reported(self):
+        weakened = PUBLIC.replace(".referer(false)", "")
+        diagnostics = run(files={"crates/ytnative-http/src/lib.rs": weakened})
+        self.assertEqual(len(diagnostics), 1)
+        self.assertIn("crates/ytnative-http/src/lib.rs:1:", diagnostics[0])
+        self.assertIn("Referer", diagnostics[0])
+
+    def test_a_guarantee_only_in_a_comment_does_not_count(self):
+        commented = PUBLIC.replace(".referer(false)", "// .referer(false)")
+        self.assertTrue(any("Referer" in d
+                            for d in run(files={"crates/ytnative-http/src/lib.rs": commented})))
+
+    def test_a_moved_transport_is_reported(self):
+        sources = {"crates/ytnative-http/src/lib.rs": PUBLIC,
+                   "crates/ytnative-youtube/src/innertube/client.rs": SESSION}
+        diagnostics = list(http_check.check(Path("."), sources))
+        self.assertEqual(diagnostics, [
+            "crates/ytnative-youtube/src/innertube.rs:1: established HTTP client file is missing; update "
+            "tools/http_check.py ESTABLISHED with the client's new home"])
+
+
+
+class ConstructionTests(unittest.TestCase):
+    def test_new_clients_outside_the_transports_are_reported(self):
+        for code in ("let c = reqwest::Client::new();",
+                     "let c = reqwest::Client::default();",
+                     "let c = reqwest::Client::builder().build();",
+                     "let c = ClientBuilder::new().build();",
+                     "let c = ClientBuilder::default().build();",
+                     "let c = Client::new();",
+                     "let c = Client::default();",
+                     "let body = reqwest::get(url).await;",
+                     "let c = reqwest::blocking::Client::new();"):
+            with self.subTest(code=code):
+                diagnostics = feature(f"fn f() {{\n    {code}\n}}\n")
+                self.assertEqual(len(diagnostics), 1)
+                self.assertTrue(diagnostics[0].startswith(f"{FEATURE}:2: reqwest client built"))
+
+    def test_extra_client_in_established_file_and_default_client_are_reported(self):
+        extra = PUBLIC + "\nfn extra() { let _ = reqwest::Client::new(); }\n"
+        diagnostics = run(files={"crates/ytnative-http/src/lib.rs": extra})
+        self.assertEqual(len(diagnostics), 1)
+        self.assertIn("extra reqwest client", diagnostics[0])
+        dc = feature("fn f() { let _ = innertube::Client::default_client(); }\n")
+        self.assertEqual(len(dc), 1)
+        self.assertIn("RequestGate", dc[0])
+
+    def test_wrappers_and_established_builders_are_allowed(self):
+        self.assertEqual(feature("""
+fn f() {
+    let rp = innertube::Client::new(innertube::http());
+    let lounge = ytnative_youtube::innertube::http().redirect(Policy::none()).build();
+    let public = ytnative_http::client(timeout, timeout, Policy::none());
+}
+"""), [])
+
+    def test_other_http_crates_are_reported(self):
+        diagnostics = feature("fn f() { let r = ureq::get(url).call(); }\n")
+        self.assertEqual(len(diagnostics), 1)
+        self.assertIn("`ureq`", diagnostics[0])
+
+    def test_tests_comments_and_test_only_modules_are_ignored(self):
+        diagnostics = run(files={
+            FEATURE: """
+// let c = reqwest::Client::new();
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn local() { let c = reqwest::Client::builder().danger_accept_invalid_certs(true); }
+}
+""",
+            "crates/ytnative-mpv/src/lib.rs": "#[cfg(test)]\nmod fake_http;\n",
+            "crates/ytnative-mpv/src/fake_http.rs": "fn f() { reqwest::Client::new(); }\n",
+            "crates/ytnative-mpv/tests/play.rs": "fn f() { reqwest::Client::new(); }\n",
+        })
+        self.assertEqual(diagnostics, [])
+
+    def test_a_test_only_module_is_resolved_beside_a_non_root_file(self):
+        sources = {
+            "crates/ytnative-app/src/watch.rs": "#[cfg(test)]\nmod bench;\n",
+            "crates/ytnative-app/src/watch/bench.rs": "",
+            "crates/ytnative-app/src/bench.rs": "",
+        }
+        included = {path for path, *_ in http_check.production_files(sources)}
+        self.assertNotIn("crates/ytnative-app/src/watch/bench.rs", included)
+        self.assertIn("crates/ytnative-app/src/bench.rs", included)
+
+
+class TransportTests(unittest.TestCase):
+    def test_weakened_tls_is_reported_everywhere(self):
+        for code in (".danger_accept_invalid_certs(true)", ".danger_accept_invalid_hostnames(true)",
+                     "config.dangerous().set_certificate_verifier(v)", ".use_native_tls()",
+                     "impl ServerCertVerifier for Anything {}", ".https_only(false)"):
+            with self.subTest(code=code):
+                self.assertEqual(len(feature(f"fn f() {{ builder{code}; }}\n")), 1)
+
+    def test_cookie_jars_are_reported(self):
+        self.assertIn("jar", feature("fn f() { builder.cookie_store(true); }\n")[0])
+
+    def test_session_headers_only_leave_from_the_innertube_client(self):
+        for code in ('.header("cookie", value)', '.header(r"cookie", value)',
+                     '.header("X-Goog-AuthUser", "0")',
+                     ".header(::reqwest::header::COOKIE, value)",
+                     ".header(reqwest::header::AUTHORIZATION, value)", ".header(COOKIE, value)",
+                     ".insert(COOKIE, value)", '.insert("authorization", value)',
+                     ".headers(map)", ".default_headers(map)",
+                     ".bearer_auth(token)"):
+            with self.subTest(code=code):
+                diagnostics = feature(f"fn f() {{ request{code}; }}\n")
+                self.assertEqual(len(diagnostics), 1)
+                self.assertIn("session credentials", diagnostics[0])
+
+    def test_ordinary_headers_are_allowed(self):
+        self.assertEqual(feature('fn f() { request.header("User-Agent", AGENT).header("Accept", "x"); let _ = resp.headers(); }\n'), [])
+
+    def test_automatic_redirects_are_limited_to_thumbnails(self):
+        code = "fn f() { ytnative_http::client(t, t, Policy::limited(10)); }\n"
+        self.assertEqual(len(feature(code)), 1)
+        self.assertEqual(run(files={"crates/ytnative-youtube/src/thumbs.rs": code}), [])
+
+    def test_plaintext_urls_to_remote_hosts_are_reported(self):
+        diagnostics = feature('const API: &str = "http://api.example.com/v1";\n')
+        self.assertEqual(len(diagnostics), 1)
+        self.assertIn("plaintext", diagnostics[0])
+        self.assertNotIn("api.example.com", diagnostics[0])
+
+    def test_loopback_lan_templates_and_scheme_checks_are_allowed(self):
+        self.assertEqual(feature("""
+fn f(host: &str) -> bool {
+    let a = Url::parse("http://localhost");
+    let b = format!("http://127.0.0.1:{port}/start");
+    let c = format!("http://[::1]:{port}/");
+    let d = format!("http://{host}/apps/YouTube");
+    let e = b"<svg xmlns=\\"http://www.w3.org/2000/svg\\"/>";
+    host.starts_with("http://")
+}
+"""), [])
+
+
+class BoundTests(unittest.TestCase):
+    def test_whole_body_reads_are_reported_outside_innertube(self):
+        for code in ("response.bytes().await", "response.text()\n        .await",
+                     "response.json::<Value>().await", "response.bytes_stream()",
+                     "tokio::time::timeout(d, response.bytes()).await",
+                     'response.text_with_charset("utf-8").await'):
+            with self.subTest(code=code):
+                diagnostics = feature(f"async fn f() {{\n    {code};\n}}\n")
+                self.assertEqual(len(diagnostics), 1)
+                self.assertIn("size bound", diagnostics[0])
+
+    def test_loop_chunk_reads_need_a_limit_outside_consume(self):
+        unbounded = """
+async fn body(mut response: Response) {
+    loop {
+        match response.chunk().await {
+            Ok(Some(c)) => out.extend_from_slice(&c),
+            _ => break,
+        }
+    }
+}
+"""
+        self.assertEqual(len(feature(unbounded)), 1)
+        bounded = unbounded.replace("out.extend", "if out.len() > MAX { break; }\n            out.extend")
+        self.assertEqual(feature(bounded), [])
+        consume_src = PUBLIC + "\npub fn consume(mut r: Response) { loop { match r.chunk().await { _ => break } } }\n"
+        self.assertEqual(run(files={"crates/ytnative-http/src/lib.rs": consume_src}), [])
+
+    def test_innertube_reads_and_string_bytes_are_allowed(self):
+        self.assertEqual(run(files={
+            "crates/ytnative-youtube/src/innertube/rss.rs": "async fn f() { r.text().await?; }\n",
+            FEATURE: "fn f(s: &str) -> bool { s.bytes().all(|b| b.is_ascii()) }\n",
+        }), [])
+
+    def test_chunk_loops_need_a_limit(self):
+        unbounded = """
+async fn body(mut response: Response) -> Result<Vec<u8>, Error> {
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|error| {
+        if error.is_timeout() { Error::TimedOut } else { Error::Failed }
+    })? {
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+"""
+        diagnostics = feature(unbounded)
+        self.assertEqual(len(diagnostics), 1)
+        self.assertTrue(diagnostics[0].startswith(f"{FEATURE}:4: response chunk loop"))
+        bounded = unbounded.replace("bytes.extend", "if bytes.len() + chunk.len() > LIMIT { return Err(Error::Big); }\n        bytes.extend")
+        self.assertEqual(feature(bounded), [])
+        remaining = unbounded.replace("bytes.extend", "if chunk.len() > MAX - bytes.len() { return Err(Error::Big); }\n        bytes.extend")
+        self.assertEqual(feature(remaining), [])
+
+    def test_a_single_chunk_read_is_not_a_loop(self):
+        self.assertEqual(feature("async fn f() { if let Ok(Some(c)) = r.chunk().await { use_it(c); } }\n"), [])
+
+    def test_consume_needs_a_limit_in_its_consumer(self):
+        unbounded = "fn f() { ytnative_http::consume(response, E, |chunk| writer.write_all(chunk)); }\n"
+        self.assertIn("consume without a size check", feature(unbounded)[0])
+        bounded = ("fn f() { ytnative_http::consume(response, E, |chunk| { total += chunk.len();"
+                   " if total > max_bytes { return Err(E); } writer.write_all(chunk) }); }\n")
+        self.assertEqual(feature(bounded), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
