@@ -148,11 +148,17 @@ Impostazioni → Riproduzione → **Prepara i prossimi video** (attivo per
 impostazione predefinita) cerca i video prima che tu li apra, perché trovare i
 flussi è la parte più lunga dell'attesa: i prossimi due Shorts, il video
 successivo di un elenco in riproduzione, i primi due video e il primo Short di
-una ricerca e la scheda sotto il puntatore. Queste richieste avvengono senza il
-tuo account, al massimo due alla volta, e si fermano dopo 30 in dieci minuti
-che non hai aperto. Si fermano per mezz'ora se YouTube chiede una verifica. Con
-i sottotitoli attivi, YTNative usa la ricerca completa, che richiede circa il
-doppio del tempo, e non prepara nulla in anticipo.
+una ricerca e la scheda sotto il puntatore. Queste richieste avvengono senza
+il tuo account, al massimo due alla volta, e si fermano dopo 30 in dieci
+minuti che non hai aperto. Si fermano per mezz'ora se YouTube chiede una
+verifica. I sottotitoli si caricano a parte quando il video è già in
+riproduzione, quindi non lo rallentano.
+
+Impostazioni → Riproduzione → **Sottotitoli** (disattivato per impostazione
+predefinita) mostra i sottotitoli in ogni video che li ha nella tua lingua. Se
+è disattivato, nessun video parte con i sottotitoli. Il pulsante dei
+sottotitoli e `C` cambiano la stessa opzione, e disattivare e riattivare i
+sottotitoli non riapre il video.
 
 Impostazioni → Riproduzione → **Salta sponsor (SponsorBlock)** è disattivato per
 impostazione predefinita e interroga SponsorBlock (`sponsor.ajay.app`) usando solo le
@@ -307,6 +313,19 @@ interrompe l'avvio invece di sovrascrivere l'originale. I salvataggi alla chiusu
 attendono quelli in corso e impediscono che istantanee più vecchie in coda
 sostituiscano lo stato finale.
 
+**I profili** tengono separate cose diverse senza alcun account, per esempio
+un profilo per studiare e uno per la musica. Creali e rinominali nella pagina
+dell'account; passa dall'uno all'altro da lì, dal pulsante rotondo nella barra
+superiore o dalla tavolozza dei comandi. Ogni profilo ha le proprie
+iscrizioni, cronologia, Guarda più tardi, playlist, video nascosti, canali
+bloccati, schede aperte e argomenti di **Per te**. Senza accesso, il suo **Per
+te** viene dai video che YouTube indica come correlati a ciò che hai guardato
+in quel profilo e dagli argomenti che scegli; più guardi in quel profilo,
+meglio si adatta. Impostazioni e download sono condivisi. L'account con cui
+accedi appartiene al profilo in uso, quindi un profilo può avere anche un
+proprio account. Il backup della raccolta contiene il profilo in uso. Ci
+possono essere dieci profili, e rimuoverne uno elimina i suoi elenchi.
+
 **Con i tuoi account YouTube**, ogni account ha un nome ed è conservato nel
 portachiavi in una voce propria: aggiungine diversi, passa dall'uno all'altro dalla
 pagina dell'account o con `a`, e indirizza un accesso tramite browser a un profilo
@@ -315,7 +334,11 @@ a cui hai messo Mi piace e playlist provengono dall'account. YouTube non offre u
 accesso per app come questa, quindi YTNative usa la sessione che un browser ha già:
 
 - **Il login del tuo browser**: YTNative legge i cookie di YouTube del browser
-  tramite yt-dlp, e li rilegge ogni volta che scadono.
+  tramite yt-dlp, e li rilegge ogni volta che scadono. Su Windows, Chrome,
+  Edge e i browser simili non permettono ad altre app di leggerli. YTNative
+  apre allora una finestra separata di quel browser: accedi lì a YouTube e
+  chiudila. Il profilo temporaneo della finestra viene poi eliminato, e le tue
+  finestre del browser restano come sono.
 - **Un file cookies.txt**: esportato da una finestra anonima, il che tiene fuori la
   sessione del browser stesso.
 
@@ -590,12 +613,13 @@ tentativo successivo viene bloccato, usare un'altra rete può aiutare: il limite
 può riguardare un indirizzo IP pubblico condiviso. Cambiare rete non salta il
 conto alla rovescia dell'app.
 
-Quando hai effettuato l'accesso con un account del browser e YouTube richiede
-una verifica anti-bot durante la riproduzione da disconnesso, YTNative riprova
-quel video una volta con la sessione del browser senza mettere in pausa l'app e
-continua a usarla per la riproduzione per 30 minuti prima di riprovare da
-disconnesso. L'uso da disconnesso e i download non leggono mai i cookie del
-browser.
+Quando hai effettuato l'accesso e YouTube richiede una verifica anti-bot
+durante la riproduzione da disconnesso, YTNative riprova quel video una volta
+con la tua sessione senza mettere in pausa l'app e continua a usarla per la
+riproduzione per 30 minuti prima di riprovare da disconnesso. Per questo, le
+dirette richiedono un account letto dal browser. Se non hai effettuato
+l'accesso, l'errore offre **Accedi**. L'uso da disconnesso e i download non
+leggono mai i cookie del browser.
 
 YouTube rifiuta i flussi di un video per qualche secondo dopo averli forniti
 (fino al loro orario `available_at`). libmpv 0.42+ (con Lua) attende

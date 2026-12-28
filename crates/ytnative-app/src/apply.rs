@@ -236,12 +236,20 @@ impl App {
             Action::AddAccountFile => self.add_account_file(),
             Action::AddAccountBrowser => self.add_account_browser(),
             Action::AddAccountProfile(index) => self.add_account_profile(index),
+            Action::CancelSignInWindow => self.cancel_sign_in_window(),
+            Action::SignInAgain(id) => self.sign_in_again(id),
+            Action::ToggleBrowserSignIn => {
+                self.state.settings.browser_sign_in_open =
+                    !self.state.settings.browser_sign_in_open;
+                self.save_settings();
+            }
             Action::ToggleAccountAdvanced => {
                 self.state.account_advanced = !self.state.account_advanced;
             }
             Action::SetAccountName(name) => self.state.account_name = name,
             Action::SetAccountProfile(profile) => self.state.account_profile = profile,
             Action::SwitchAccount(id) => self.switch_account(id),
+            Action::Profile(action) => self.apply_profile(ctx, action),
             Action::RenameAccount { id, name } => self.rename_account(id, &name),
             Action::SetRenameDraft { id, name } => {
                 if let Some((editing, draft)) = &mut self.state.renaming
@@ -321,6 +329,9 @@ impl App {
             Action::FrameStep(forward) => self.with_player(|player| player.frame_step(forward)),
             Action::SeekFraction(fraction) => self.seek_fraction(fraction),
             Action::SetSubtitle(id) => self.set_subtitle(id),
+            Action::SetCaptionTrack(id) => self.set_caption_track(id),
+            Action::ListCaptions => self.list_captions(),
+            Action::SetCaptions(on) => self.set_captions(on),
             Action::ToggleCaptions => self.toggle_captions(),
             Action::GoLive => self.go_live(),
             Action::PlayNext => {

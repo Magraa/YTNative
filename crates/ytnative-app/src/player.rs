@@ -6,8 +6,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use super::*;
 
+mod captions;
 mod controls;
 mod sponsor;
+
+pub use captions::{Captions, fetches_captions, is_track};
 
 /// The viewport identifier for the pop-out picture-in-picture OS window.
 pub fn pip_viewport_id() -> egui::ViewportId {
@@ -300,7 +303,7 @@ pub fn speed_label(speed: f64) -> String {
 /// Whether the player offers captions: tracks mpv already has, or YouTube's
 /// for a direct stream. A saved file offers only the subtitles saved with it.
 pub fn captions_offered(state: &State, status: &mpv::Status) -> bool {
-    !status.subtitles.is_empty() || (status.direct_stream && !status.idle && !state.playing_local)
+    !status.subtitles.is_empty() || fetches_captions(state, status)
 }
 
 /// Whether `status` is currently at the live edge of a live stream.

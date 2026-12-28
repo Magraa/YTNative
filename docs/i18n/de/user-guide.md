@@ -158,8 +158,14 @@ einer laufenden Liste, die ersten zwei Videos und den ersten Short einer Suche
 sowie die Karte unter dem Mauszeiger. Diese Abfragen laufen ohne Ihr Konto,
 höchstens zwei gleichzeitig, und enden nach 30 in zehn Minuten, die Sie nicht
 geöffnet haben. Sie pausieren eine halbe Stunde, wenn YouTube eine Überprüfung
-verlangt. Mit Untertiteln nutzt YTNative die vollständige Abfrage, die etwa
-doppelt so lange dauert, und bereitet nichts vor.
+verlangt. Untertitel werden getrennt geladen, sobald das Video läuft, und
+verzögern es daher nicht.
+
+Einstellungen → Wiedergabe → **Untertitel** (standardmäßig aus) zeigt
+Untertitel bei jedem Video, das welche in Ihrer Sprache hat. Ist die
+Einstellung aus, startet kein Video mit Untertiteln. Die Untertiteltaste und
+`C` ändern dieselbe Einstellung, und das Aus- und Einschalten der Untertitel
+öffnet das Video nicht neu.
 
 Einstellungen → Wiedergabe → **Sponsoren überspringen (SponsorBlock)** ist
 standardmäßig ausgeschaltet und fragt SponsorBlock (`sponsor.ajay.app`) nur mit den
@@ -318,6 +324,20 @@ den Start, statt das Original zu überschreiben. Speichervorgänge beim Beenden
 warten auf laufende Speichervorgänge und verhindern, dass ältere, in der
 Warteschlange stehende Stände den endgültigen Zustand ersetzen.
 
+**Profile** halten Verschiedenes ganz ohne Konto getrennt, zum Beispiel ein
+Profil zum Lernen und eines für Musik. Erstellen und benennen Sie sie auf der
+Kontoseite; wechseln Sie dort, über die runde Schaltfläche in der oberen
+Leiste oder über die Befehlspalette. Jedes Profil hat eigene Abos, einen
+eigenen Verlauf, eigenes „Später ansehen“, eigene Playlists, ausgeblendete
+Videos, blockierte Kanäle, offene Tabs und Themen für **Für dich**. Ohne
+Anmeldung stammt sein **Für dich** aus den Videos, die YouTube als verwandt
+mit dem in diesem Profil Angesehenen nennt, und aus den von Ihnen gewählten
+Themen; je mehr Sie darin ansehen, desto besser passt es. Einstellungen und
+Downloads gelten für alle Profile. Ein Konto, bei dem Sie sich anmelden,
+gehört zum verwendeten Profil; ein Profil kann also auch ein eigenes Konto
+haben. Eine Sicherung der Mediathek enthält das verwendete Profil. Zehn
+Profile sind möglich, und das Entfernen eines Profils löscht seine Listen.
+
 **Mit Ihren YouTube-Konten** wird jedes Konto benannt und unter einem eigenen
 Eintrag im Schlüsselbund gespeichert: Fügen Sie mehrere hinzu, wechseln Sie auf
 der Kontoseite oder mit `a`, und richten Sie eine Browser-Anmeldung auf ein
@@ -327,7 +347,12 @@ keine Anmeldung für Apps wie diese, daher nutzt YTNative die Sitzung, die ein
 Browser bereits hat:
 
 - **Die Anmeldung Ihres Browsers**: YTNative liest die YouTube-Cookies des
-  Browsers über yt-dlp und liest sie erneut, sobald sie ablaufen.
+  Browsers über yt-dlp und liest sie erneut, sobald sie ablaufen. Unter
+  Windows lassen Chrome, Edge und ähnliche Browser andere Apps sie nicht
+  lesen. YTNative öffnet dann ein separates Fenster dieses Browsers: Melden
+  Sie sich dort bei YouTube an und schließen Sie es. Das temporäre Profil des
+  Fensters wird danach gelöscht, und Ihre eigenen Browserfenster bleiben
+  unverändert.
 - **Eine Datei cookies.txt**: aus einem privaten Fenster exportiert, wodurch die
   eigene Sitzung des Browsers außen vor bleibt.
 
@@ -613,12 +638,13 @@ nächste Versuch ebenfalls blockiert wird, kann ein anderes Netz helfen: Die
 Begrenzung kann für eine gemeinsam genutzte öffentliche IP-Adresse gelten.
 Ein Netzwechsel überspringt den Countdown der App nicht.
 
-Wenn Sie mit einem Browserkonto angemeldet sind und YouTube bei der
-abgemeldeten Wiedergabe eine Bot-Prüfung verlangt, versucht YTNative dieses
-Video einmalig mit Ihrer Browsersitzung abzuspielen, ohne die App zu pausieren,
-und nutzt diese Sitzung 30 Minuten lang weiter für die Wiedergabe, bevor es
-wieder abgemeldet versucht wird. Die abgemeldete Nutzung und Downloads lesen
-niemals Browser-Cookies.
+Wenn Sie angemeldet sind und YouTube bei der abgemeldeten Wiedergabe eine
+Bot-Prüfung verlangt, versucht YTNative dieses Video einmalig mit Ihrer
+Sitzung abzuspielen, ohne die App zu pausieren, und nutzt diese Sitzung 30
+Minuten lang weiter für die Wiedergabe, bevor es wieder abgemeldet versucht
+wird. Livestreams brauchen dafür ein aus dem Browser gelesenes Konto. Sind Sie
+abgemeldet, bietet die Fehlermeldung **Anmelden** an. Die abgemeldete Nutzung
+und Downloads lesen niemals Browser-Cookies.
 
 YouTube verweigert die Streams eines Videos einige Sekunden lang, nachdem es
 sie ausgegeben hat (bis zu ihrem Zeitpunkt `available_at`). libmpv 0.42+ (mit

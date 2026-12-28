@@ -13,7 +13,7 @@ use egui::{
 use super::settings::{self, row, row_text, setting_row};
 use super::{results, widgets};
 use ytnative_app::Action;
-use ytnative_app::{AccountState, State};
+use ytnative_app::{AccountState, SignInWindow, State};
 use ytnative_appearance::icons::Icon;
 use ytnative_appearance::theme::{self, Palette, RADIUS};
 use ytnative_core::model::browser_label;
@@ -48,6 +48,8 @@ pub fn show(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
                         Some(state.library.accounts.len()),
                     );
                     accounts(ui, state, actions);
+                    ui.add_space(24.0);
+                    super::profiles::section(ui, state, actions);
                     ui.add_space(24.0);
                     add_account(ui, state);
                     ui.add_space(24.0);
@@ -187,7 +189,8 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
                                 ytnative_core::model::AccountSource::File => {
                                     tr(locale, "a cookies.txt file").into_owned()
                                 }
-                                ytnative_core::model::AccountSource::Browser(_) => {
+                                ytnative_core::model::AccountSource::Browser(_)
+                                | ytnative_core::model::AccountSource::Window(_) => {
                                     account.source.label()
                                 }
                             })
@@ -258,6 +261,29 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
                 {
                     actions.push(Action::SignOut);
                 }
+            } else if state.expired_account == Some(account.id)
+                && let ytnative_core::model::AccountSource::Window(browser) = &account.source
+            {
+                let waiting = matches!(state.sign_in_window, SignInWindow::Open { .. });
+                if ui
+                    .add_enabled_ui(!waiting, |ui| {
+                        widgets::button(
+                            ui,
+                            &raised,
+                            &tr(locale, "Sign in again"),
+                            widgets::ButtonStyle::Primary,
+                        )
+                    })
+                    .inner
+                    .on_hover_text(trf(
+                        locale,
+                        "Opens a separate {browser} window",
+                        &[("browser", &browser_label(browser))],
+                    ))
+                    .clicked()
+                {
+                    actions.push(Action::SignInAgain(account.id));
+                }
             } else if widgets::button(
                 ui,
                 &raised,
@@ -297,7 +323,7 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
 }
 
 /// The `accent` pill with a check that marks the account in use.
-fn active_pill(ui: &mut Ui, palette: &Palette, locale: Locale) {
+pub(super) fn active_pill(ui: &mut Ui, palette: &Palette, locale: Locale) {
     let galley = ui.painter().layout_no_wrap(
         tr(locale, "Active").into_owned(),
         theme::semibold(12.0),
@@ -370,23 +396,41 @@ fn browser_sign_in(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
     let locale = state.settings.language;
     let palette = &state.palette;
     let raised = widgets::on_card(palette);
-    widgets::section(
+    let toggled = widgets::folding_section(
         ui,
         palette,
         &tr(locale, "Sign in with your browser"),
-        None,
+        state.settings.browser_sign_in_open,
         |ui| {
             widgets::card(ui, palette, |ui| {
-                row_text(
-                    ui,
-                    palette,
-                    "",
-                    &tr(
-                        locale,
-                        "Sign in to youtube.com in your browser, then select its profile here. YTNative reads that profile's YouTube session through yt-dlp and reads it again when it expires.",
-                    ),
-                );
-                ui.add_space(12.0);
+                // Which way a browser signs in depends on whether other
+                // programs may read its cookies.
+                let windows = state.browser_profiles.iter().any(|profile| profile.window);
+                let direct = state.browser_profiles.iter().any(|profile| !profile.window);
+                if windows {
+                    row_text(
+                        ui,
+                        palette,
+                        "",
+                        &tr(
+                            locale,
+                            "Chrome, Edge and similar browsers do not let other apps read their saved sign-in. YTNative opens a separate window of the browser instead: sign in to YouTube there, then close the window. Your own browser windows stay as they are.",
+                        ),
+                    );
+                    ui.add_space(12.0);
+                }
+                if direct || !windows {
+                    row_text(
+                        ui,
+                        palette,
+                        "",
+                        &tr(
+                            locale,
+                            "Sign in to youtube.com in your browser, then select its profile here. YTNative reads that profile's YouTube session through yt-dlp and reads it again when it expires.",
+                        ),
+                    );
+                    ui.add_space(12.0);
+                }
                 if state.browser_profiles.is_empty() {
                     note(
                         ui,
@@ -464,6 +508,9 @@ fn browser_sign_in(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
             });
         },
     );
+    if toggled {
+        actions.push(Action::ToggleBrowserSignIn);
+    }
 }
 
 /// The cookies.txt file: how to export it, and the button that picks it.
@@ -520,19 +567,38 @@ fn profile_row(
     let palette = &state.palette;
     let raised = widgets::on_card(palette);
     let spec = profile.spec();
-    let added = state.library.accounts.iter().any(|account| {
-        account.source == ytnative_core::model::AccountSource::Browser(spec.clone())
-    });
+    let waiting = matches!(state.sign_in_window, SignInWindow::Open { .. });
+    let open = profile.window && state.sign_in_window.is_open(profile.browser);
+    let added = !profile.window
+        && state.library.accounts.iter().any(|account| {
+            account.source == ytnative_core::model::AccountSource::Browser(spec.clone())
+        });
     let title = if profile.name.is_empty() {
         browser_label(profile.browser)
     } else {
         profile.name.clone()
     };
-    let mut detail = browser_label(profile.browser);
-    if let Some(email) = &profile.email {
-        detail.push_str(" · ");
-        detail.push_str(email);
-    }
+    let mut color = palette.secondary;
+    let detail = match &state.sign_in_window {
+        SignInWindow::Open { .. } if open => tr(
+            locale,
+            "Sign in to YouTube in the window that opened, then close it.",
+        )
+        .into_owned(),
+        SignInWindow::Failed { browser, error } if profile.window && browser == profile.browser => {
+            color = palette.red;
+            ytnative_i18n::message(locale, error).into_owned()
+        }
+        _ if profile.window => tr(locale, "Opens a separate window to sign in").into_owned(),
+        _ => {
+            let mut detail = browser_label(profile.browser);
+            if let Some(email) = &profile.email {
+                detail.push_str(" · ");
+                detail.push_str(email);
+            }
+            detail
+        }
+    };
     row(
         ui,
         PROFILE_WIDTH,
@@ -552,7 +618,7 @@ fn profile_row(
                         egui::Label::new(
                             RichText::new(detail)
                                 .font(theme::regular(13.0))
-                                .color(palette.secondary),
+                                .color(color),
                         )
                         .wrap(),
                     );
@@ -566,8 +632,20 @@ fn profile_row(
                         .font(theme::medium(13.0))
                         .color(palette.secondary),
                 );
+            } else if open {
+                if widgets::button(
+                    ui,
+                    &raised,
+                    &tr(locale, "Cancel"),
+                    widgets::ButtonStyle::Normal,
+                )
+                .clicked()
+                {
+                    actions.push(Action::CancelSignInWindow);
+                }
+                widgets::spinner(ui, 16.0);
             } else if ui
-                .add_enabled_ui(!busy, |ui| {
+                .add_enabled_ui(!busy && !(profile.window && waiting), |ui| {
                     widgets::button(
                         ui,
                         &raised,
@@ -687,7 +765,7 @@ fn note(ui: &mut Ui, palette: &Palette, text: &str) {
 
 /// A filled, rounded text field on a card: a step brighter than the card,
 /// brighter again while focused; the hint in `dim`.
-fn field(
+pub(super) fn field(
     ui: &mut Ui,
     palette: &Palette,
     text: &mut String,

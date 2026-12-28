@@ -5,7 +5,7 @@ use super::preload::prepare_slot_for_warm;
 use super::{
     App, AwaitedStreams, BufferPolicy, CachedStreams, Command, CommentsKey, DETAILS_FRESH,
     DirectFallback, Fetch, Instant, Mpv, Page, PlaybackRequest, State, Video, View, WarmSlot,
-    apply_playback_buffer, history_sync, player, util,
+    apply_playback_buffer, history_sync, mpv, player, util,
 };
 use crate::navigation::Location;
 use ytnative_logic::warm_pool::AcquireResult;
@@ -317,6 +317,9 @@ impl App {
         self.speed_channel_applied = !video.live && video.channel_id.is_some();
         let looping = self.state.playback_loop || self.state.loops_short(&video);
         let mut looked_up = None;
+        // Opened below, once this is the video being watched.
+        let with_account = self.plays_with_account(video.live);
+        let mut account_request = None;
         if let Some(player) = &mut self.player {
             apply_playback_buffer(player, self.state.settings.playback_buffer);
             if let Err(error) = player.set_volume(self.state.settings.volume) {
@@ -356,6 +359,7 @@ impl App {
             } else {
                 self.state.playing_local = false;
                 match admission.expect("playback admission requires a player") {
+                    Ok(request) if with_account => account_request = Some(request),
                     Ok(request) => {
                         let now = Instant::now();
                         let session = self
@@ -363,19 +367,13 @@ impl App {
                             .select_session(&video.id, &request, player, now);
                         let signed_in = session.uses_browser_session();
                         let quality = self.state.settings.quality;
-                        let captions = self.state.settings.captions.is_some();
-                        // Skip direct stream reuse when captions are enabled so
-                        // yt-dlp still supplies YouTube subtitle tracks to mpv.
-                        let mut streams = (!video.live && !signed_in && !captions)
+                        let mut streams = (!video.live && !signed_in)
                             .then_some(cached_streams)
                             .flatten()
                             .filter(|cached| {
                                 cached.matches(quality, target_audio_only, util::now())
                             });
-                        let quick = self
-                            .quick_lookup
-                            .args(captions, video.live)
-                            .filter(|_| !signed_in);
+                        let quick = self.quick_lookup.args(video.live).filter(|_| !signed_in);
                         player.set_quick_lookup(quick);
                         // What was looked up ahead is for the picture.
                         let ahead = streams.is_none() && quick.is_some() && !target_audio_only;
@@ -469,12 +467,19 @@ impl App {
         }
         let id = video.id.clone();
         self.state.watching = Some(video);
+        if let Some(request) = account_request {
+            self.wait_for_account(request, mpv::Failure::BotCheck, start, restore_paused);
+        }
         if let Some(loaded) = looked_up {
             self.show_looked_up(loaded);
         }
         self.state.save_targets = Fetch::Idle;
         self.state.share_at_time = false;
         self.state.extras = Fetch::Idle;
+        self.state.captions = player::Captions::default();
+        if promoted_warm {
+            self.captions_after_return();
+        }
         self.state.transcript_open = false;
         self.state.transcript_query.clear();
         self.load_rating();

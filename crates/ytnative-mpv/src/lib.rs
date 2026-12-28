@@ -107,6 +107,21 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+/// A command's arguments, for mpv to read.
+fn c_strings(args: &[&str]) -> Vec<CString> {
+    args.iter()
+        .map(|arg| CString::new(arg.replace('\0', "")).expect("NUL removed"))
+        .collect()
+}
+
+/// The NULL-terminated array mpv takes, valid while `args` is.
+fn pointers(args: &[CString]) -> Vec<*const c_char> {
+    args.iter()
+        .map(|arg| arg.as_ptr())
+        .chain([std::ptr::null()])
+        .collect()
+}
+
 fn check(code: c_int, during: &'static str) -> Result<(), Error> {
     if code < 0 {
         Err(Error::new(code, during))
@@ -239,7 +254,7 @@ impl Mpv {
         let hook_options = ytdl_hook_options(ytdlp);
         let volume = volume.clamp(0.0, 100.0);
         let initial_volume = volume_text(volume);
-        let options: [(&CStr, &str); 20] = [
+        let options: [(&CStr, &str); 21] = [
             (c"vo", "libmpv"),
             (c"hwdec", "auto-safe"),
             // Deliver frames when due instead of 50 ms early: rendering runs
@@ -253,6 +268,8 @@ impl Mpv {
             // Stay on the last frame at the end instead of unloading.
             (c"keep-open", "yes"),
             (c"idle", "yes"),
+            // Captions show only when they are asked for.
+            (c"sid", "no"),
             (c"osc", "no"),
             // YTNative renders its own OSD; skip mpv's built-in seek bar.
             (c"osd-on-seek", "no"),
@@ -586,15 +603,21 @@ impl Mpv {
     }
 
     fn command(&self, args: &[&str]) -> Result<(), Error> {
-        let owned: Vec<CString> = args
-            .iter()
-            .map(|arg| CString::new(arg.replace('\0', "")).expect("NUL removed"))
-            .collect();
-        let mut pointers: Vec<*const c_char> = owned.iter().map(|arg| arg.as_ptr()).collect();
-        pointers.push(std::ptr::null());
+        let args = c_strings(args);
         // SAFETY: a NULL-terminated array of strings that outlive the call.
         check(
-            unsafe { ffi::mpv_command(self.handle.ptr(), pointers.as_mut_ptr()) },
+            unsafe { ffi::mpv_command(self.handle.ptr(), pointers(&args).as_mut_ptr()) },
+            "running a command",
+        )
+    }
+
+    /// Runs a command without waiting for it; only refusing it is an error.
+    fn command_async(&self, args: &[&str]) -> Result<(), Error> {
+        let args = c_strings(args);
+        // SAFETY: a NULL-terminated array of strings, which mpv copies before
+        // it returns. The answer carries no pointer of ours (userdata 0).
+        check(
+            unsafe { ffi::mpv_command_async(self.handle.ptr(), 0, pointers(&args).as_mut_ptr()) },
             "running a command",
         )
     }

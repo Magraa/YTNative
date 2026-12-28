@@ -2,7 +2,8 @@
 
 use super::{
     Action, Align, CornerRadius, Frame, Icon, Key, Layout, Margin, RADIUS, Sense, State, Stroke,
-    UiBuilder, View, command_line_id, downloads, notifications, theme, tr, trf, vec2, widgets,
+    UiBuilder, View, command_line_id, downloads, notifications, profiles, theme, tr, trf, vec2,
+    widgets,
 };
 
 /// The top bar: back, forward and refresh, the search field centred (Enter
@@ -113,6 +114,7 @@ pub(super) fn top_bar(ui: &mut egui::Ui, state: &mut State, actions: &mut Vec<Ac
                     {
                         actions.push(Action::Navigate(View::Account));
                     }
+                    profiles::top_bar_button(ui, state, actions);
                     downloads::top_bar_indicator(ui, state, actions);
                     let alerts_count = state.alerts.len();
                     let bell = widgets::icon_button_lazy(ui, Icon::Bell, 20.0, move || {
@@ -171,7 +173,11 @@ pub(super) fn top_bar(ui: &mut egui::Ui, state: &mut State, actions: &mut Vec<Ac
             let left = bar.left() + if wide { 296.0 } else { 160.0 };
             let downloads_shown =
                 state.settings.downloads.enabled || !state.downloads.items.is_empty();
-            let right = bar.right() - if downloads_shown { 196.0 } else { 156.0 };
+            let mut reserved = 156.0;
+            for shown in [downloads_shown, profiles::in_top_bar(state)] {
+                reserved += if shown { 40.0 } else { 0.0 };
+            }
+            let right = bar.right() - reserved;
             let submit_reserve = if spec.show_search_submit_button {
                 44.0
             } else {

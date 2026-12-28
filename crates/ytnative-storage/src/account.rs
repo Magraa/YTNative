@@ -11,11 +11,16 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
 
-use tokio::process::Command;
+use keyring_core::api::CredentialStore;
+use ytnative_core::privacy;
+
+mod browser;
+mod window;
+
+pub use window::{clear_sign_in_windows, sign_in_window};
 
 const SERVICE: &str = "ytnative";
 /// One entry per account: `youtube-session-<id>`. `youtube-session` was
@@ -38,7 +43,7 @@ pub fn cookie_header(cookies_txt: &str) -> Result<String, String> {
         };
         let fields: Vec<&str> = line.split('\t').collect();
         if fields.len() != 7 {
-            return Err("This is not a cookies.txt file (Netscape format).".to_owned());
+            return Err(privacy::NOT_COOKIES_TXT.to_owned());
         }
         let [domain, subdomains, path, _secure, _expires, name, value] = [
             fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], fields[6],
@@ -49,11 +54,7 @@ pub fn cookie_header(cookies_txt: &str) -> Result<String, String> {
     }
     let header = pairs.join("; ");
     if !is_signed_in(&header) {
-        return Err(
-            "These cookies have no signed-in YouTube session. Sign in to \
-                    youtube.com before exporting them."
-                .to_owned(),
-        );
+        return Err(privacy::COOKIES_SIGNED_OUT.to_owned());
     }
     Ok(header)
 }
@@ -66,58 +67,6 @@ fn is_signed_in(header: &str) -> bool {
         .any(|pair| pair.starts_with("SAPISID=") || pair.starts_with("__Secure-3PAPISID="))
 }
 
-/// Reads this browser's YouTube cookies with yt-dlp's cookie extraction,
-/// which knows each browser's database and encryption. Only `.youtube.com`
-/// cookies come back, through a pipe; nothing is written to disk.
-///
-/// Chromium-based browsers on Linux encrypt cookies with a key kept in the
-/// desktop keyring. yt-dlp guesses which keyring from the desktop, and
-/// guesses wrong on Hyprland and other window managers, so each is tried.
-const EXTRACT_COOKIES: &str = r#"
-import shutil, sys
-try:
-    from yt_dlp.cookies import YDLLogger, extract_cookies_from_browser
-except ImportError:
-    # yt-dlp installed as a single-file zipapp can be imported from itself.
-    path = shutil.which("yt-dlp")
-    if path:
-        sys.path.insert(0, path)
-    from yt_dlp.cookies import YDLLogger, extract_cookies_from_browser
-
-class Logger(YDLLogger):
-    # Without a YoutubeDL behind it, yt-dlp's logger drops every message,
-    # including the one saying why a keyring could not be read.
-    def warning(self, message, only_once=False):
-        print(message, file=sys.stderr)
-
-    def error(self, message, *, is_error=True):
-        print(message, file=sys.stderr)
-
-browser = sys.argv[1]
-profile = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else None
-# "keyring" prints only which keyring opened the browser, not the cookies.
-only_keyring = len(sys.argv) > 3 and sys.argv[3] == "keyring"
-keyrings = [None]
-if browser not in ("firefox", "safari"):
-    keyrings += ["GNOMEKEYRING", "KWALLET6", "KWALLET5", "BASICTEXT"]
-for keyring in keyrings:
-    try:
-        jar = extract_cookies_from_browser(browser, profile, logger=Logger(), keyring=keyring)
-    except Exception as error:
-        print(f"{keyring}: {error}", file=sys.stderr)
-        continue
-    cookies = [c for c in jar if c.domain == ".youtube.com"]
-    if any(c.name in ("SAPISID", "__Secure-3PAPISID") and c.value for c in cookies):
-        if only_keyring:
-            print(keyring or "")
-            sys.exit(0)
-        for c in cookies:
-            print("\t".join([c.domain, "TRUE", c.path, "TRUE" if c.secure else "FALSE",
-                             str(c.expires or 0), c.name, c.value or ""]))
-        sys.exit(0)
-sys.exit(3)
-"#;
-
 /// `browser` is yt-dlp's name, optionally `browser:profile`.
 pub fn split_browser(spec: &str) -> (String, Option<String>) {
     match spec.split_once(':') {
@@ -126,22 +75,21 @@ pub fn split_browser(spec: &str) -> (String, Option<String>) {
     }
 }
 
-pub async fn cookies_from_browser(spec: &str) -> Result<String, String> {
-    let cookies = extract(spec, "cookies").await?;
-    cookie_header(&cookies)
+/// The YouTube session of a browser profile, read by the yt-dlp at `ytdlp`.
+pub async fn cookies_from_browser(ytdlp: &str, spec: &str) -> Result<String, String> {
+    browser::read(ytdlp, spec)
+        .await
+        .map(|(cookie, _)| cookie)
+        .map_err(str::to_owned)
 }
 
 /// yt-dlp's `--cookies-from-browser` value for this browser, naming the
 /// keyring that opened it: the yt-dlp mpv runs would guess as wrongly as
 /// it does here. Nothing secret is in it.
-pub async fn ytdl_browser(spec: &str) -> Result<String, String> {
-    let keyring = extract(spec, "keyring").await?;
+pub async fn ytdl_browser(ytdlp: &str, spec: &str) -> Result<String, String> {
+    let (_, keyring) = browser::read(ytdlp, spec).await?;
     let (browser, profile) = split_browser(spec);
-    Ok(ytdl_browser_spec(
-        &browser,
-        keyring.trim(),
-        profile.as_deref(),
-    ))
+    Ok(ytdl_browser_spec(&browser, keyring, profile.as_deref()))
 }
 
 /// `browser[+keyring][:profile]`, as yt-dlp takes it.
@@ -149,58 +97,13 @@ fn ytdl_browser_spec(browser: &str, keyring: &str, profile: Option<&str>) -> Str
     let mut spec = browser.to_owned();
     if !keyring.is_empty() {
         spec.push('+');
-        spec.push_str(&keyring.to_lowercase());
+        spec.push_str(keyring);
     }
     if let Some(profile) = profile {
         spec.push(':');
         spec.push_str(profile);
     }
     spec
-}
-
-/// Runs [`EXTRACT_COOKIES`] on a browser; `what` is `cookies` or
-/// `keyring`, and the script's output comes back as text.
-async fn extract(spec: &str, what: &str) -> Result<String, String> {
-    let (browser, profile) = split_browser(spec);
-    let mut command = Command::new("python3");
-    // The release build is a GUI app on Windows; without this flag every
-    // import would flash a console window.
-    #[cfg(windows)]
-    command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
-    let output = command
-        .arg("-c")
-        .arg(EXTRACT_COOKIES)
-        .arg(&browser)
-        .arg(profile.unwrap_or_default())
-        .arg(what)
-        .stdin(Stdio::null())
-        .kill_on_drop(true)
-        .output()
-        .await
-        .map_err(|error| format!("could not run Python for yt-dlp: {error}"))?;
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    if !output.status.success() {
-        // stderr is yt-dlp's and Python's text, not ours: it is matched
-        // for the known failures below but never logged, since what it
-        // carries besides them is not ours to vouch for.
-        log::warn!("reading browser cookies failed");
-        let browser = ytnative_core::model::browser_label(&browser);
-        return Err(if stderr.contains("No module named 'yt_dlp'") {
-            "yt-dlp is not installed for Python, so the browser cannot be read.".to_owned()
-        } else if stderr.contains("secretstorage not available") {
-            format!(
-                "{browser} keeps its cookies encrypted with the desktop keyring, which \
-                 needs Python's secretstorage module (python-secretstorage on Arch)."
-            )
-        } else if stderr.contains("could not find") && stderr.contains("cookies database") {
-            format!("{browser} has no cookies here. Is it installed and used?")
-        } else {
-            format!(
-                "{browser} has no signed-in YouTube session. Sign in on youtube.com there first."
-            )
-        });
-    }
-    String::from_utf8(output.stdout).map_err(|_| "the browser's cookies were not text".to_owned())
 }
 
 /// The browsers whose data is on this computer, by yt-dlp's names.
@@ -316,6 +219,10 @@ pub struct BrowserProfile {
     /// The Google account the browser itself is signed in to, if any: a
     /// hint for picking, shown only in the form.
     pub email: Option<String>,
+    /// The browser keeps its cookies from other programs, so signing in
+    /// opens a separate window of it ([`sign_in_window`]) instead of reading
+    /// a profile.
+    pub window: bool,
 }
 
 impl BrowserProfile {
@@ -356,8 +263,13 @@ pub fn discover_browsers() -> (Vec<&'static str>, Vec<BrowserProfile>) {
         return (Vec::new(), Vec::new());
     };
     let browsers = installed_browsers_in(&dirs);
-    let profiles = browser_profiles_for(&dirs, &browsers);
+    let profiles = browser_profiles_for(&dirs, &browsers, opens_window);
     (browsers, profiles)
+}
+
+/// Whether `browser` can open a sign-in window on this computer.
+fn opens_window(browser: &str) -> bool {
+    window::program_of(browser).is_some()
 }
 
 /// Every profile of every browser on this computer, as far as the
@@ -372,10 +284,14 @@ pub fn browser_profiles() -> Vec<BrowserProfile> {
 
 fn browser_profiles_in(dirs: &BrowserDirs) -> Vec<BrowserProfile> {
     let browsers = installed_browsers_in(dirs);
-    browser_profiles_for(dirs, &browsers)
+    browser_profiles_for(dirs, &browsers, opens_window)
 }
 
-fn browser_profiles_for(dirs: &BrowserDirs, browsers: &[&'static str]) -> Vec<BrowserProfile> {
+fn browser_profiles_for(
+    dirs: &BrowserDirs,
+    browsers: &[&'static str],
+    opens_window: impl Fn(&str) -> bool,
+) -> Vec<BrowserProfile> {
     let mut profiles = Vec::new();
     for &browser in browsers {
         if browser == "firefox" {
@@ -394,6 +310,7 @@ fn browser_profiles_for(dirs: &BrowserDirs, browsers: &[&'static str]) -> Vec<Br
                         profile: Some(profile),
                         name,
                         email: None,
+                        window: false,
                     });
                 }
             }
@@ -402,15 +319,18 @@ fn browser_profiles_for(dirs: &BrowserDirs, browsers: &[&'static str]) -> Vec<Br
         let Some(dir) = dirs.roots(browser).into_iter().find(|dir| dir.exists()) else {
             continue;
         };
-        let found = std::fs::read_to_string(dir.join("Local State"))
-            .map(|json| chromium_profiles(&json))
+        let state = std::fs::read_to_string(dir.join("Local State"))
+            .map(|json| chromium_state(&json))
             .unwrap_or_default();
+        let window = state.sealed && opens_window(browser);
+        let found = if window { Vec::new() } else { state.profiles };
         if found.is_empty() {
             profiles.push(BrowserProfile {
                 browser,
                 profile: None,
                 name: String::new(),
                 email: None,
+                window,
             });
         }
         for (folder, name, email) in found {
@@ -420,6 +340,7 @@ fn browser_profiles_for(dirs: &BrowserDirs, browsers: &[&'static str]) -> Vec<Br
                 profile: (folder != "Default").then_some(folder),
                 name,
                 email,
+                window: false,
             });
         }
     }
@@ -429,25 +350,45 @@ fn browser_profiles_for(dirs: &BrowserDirs, browsers: &[&'static str]) -> Vec<Br
 #[derive(serde::Deserialize)]
 struct LocalState {
     profile: Option<LocalStateProfile>,
+    os_crypt: Option<LocalStateCrypt>,
 }
 
 #[derive(serde::Deserialize)]
 struct LocalStateProfile {
-    /// Each profile's entry is read on its own (see `chromium_profiles`):
+    /// Each profile's entry is read on its own (see `chromium_state`):
     /// one a browser wrote oddly must not hide the others.
     #[serde(default)]
     info_cache: BTreeMap<String, serde_json::Value>,
 }
 
-/// `(folder, name, e-mail)` of each profile in a Chromium `Local State`,
-/// "Default" first, then by folder.
-fn chromium_profiles(local_state: &str) -> Vec<(String, String, Option<String>)> {
+#[derive(serde::Deserialize)]
+struct LocalStateCrypt {
+    /// Present when the cookies are sealed to the browser itself. The key is
+    /// skipped, never kept.
+    app_bound_encrypted_key: Option<serde::de::IgnoredAny>,
+}
+
+/// What a Chromium `Local State` tells.
+#[derive(Debug, Default, PartialEq)]
+struct ChromiumState {
+    /// `(folder, name, e-mail)` of each profile, "Default" first, then by
+    /// folder.
+    profiles: Vec<(String, String, Option<String>)>,
+    /// Other programs cannot read this browser's cookies.
+    sealed: bool,
+}
+
+fn chromium_state(local_state: &str) -> ChromiumState {
     let Ok(parsed) = serde_json::from_str::<LocalState>(local_state) else {
-        return Vec::new();
+        return ChromiumState::default();
     };
-    let Some(cache) = parsed.profile.map(|profile| profile.info_cache) else {
-        return Vec::new();
-    };
+    let sealed = parsed
+        .os_crypt
+        .is_some_and(|crypt| crypt.app_bound_encrypted_key.is_some());
+    let cache = parsed
+        .profile
+        .map(|profile| profile.info_cache)
+        .unwrap_or_default();
     let mut profiles: Vec<(String, String, Option<String>)> = Vec::with_capacity(cache.len());
     for (folder, info) in cache {
         // A field that is missing or not a string is skipped, not fatal.
@@ -466,7 +407,7 @@ fn chromium_profiles(local_state: &str) -> Vec<(String, String, Option<String>)>
             profiles.push(row);
         }
     }
-    profiles
+    ChromiumState { profiles, sealed }
 }
 
 /// `(path, name, relative)` of each profile in a Firefox `profiles.ini`,
@@ -515,7 +456,7 @@ fn firefox_profiles(ini: &str) -> Vec<(String, String, bool)> {
     profiles
 }
 
-fn credential_store() -> Result<Arc<keyring_core::api::CredentialStore>, keyring_core::Error> {
+fn credential_store() -> Result<Arc<CredentialStore>, keyring_core::Error> {
     #[cfg(target_os = "linux")]
     let store = zbus_secret_service_keyring_store::Store::new()?;
     #[cfg(target_os = "macos")]
@@ -534,12 +475,6 @@ fn store_error(error: keyring_core::Error) -> String {
         }
         _ => "The system keyring is unavailable, so the session cannot be kept.".to_owned(),
     }
-}
-
-fn entry(key: &str) -> Result<keyring_core::Entry, String> {
-    credential_store()
-        .and_then(|store| store.build(SERVICE, key, None))
-        .map_err(store_error)
 }
 
 /// The account's keyring key.
@@ -626,26 +561,164 @@ async fn with_store_write<T: Send + 'static>(
 }
 
 pub async fn save_session(id: u32, cookie: String) -> Result<(), String> {
+    let key = session_key(id);
+    let kept = key.clone();
     with_store_write(
         STORE_CALLS.clone(),
         STORE_TIMEOUT,
         move || {
-            // Windows' Credential Manager caps a secret at 2560 bytes, which a
-            // YouTube session can exceed; the store's own error would not say
-            // why, and it is not shown anyway.
-            #[cfg(windows)]
-            if cookie.len() > 2560 {
-                return Err(
-                    "This session is too large for the Windows Credential Manager \
-                 (2560 bytes), so it cannot be kept there."
-                        .to_owned(),
-                );
-            }
-            write_secret(&entry(&session_key(id))?, cookie.as_bytes())
+            let store = credential_store().map_err(store_error)?;
+            write_session(store.as_ref(), &key, &cookie, ENTRY_LIMIT)
         },
-        move |previous| restore_secret(&entry(&session_key(id))?, previous.as_deref()),
+        move |previous| {
+            let store = credential_store().map_err(store_error)?;
+            restore_entries(store.as_ref(), &kept, previous)
+        },
     )
     .await
+}
+
+/// The largest secret the store keeps in one entry. Windows' Credential
+/// Manager takes 2560 bytes, less than many YouTube sessions.
+const ENTRY_LIMIT: usize = if cfg!(windows) { 2560 } else { usize::MAX };
+/// How many entries one session may take: 40 KB on Windows, well above what
+/// a browser sends one site.
+const MAX_ENTRIES: usize = 16;
+/// Starts the first entry of a session kept in several, followed by how many
+/// there are and the whole session's [`checksum`]. No cookie looks like it.
+const SPLIT_MARK: &str = "ytnative-split ";
+/// Room for the mark's line.
+const SPLIT_LINE: usize = 64;
+
+const DAMAGED: &str = "The stored session is damaged.";
+
+/// The key of a session's entry `number`; the first has the session's own.
+fn entry_key(key: &str, number: usize) -> String {
+    if number == 0 {
+        key.to_owned()
+    } else {
+        format!("{key}.{number}")
+    }
+}
+
+/// Tells whether every entry belongs to the same session (FNV-1a): one can
+/// be left from an earlier session if the computer stops between two writes.
+fn checksum(text: &str) -> u64 {
+    text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+    })
+}
+
+/// The entries that keep `cookie`, at most `limit` bytes each.
+fn split_session(cookie: &str, limit: usize) -> Result<Vec<Vec<u8>>, String> {
+    if cookie.len() <= limit {
+        return Ok(vec![cookie.as_bytes().to_vec()]);
+    }
+    let bytes = cookie.as_bytes();
+    let (first, rest) = bytes.split_at(limit.saturating_sub(SPLIT_LINE));
+    let count = 1 + rest.len().div_ceil(limit);
+    if count > MAX_ENTRIES {
+        return Err(privacy::SESSION_TOO_LARGE.to_owned());
+    }
+    let mut start = format!("{SPLIT_MARK}{count} {:016x}\n", checksum(cookie)).into_bytes();
+    start.extend_from_slice(first);
+    let mut entries = vec![start];
+    entries.extend(rest.chunks(limit).map(<[u8]>::to_vec));
+    Ok(entries)
+}
+
+/// What entries held before a write, by number.
+type Previous = Vec<(usize, Option<Vec<u8>>)>;
+
+fn build(store: &CredentialStore, key: &str, number: usize) -> Result<keyring_core::Entry, String> {
+    store
+        .build(SERVICE, &entry_key(key, number), None)
+        .map_err(store_error)
+}
+
+/// Keeps `cookie` under `key` and returns what was there, so the caller can
+/// roll the write back. A failed write restores it here.
+fn write_session(
+    store: &CredentialStore,
+    key: &str,
+    cookie: &str,
+    limit: usize,
+) -> Result<Previous, String> {
+    let entries = split_session(cookie, limit)?;
+    let mut previous = Previous::new();
+    let written = entries
+        .iter()
+        .enumerate()
+        // The first entry says how many there are, so it goes last.
+        .rev()
+        .try_for_each(|(number, secret)| {
+            previous.push((number, write_secret(&build(store, key, number)?, secret)?));
+            Ok(())
+        });
+    if let Err(error) = written {
+        if restore_entries(store, key, previous).is_err() {
+            log::warn!("could not restore a failed keyring write");
+        }
+        return Err(error);
+    }
+    // What a longer session left behind.
+    for number in entries.len().max(1)..MAX_ENTRIES {
+        let Ok(entry) = build(store, key, number) else {
+            break;
+        };
+        let Ok(secret) = entry.get_secret() else {
+            break;
+        };
+        if entry.delete_credential().is_err() {
+            break;
+        }
+        previous.push((number, Some(secret)));
+    }
+    Ok(previous)
+}
+
+fn restore_entries(store: &CredentialStore, key: &str, previous: Previous) -> Result<(), String> {
+    let mut result = Ok(());
+    for (number, secret) in previous {
+        let restored =
+            build(store, key, number).and_then(|entry| restore_secret(&entry, secret.as_deref()));
+        result = result.and(restored);
+    }
+    result
+}
+
+/// The session kept under `key`, put together from its entries.
+fn session_in(store: &CredentialStore, key: &str) -> Result<Option<String>, String> {
+    let read = |number| match build(store, key, number)?.get_secret() {
+        Ok(secret) => Ok(Some(secret)),
+        Err(keyring_core::Error::NoEntry) => Ok(None),
+        Err(error) => Err(store_error(error)),
+    };
+    let text = |secret| String::from_utf8(secret).map_err(|_| DAMAGED.to_owned());
+    let Some(first) = read(0)? else {
+        return Ok(None);
+    };
+    let first = text(first)?;
+    let Some(split) = first.strip_prefix(SPLIT_MARK) else {
+        return Ok(Some(first));
+    };
+    let parsed = split.split_once('\n').and_then(|(line, start)| {
+        let (count, sum) = line.split_once(' ')?;
+        let count = count
+            .parse::<usize>()
+            .ok()
+            .filter(|count| (2..=MAX_ENTRIES).contains(count))?;
+        Some((count, u64::from_str_radix(sum, 16).ok()?, start))
+    });
+    let (count, sum, start) = parsed.ok_or(DAMAGED)?;
+    let mut session = start.to_owned();
+    for number in 1..count {
+        session.push_str(&text(read(number)?.ok_or(DAMAGED)?)?);
+    }
+    if checksum(&session) != sum {
+        return Err(DAMAGED.to_owned());
+    }
+    Ok(Some(session))
 }
 
 /// Writes `secret` into `entry` and returns what it held before, so the
@@ -675,8 +748,16 @@ fn restore_secret(entry: &keyring_core::Entry, previous: Option<&[u8]>) -> Resul
     }
 }
 
+/// The session kept for an account. One that lost a part is as good as none:
+/// a browser account reads a new one, any other has to sign in again.
 pub async fn load_session(id: u32) -> Result<Option<String>, String> {
-    read_secret(session_key(id)).await
+    match read_secret(session_key(id)).await {
+        Err(error) if error == DAMAGED => {
+            log::warn!("the stored session is damaged");
+            Ok(None)
+        }
+        read => read,
+    }
 }
 
 pub async fn delete_session(id: u32) -> Result<(), String> {
@@ -685,17 +766,14 @@ pub async fn delete_session(id: u32) -> Result<(), String> {
 
 /// The session kept under `key`, if any.
 async fn read_secret(key: String) -> Result<Option<String>, String> {
-    with_store(move || match entry(&key)?.get_secret() {
-        Ok(secret) => String::from_utf8(secret)
-            .map(Some)
-            .map_err(|_| "The stored session is damaged.".to_owned()),
-        Err(keyring_core::Error::NoEntry) => Ok(None),
-        Err(error) => Err(store_error(error)),
+    with_store(move || {
+        let store = credential_store().map_err(store_error)?;
+        session_in(store.as_ref(), &key)
     })
     .await
 }
 
-/// Deletes the entry under `key`; one already gone counts as deleted.
+/// Deletes the session under `key`; one already gone counts as deleted.
 async fn delete_secret(key: String) -> Result<(), String> {
     with_store(move || {
         let store = credential_store().map_err(store_error)?;
@@ -704,14 +782,17 @@ async fn delete_secret(key: String) -> Result<(), String> {
     .await
 }
 
-fn delete_from_store(store: &keyring_core::api::CredentialStore, key: &str) -> Result<(), String> {
-    match store
-        .build(SERVICE, key, None)
-        .and_then(|entry| entry.delete_credential())
-    {
-        Ok(()) | Err(keyring_core::Error::NoEntry) => Ok(()),
-        Err(error) => Err(store_error(error)),
+fn delete_from_store(store: &CredentialStore, key: &str) -> Result<(), String> {
+    for number in 0..MAX_ENTRIES {
+        match build(store, key, number)?.delete_credential() {
+            Ok(()) => {}
+            // The entries after the first are numbered without gaps.
+            Err(keyring_core::Error::NoEntry) if number == 0 => {}
+            Err(keyring_core::Error::NoEntry) => break,
+            Err(error) => return Err(store_error(error)),
+        }
     }
+    Ok(())
 }
 
 /// The single account of older versions was `youtube-session`: move it

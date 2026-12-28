@@ -269,3 +269,89 @@ fn speed_menu_hides_channel_switch_without_channel_or_when_live() {
     assert_eq!(live.player_menu, PlayerMenu::Main);
     assert!(!texts.iter().any(|(text, _)| text == "Playback speed"));
 }
+
+#[test]
+fn a_direct_streams_captions_are_listed_and_chosen_without_a_reload() {
+    use ytnative_youtube::captions::CaptionTrack;
+
+    let ctx = egui::Context::default();
+    theme::install_fonts(&ctx);
+    let mut state = State {
+        watching: Some(Video::from_id("aaaaaaaaaaa".into())),
+        player_menu: PlayerMenu::Main,
+        ..State::default()
+    };
+    let mut status = Status {
+        direct_stream: true,
+        idle: false,
+        ..Status::default()
+    };
+    let draw = |state: &mut State, status: &Status| {
+        draw_speed_menu(&ctx, state, status, false, Vec::new());
+        draw_speed_menu(&ctx, state, status, false, Vec::new())
+    };
+    let at = |texts: &[(String, Rect)], label: &str| {
+        texts
+            .iter()
+            .find(|(text, _)| text == label)
+            .unwrap_or_else(|| panic!("no {label:?} in {texts:?}"))
+            .1
+            .center()
+    };
+
+    let (_, texts) = draw(&mut state, &status);
+    let actions = click_speed_menu(&ctx, &mut state, &status, at(&texts, "Captions"));
+    assert_eq!(state.player_menu, PlayerMenu::Captions);
+    // Opening the page asks for the list, not for captions.
+    assert!(actions.iter().all(|action| *action == Action::ListCaptions));
+    let (actions, texts) = draw(&mut state, &status);
+    assert_eq!(actions, [Action::ListCaptions]);
+    at(&texts, "Loading captions…");
+
+    let track = |id: &str, lang: &str, name: &str| CaptionTrack {
+        id: id.into(),
+        url: String::new(),
+        lang: lang.into(),
+        lang_name: name.into(),
+        auto_generated: false,
+        translatable: true,
+        translated: false,
+    };
+    state.captions.tracks = Fetch::Ready(vec![
+        track(".en", "en", "English"),
+        track(".es", "es", "Spanish"),
+    ]);
+    status.subtitles = vec![ytnative_mpv::Subtitle {
+        id: 1,
+        lang: "en".into(),
+        title: "English".into(),
+        selected: true,
+    }];
+    let (actions, texts) = draw(&mut state, &status);
+    assert!(actions.is_empty());
+    let rows = [
+        "Captions",
+        "Off",
+        "English",
+        "Spanish",
+        "Caption appearance",
+    ];
+    for row in rows {
+        at(&texts, row);
+    }
+    assert_eq!(menu_rows(&state, &status, false), rows.len());
+    let actions = click_speed_menu(&ctx, &mut state, &status, at(&texts, "Spanish"));
+    assert_eq!(actions, [Action::SetCaptionTrack(".es".into())]);
+    assert_eq!(state.player_menu, PlayerMenu::Closed);
+
+    state.player_menu = PlayerMenu::Captions;
+    status.subtitles.clear();
+    state.captions.tracks = Fetch::Failed(String::new());
+    let (_, texts) = draw(&mut state, &status);
+    let failed = at(&texts, "Captions could not be loaded");
+    let actions = click_speed_menu(&ctx, &mut state, &status, failed);
+    assert_eq!(actions, [Action::ListCaptions]);
+    state.captions.tracks = Fetch::Ready(Vec::new());
+    let (_, texts) = draw(&mut state, &status);
+    at(&texts, "This video has no captions");
+}

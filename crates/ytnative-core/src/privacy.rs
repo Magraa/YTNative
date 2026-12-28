@@ -7,6 +7,27 @@ pub const UNTRUSTED_CERTIFICATE: &str = "Could not verify YouTube's certificate.
 
 pub const YOUTUBE_RATE_LIMITED: &str = "YouTube is limiting requests. Retry later.";
 
+/// Why a browser's YouTube session could not be read, or its sign-in window
+/// did not end in one. They name no browser or profile.
+pub const BROWSER_PROTECTED: &str = "This browser does not let other apps read its saved sign-in. Sign in through the separate window or a cookies.txt file instead.";
+pub const BROWSER_BUSY: &str =
+    "The browser is using its saved sign-in. Close it completely, then retry.";
+pub const BROWSER_NOT_FOUND: &str =
+    "This browser profile has no saved sign-in. Is the browser installed and used?";
+pub const BROWSER_SIGNED_OUT: &str = "This browser profile is not signed in to YouTube. Sign in on youtube.com there first, then retry.";
+pub const BROWSER_UNREADABLE: &str = "The browser's saved sign-in could not be read. Sign in through the separate window or a cookies.txt file instead.";
+pub const BROWSER_KEYRING: &str =
+    "Install python-secretstorage, unlock the desktop keyring, and retry browser sign-in.";
+pub const YTDLP_MISSING: &str =
+    "yt-dlp is missing, so the browser cannot be read. Install yt-dlp, then retry.";
+pub const WINDOW_NOT_OPENED: &str = "The browser's sign-in window could not be opened.";
+pub const WINDOW_SIGNED_OUT: &str =
+    "The sign-in window closed before you were signed in to YouTube. Retry.";
+pub const SESSION_TOO_LARGE: &str =
+    "This session is too large for the system keyring, so it cannot be kept there.";
+pub const NOT_COOKIES_TXT: &str = "This is not a cookies.txt file (Netscape format).";
+pub const COOKIES_SIGNED_OUT: &str = "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them.";
+
 pub fn safe_error(error: &str) -> String {
     if [
         UNTRUSTED_CERTIFICATE,
@@ -15,9 +36,18 @@ pub fn safe_error(error: &str) -> String {
         "The system keyring is unavailable, so the session cannot be kept.",
         "The system keyring did not respond.",
         "The system keyring failed.",
-        "This session is too large for the Windows Credential Manager (2560 bytes), so it cannot be kept there.",
-        "yt-dlp is not installed for Python, so the browser cannot be read.",
-        "Install python-secretstorage, unlock the desktop keyring, and retry browser sign-in.",
+        BROWSER_PROTECTED,
+        BROWSER_BUSY,
+        BROWSER_NOT_FOUND,
+        BROWSER_SIGNED_OUT,
+        BROWSER_UNREADABLE,
+        BROWSER_KEYRING,
+        YTDLP_MISSING,
+        WINDOW_NOT_OPENED,
+        WINDOW_SIGNED_OUT,
+        SESSION_TOO_LARGE,
+        NOT_COOKIES_TXT,
+        COOKIES_SIGNED_OUT,
         "YouTube refused the request from this connection. Retry later.",
         YOUTUBE_RATE_LIMITED,
         "YouTube needs a valid session. Sign in again.",
@@ -34,7 +64,7 @@ pub fn safe_error(error: &str) -> String {
     if error.contains("invalid peer certificate") {
         UNTRUSTED_CERTIFICATE
     } else if error.contains("python-secretstorage") {
-        "Install python-secretstorage, unlock the desktop keyring, and retry browser sign-in."
+        BROWSER_KEYRING
     } else if error.contains("keyring") {
         "The system keyring could not complete the request. Unlock it and retry."
     } else if error.contains("bot") || error.contains("unusual traffic") {

@@ -38,10 +38,11 @@ pub struct Status {
     /// The playback speed, 1 at normal speed.
     pub speed: f64,
     pub muted: bool,
-    /// The captions the video offers, as yt-dlp handed them to mpv.
+    /// The captions mpv has: the ones yt-dlp handed it, and the ones added
+    /// to the video.
     pub subtitles: Vec<Subtitle>,
-    /// This file bypassed yt-dlp, or asked it for less than everything;
-    /// captions require a complete lookup.
+    /// This file bypassed yt-dlp, or asked it for less than everything: it
+    /// came without captions, which are fetched beside it.
     pub direct_stream: bool,
 }
 

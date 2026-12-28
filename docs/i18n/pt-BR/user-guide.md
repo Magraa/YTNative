@@ -148,9 +148,13 @@ padrão) consulta os vídeos antes de você abri-los, porque encontrar os stream
 lista em reprodução, os dois primeiros vídeos e o primeiro Short de uma
 pesquisa e o card sob o cursor. Essas consultas são feitas sem a sua conta, no
 máximo duas por vez, e param depois de 30 em dez minutos que você não abriu.
-Elas descansam por meia hora se o YouTube pedir uma verificação. Com as
-legendas ativadas, o YTNative usa a consulta completa, que leva cerca do dobro
-do tempo, e não consulta com antecedência.
+Elas descansam por meia hora se o YouTube pedir uma verificação. As legendas
+carregam à parte depois que o vídeo começa, por isso não o atrasam.
+
+Configurações → Reprodução → **Legendas** (desativado por padrão) mostra
+legendas em todo vídeo que as tenha no seu idioma. Desativado, nenhum vídeo
+começa com legendas. O botão de legendas e `C` mudam a mesma opção, e desligar
+e ligar as legendas não reabre o vídeo.
 
 Configurações → Reprodução → **Pular patrocínios (SponsorBlock)** vem desativado
 por padrão e consulta o SponsorBlock (`sponsor.ajay.app`) usando apenas os quatro
@@ -302,6 +306,19 @@ de cópia de segurança interrompe a inicialização em vez de sobrescrever o
 original. Os salvamentos ao sair esperam os salvamentos em andamento e impedem
 que cópias mais antigas na fila substituam o estado final.
 
+**Perfis** separam coisas diferentes sem nenhuma conta, por exemplo um perfil
+para estudar e outro para música. Crie e renomeie perfis na página da conta;
+troque por ela, pelo botão redondo na barra superior ou pela paleta de
+comandos. Cada perfil tem suas próprias inscrições, histórico, Assistir mais
+tarde, playlists, vídeos ocultos, canais bloqueados, abas abertas e temas de
+**Para você**. Sem conta, o **Para você** dele vem dos vídeos que o YouTube
+lista como relacionados ao que você assistiu nesse perfil e dos temas que você
+escolhe; quanto mais você assiste nele, melhor ele se ajusta. As configurações
+e os downloads são compartilhados. A conta em que você entra pertence ao
+perfil em uso, então um perfil também pode ter a própria conta. O backup da
+biblioteca contém o perfil em uso. Pode haver dez perfis, e remover um exclui
+as listas dele.
+
 **Com suas contas do YouTube**, cada conta tem um nome e é guardada no
 chaveiro em uma entrada própria: adicione várias, troque pela página da conta
 ou com `a`, e aponte um login pelo navegador para um perfil (`Profile 1`,
@@ -309,8 +326,12 @@ ou com `a`, e aponte um login pelo navegador para um perfil (`Profile 1`,
 os vídeos marcados com gostei e as playlists vêm da conta. O YouTube não oferece
 login para apps como este, então o YTNative usa a sessão que um navegador já tem:
 
-- **O login do seu navegador**: o YTNative lê os cookies do YouTube do navegador
-  pelo yt-dlp, e os lê de novo sempre que expiram.
+- **O login do seu navegador**: o YTNative lê os cookies do YouTube do
+  navegador pelo yt-dlp, e os lê de novo sempre que expiram. No Windows, o
+  Chrome, o Edge e navegadores parecidos não deixam outros apps lê-los. Nesse
+  caso, o YTNative abre uma janela separada desse navegador: entre no YouTube
+  nela e feche-a. O perfil temporário da janela é excluído depois, e suas
+  próprias janelas do navegador ficam como estão.
 - **Um arquivo cookies.txt**: exportado de uma janela anônima, o que mantém a
   própria sessão do navegador fora disso.
 
@@ -583,11 +604,13 @@ tentativa ainda for bloqueada, usar outra rede pode ajudar: o limite pode se
 aplicar a um endereço IP público compartilhado. Mudar de rede não pula a
 contagem regressiva do aplicativo.
 
-Quando você está conectado com uma conta do navegador e o YouTube pede uma
-verificação anti-robô na reprodução desconectada, o YTNative tenta reproduzir
-esse vídeo uma vez com a sessão do navegador sem pausar o aplicativo e continua
-usando essa sessão para reprodução por 30 minutos antes de tentar desconectado
-novamente. O uso desconectado e os downloads nunca leem cookies do navegador.
+Quando você está conectado e o YouTube pede uma verificação anti-robô na
+reprodução desconectada, o YTNative tenta reproduzir esse vídeo uma vez com a
+sua sessão sem pausar o aplicativo e continua usando essa sessão para
+reprodução por 30 minutos antes de tentar desconectado novamente. Para isso,
+transmissões ao vivo precisam de uma conta lida do navegador. Quando você está
+desconectado, o erro oferece **Entrar**. O uso desconectado e os downloads
+nunca leem cookies do navegador.
 
 O YouTube recusa os streams de um vídeo por alguns segundos depois de
 entregá-los (até o horário `available_at` deles). A libmpv 0.42+ (com Lua)

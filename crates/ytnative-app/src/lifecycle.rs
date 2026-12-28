@@ -272,7 +272,7 @@ fn clear_startup_fullscreen_command(ctx: &egui::Context) {
 }
 
 /// Reopens remembered tabs in the background without selecting or playing any.
-fn restore_open_tabs(state: &mut State) {
+pub(crate) fn restore_open_tabs(state: &mut State) {
     for video in state.library.open_tabs() {
         state.video_tabs.add(video.clone());
     }

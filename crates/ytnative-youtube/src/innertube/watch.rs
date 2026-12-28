@@ -15,9 +15,11 @@ use ytnative_core::model::{Channel, Chapter, CommentRow, Details, Span};
 
 mod extras;
 
+pub use extras::{
+    CaptionTrack, StoryboardSpec, caption_tracks, parse_storyboard_spec, player_extras,
+};
 #[cfg(test)]
-use extras::parse_caption_tracks;
-pub use extras::{CaptionTrack, StoryboardSpec, parse_storyboard_spec, player_extras};
+use extras::{parse_caption_tracks, parse_translations};
 
 /// The width a comment's avatar is fetched at: it is drawn about 36 px
 /// square, and a page shows dozens.

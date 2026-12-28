@@ -1,4 +1,5 @@
 use super::*;
+use std::path::Path;
 
 #[test]
 fn deleting_a_session_leaves_other_mock_entries_and_accepts_a_missing_entry() {
@@ -40,6 +41,138 @@ fn deletion_reports_a_fixed_message_when_the_mock_keyring_is_locked() {
     );
     assert_eq!(entry.get_secret().unwrap(), b"synthetic target");
     assert_eq!(delete_from_store(store.as_ref(), &key), Ok(()));
+}
+
+/// A synthetic session of `size` bytes, different for each `seed`.
+fn long_session(seed: &str, size: usize) -> String {
+    let mut session = format!("SAPISID={seed}; SID=");
+    while session.len() < size {
+        session.push_str(seed);
+    }
+    session.truncate(size);
+    session
+}
+
+fn entries_of(store: &keyring_core::mock::Store, key: &str) -> Vec<usize> {
+    use keyring_core::api::CredentialStoreApi;
+
+    (0..MAX_ENTRIES)
+        .filter(|number| {
+            store
+                .build(SERVICE, &entry_key(key, *number), None)
+                .unwrap()
+                .get_secret()
+                .is_ok()
+        })
+        .collect()
+}
+
+#[test]
+fn a_session_longer_than_one_entry_comes_back_whole() {
+    let store = keyring_core::mock::Store::new().unwrap();
+    let key = session_key(4);
+    for size in [2559, 2560, 2561, 2496, 5056, 5057, 9000] {
+        let session = long_session("abc", size);
+        write_session(store.as_ref(), &key, &session, 2560).unwrap();
+        assert_eq!(
+            session_in(store.as_ref(), &key),
+            Ok(Some(session)),
+            "{size} bytes"
+        );
+    }
+    assert_eq!(entries_of(&store, &key), [0, 1, 2, 3]);
+    assert_eq!(delete_from_store(store.as_ref(), &key), Ok(()));
+    assert!(entries_of(&store, &key).is_empty());
+    assert_eq!(session_in(store.as_ref(), &key), Ok(None));
+}
+
+#[test]
+fn each_entry_fits_the_store_and_an_absurd_session_is_refused() {
+    let entries = split_session(&long_session("abc", 9000), 2560).unwrap();
+    assert!(entries.iter().all(|entry| entry.len() <= 2560));
+    assert_eq!(
+        split_session(&long_session("abc", 2560 * MAX_ENTRIES), 2560),
+        Err(privacy::SESSION_TOO_LARGE.to_owned())
+    );
+    // A session that fits is kept as earlier versions kept it.
+    assert_eq!(
+        split_session("SAPISID=short", 2560),
+        Ok(vec![b"SAPISID=short".to_vec()])
+    );
+}
+
+#[test]
+fn a_shorter_session_leaves_nothing_of_a_longer_one_and_rolls_back_to_it() {
+    let store = keyring_core::mock::Store::new().unwrap();
+    let key = session_key(4);
+    let long = long_session("abc", 9000);
+    write_session(store.as_ref(), &key, &long, 2560).unwrap();
+    let previous = write_session(store.as_ref(), &key, "SAPISID=short", 2560).unwrap();
+    assert_eq!(entries_of(&store, &key), [0]);
+    assert_eq!(
+        session_in(store.as_ref(), &key),
+        Ok(Some("SAPISID=short".to_owned()))
+    );
+    assert_eq!(restore_entries(store.as_ref(), &key, previous), Ok(()));
+    assert_eq!(session_in(store.as_ref(), &key), Ok(Some(long)));
+}
+
+#[test]
+fn entries_of_two_sessions_are_never_joined() {
+    use keyring_core::api::CredentialStoreApi;
+
+    let store = keyring_core::mock::Store::new().unwrap();
+    let key = session_key(4);
+    write_session(store.as_ref(), &key, &long_session("abc", 6000), 2560).unwrap();
+    let stray = split_session(&long_session("xyz", 6000), 2560).unwrap();
+    store
+        .build(SERVICE, &entry_key(&key, 1), None)
+        .unwrap()
+        .set_secret(&stray[1])
+        .unwrap();
+    assert_eq!(
+        session_in(store.as_ref(), &key),
+        Err(DAMAGED.to_owned()),
+        "a part of another session"
+    );
+    store
+        .build(SERVICE, &entry_key(&key, 1), None)
+        .unwrap()
+        .delete_credential()
+        .unwrap();
+    assert_eq!(session_in(store.as_ref(), &key), Err(DAMAGED.to_owned()));
+}
+
+/// The real store's limit, which the mock does not have.
+#[test]
+#[ignore = "writes to this computer's credential store"]
+fn this_computers_store_keeps_a_long_session() {
+    let store = credential_store().unwrap();
+    let key = "test-session";
+    let session = long_session("abc", 9000);
+    let written = write_session(store.as_ref(), key, &session, ENTRY_LIMIT);
+    let kept = session_in(store.as_ref(), key);
+    assert_eq!(delete_from_store(store.as_ref(), key), Ok(()));
+    assert!(written.is_ok());
+    assert_eq!(kept, Ok(Some(session)));
+    assert_eq!(session_in(store.as_ref(), key), Ok(None));
+}
+
+#[test]
+fn a_write_that_fails_halfway_puts_the_kept_session_back() {
+    use keyring_core::api::CredentialStoreApi;
+
+    let store = keyring_core::mock::Store::new().unwrap();
+    let key = session_key(4);
+    let kept = long_session("abc", 6000);
+    write_session(store.as_ref(), &key, &kept, 2560).unwrap();
+    // The first entry is written last, after the others were replaced.
+    lock(&store.build(SERVICE, &key, None).unwrap());
+    assert_eq!(
+        write_session(store.as_ref(), &key, &long_session("xyz", 6000), 2560),
+        Err("The system keyring is locked. Unlock it to stay signed in.".into())
+    );
+    assert_eq!(session_in(store.as_ref(), &key), Ok(Some(kept)));
 }
 
 fn mock_entry(id: u32) -> (Arc<keyring_core::mock::Store>, keyring_core::Entry) {
@@ -199,7 +332,7 @@ async fn canceled_write_is_rolled_back_and_completed_write_is_kept() {
 
 #[test]
 fn browser_roots_and_profiles_follow_each_platform() {
-    let base = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
+    let base = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
         .join("target")
         .join(format!("browser-platforms-{}", std::process::id()));
     for (platform, name, chrome, firefox) in [
@@ -279,7 +412,7 @@ fn typed_local_state_skips_unrelated_sections_and_orders_default_first() {
             }
         }"#;
     assert_eq!(
-        chromium_profiles(raw),
+        chromium_state(raw).profiles,
         vec![
             (
                 "Default".to_owned(),
@@ -290,6 +423,40 @@ fn typed_local_state_skips_unrelated_sections_and_orders_default_first() {
             ("Profile 2".to_owned(), "Fallback Name".to_owned(), None),
         ]
     );
+}
+
+#[test]
+fn a_browser_that_seals_its_cookies_offers_one_window_instead_of_its_profiles() {
+    let sealed = r#"{"os_crypt":{"app_bound_encrypted_key":"c3ludGhldGlj"},
+        "profile":{"info_cache":{"Default":{"name":"Main"},"Profile 1":{"name":"Work"}}}}"#;
+    assert!(chromium_state(sealed).sealed);
+    assert!(!chromium_state(r#"{"os_crypt":{"encrypted_key":"x"}}"#).sealed);
+
+    let base = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
+        .join("target")
+        .join(format!("sealed-browser-{}", std::process::id()));
+    let root = base.join("Google/Chrome/User Data");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("Local State"), sealed).unwrap();
+    let dirs = BrowserDirs {
+        platform: BrowserPlatform::Windows,
+        home: base.clone(),
+        config: base.clone(),
+        roaming: base.join("roaming"),
+    };
+    let listed = |opens| {
+        browser_profiles_for(&dirs, &["chrome"], |_| opens)
+            .into_iter()
+            .map(|profile| (profile.name, profile.window))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(listed(true), [(String::new(), true)]);
+    // Without the browser's program there is no window to open.
+    assert_eq!(
+        listed(false),
+        [("Main".to_owned(), false), ("Work".to_owned(), false)]
+    );
+    std::fs::remove_dir_all(base).unwrap();
 }
 
 #[test]
@@ -305,7 +472,7 @@ fn one_malformed_chromium_profile_does_not_hide_the_others() {
             }
         }"#;
     assert_eq!(
-        chromium_profiles(raw),
+        chromium_state(raw).profiles,
         vec![
             ("Default".to_owned(), "Main".to_owned(), None),
             ("Profile 1".to_owned(), "Profile 1".to_owned(), None),
@@ -314,9 +481,13 @@ fn one_malformed_chromium_profile_does_not_hide_the_others() {
         ]
     );
     // Without a profile list there is nothing to offer.
-    assert!(chromium_profiles(r#"{"profile": {"info_cache": []}}"#).is_empty());
-    assert!(chromium_profiles(r#"{"profile": null}"#).is_empty());
-    assert!(chromium_profiles("not json").is_empty());
+    assert!(
+        chromium_state(r#"{"profile": {"info_cache": []}}"#)
+            .profiles
+            .is_empty()
+    );
+    assert!(chromium_state(r#"{"profile": null}"#).profiles.is_empty());
+    assert!(chromium_state("not json").profiles.is_empty());
 }
 
 #[tokio::test]
@@ -355,7 +526,7 @@ fn chromium_profiles_come_with_their_names_and_accounts() {
             "Default": {"name": "Person 1", "user_name": ""}
         }}}"#;
     assert_eq!(
-        chromium_profiles(local_state),
+        chromium_state(local_state).profiles,
         vec![
             ("Default".to_owned(), "Person 1".to_owned(), None),
             (
@@ -365,7 +536,7 @@ fn chromium_profiles_come_with_their_names_and_accounts() {
             ),
         ]
     );
-    assert!(chromium_profiles("{}").is_empty());
+    assert!(chromium_state("{}").profiles.is_empty());
 }
 
 #[test]
@@ -395,6 +566,7 @@ fn a_profile_suggests_a_name_for_its_account() {
         profile: None,
         name: name.to_owned(),
         email: email.map(str::to_owned),
+        window: false,
     };
     assert_eq!(
         profile("Person 1", Some("ana@gmail.com")).suggested_name(),
@@ -416,11 +588,11 @@ fn a_profile_suggests_a_name_for_its_account() {
 fn yt_dlp_is_told_the_keyring_and_profile() {
     assert_eq!(ytdl_browser_spec("firefox", "", None), "firefox");
     assert_eq!(
-        ytdl_browser_spec("chromium", "GNOMEKEYRING", None),
+        ytdl_browser_spec("chromium", "gnomekeyring", None),
         "chromium+gnomekeyring"
     );
     assert_eq!(
-        ytdl_browser_spec("chromium", "KWALLET6", Some("Profile 1")),
+        ytdl_browser_spec("chromium", "kwallet6", Some("Profile 1")),
         "chromium+kwallet6:Profile 1"
     );
 }

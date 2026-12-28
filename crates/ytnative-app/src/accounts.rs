@@ -20,7 +20,40 @@ fn unique_name(library: &Library, name: &str) -> String {
         .expect("some number is free")
 }
 
+/// The browser's separate sign-in window, as the interface knows it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum SignInWindow {
+    #[default]
+    Closed,
+    /// Waiting for the user to sign in and close it.
+    Open {
+        browser: String,
+        /// The account that signs in again; `None` adds a new one.
+        account: Option<u32>,
+    },
+    /// Why it brought no session.
+    Failed { browser: String, error: String },
+}
+
+impl SignInWindow {
+    /// Whether this browser's window is the one being waited for.
+    pub fn is_open(&self, of: &str) -> bool {
+        matches!(self, Self::Open { browser, .. } if browser == of)
+    }
+}
+
 impl State {
+    /// Adds a signed-in account, or updates the one that signed in again.
+    pub(super) fn keep_account(&mut self, account: Account) {
+        if self.expired_account == Some(account.id) {
+            self.expired_account = None;
+        }
+        match self.library.account_mut(account.id) {
+            Some(kept) => *kept = account,
+            None => self.library.accounts.push(account),
+        }
+    }
+
     fn request_account_removal(&mut self, id: u32) -> Option<bool> {
         self.removing = None;
         if self.library.account(id).is_none() || !self.removing_accounts.insert(id) {
@@ -40,7 +73,7 @@ impl State {
         if !self.removing_accounts.remove(&id) {
             return false;
         }
-        self.library.accounts.retain(|account| account.id != id);
+        self.library.forget_account(id);
         true
     }
 
@@ -172,6 +205,7 @@ impl App {
             snapshot.clear_account_data();
         }
         self.set_playback_cookies(None);
+        self.forget_account_lookup();
         self.state.forget_account_data(self.backend.context());
         self.revoke_topic_search();
         self.for_you_refresh = loading::ForYouRefresh::default();
@@ -263,6 +297,16 @@ impl App {
         let Some(profile) = self.state.browser_profiles.get(index).cloned() else {
             return;
         };
+        if profile.window {
+            if !self
+                .state
+                .library
+                .account_name_taken(self.state.account_name.trim())
+            {
+                self.open_sign_in_window(profile.browser.to_owned(), None);
+            }
+            return;
+        }
         let source = AccountSource::Browser(profile.spec());
         let Some(account) = self.new_account(source, &profile.suggested_name()) else {
             return;
@@ -272,6 +316,69 @@ impl App {
         self.backend.send(Command::AddAccount {
             account,
             method: SignInMethod::Browser,
+        });
+    }
+
+    /// Opens a separate window of a browser that keeps its own cookies from
+    /// other programs. The app goes on as it is until the window is closed.
+    fn open_sign_in_window(&mut self, browser: String, account: Option<u32>) {
+        self.backend
+            .send(Command::OpenSignInWindow(browser.clone()));
+        self.state.sign_in_window = SignInWindow::Open { browser, account };
+    }
+
+    pub(super) fn cancel_sign_in_window(&mut self) {
+        self.state.sign_in_window = SignInWindow::Closed;
+        self.backend.send(Command::CancelSignInWindow);
+    }
+
+    pub(super) fn sign_in_again(&mut self, id: u32) {
+        if let Some(AccountSource::Window(browser)) = self
+            .state
+            .library
+            .account(id)
+            .map(|account| account.source.clone())
+        {
+            self.open_sign_in_window(browser, Some(id));
+        }
+    }
+
+    /// Signs in with what the closed window brought.
+    pub(super) fn sign_in_window_closed(&mut self, browser: String, result: Result<(), String>) {
+        // A window canceled just as it closed.
+        if !self.state.sign_in_window.is_open(&browser) {
+            return;
+        }
+        let window = std::mem::take(&mut self.state.sign_in_window);
+        if let Err(error) = result {
+            self.state.sign_in_window = SignInWindow::Failed { browser, error };
+            return;
+        }
+        let again = match window {
+            SignInWindow::Open { account, .. } => account,
+            _ => None,
+        };
+        // The name may have been taken while the window was open.
+        if self
+            .state
+            .library
+            .account_name_taken(self.state.account_name.trim())
+        {
+            self.state.account_name.clear();
+        }
+        let kept = again.and_then(|id| self.state.library.account(id).cloned());
+        let suggested = ytnative_core::model::browser_label(&browser);
+        let Some(account) =
+            kept.or_else(|| self.new_account(AccountSource::Window(browser), &suggested))
+        else {
+            self.backend.send(Command::CancelSignInWindow);
+            return;
+        };
+        self.state.account_name.clear();
+        self.begin_account_change();
+        self.backend.send(Command::AddAccount {
+            account,
+            method: SignInMethod::Window,
         });
     }
 
@@ -440,6 +547,20 @@ mod tests {
         assert!(restarted.removing_accounts.is_empty());
         assert_eq!(restarted.request_account_removal(1), Some(false));
         assert!(restarted.account_removed(1));
+    }
+
+    #[test]
+    fn an_account_that_signs_in_again_is_updated_and_a_new_one_added() {
+        let mut state = State {
+            expired_account: Some(1),
+            ..State::default()
+        };
+        state.library.accounts.push(test_account(1));
+        state.keep_account(test_account(1));
+        assert_eq!(state.library.accounts, [test_account(1)]);
+        assert_eq!(state.expired_account, None);
+        state.keep_account(test_account(2));
+        assert_eq!(state.library.accounts, [test_account(1), test_account(2)]);
     }
 
     #[test]

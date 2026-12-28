@@ -3,9 +3,8 @@
 
 use super::{
     AUTOPLAY_AFTER, App, Command, Duration, Instant, Mpv, OSD_FOR, SUGGEST_AFTER, SponsorBehavior,
-    SponsorCategory, Video, at_live_edge, base_language, caption_languages, focus,
-    pause_closed_pip, pick_subtitle, pip_viewport_id, pip_window_size, reorder_queue, speed_label,
-    watch,
+    SponsorCategory, Video, at_live_edge, focus, pause_closed_pip, pip_viewport_id,
+    pip_window_size, reorder_queue, speed_label, watch,
 };
 
 impl App {
@@ -180,73 +179,6 @@ impl App {
         {
             self.with_player(|player| player.seek_to(seconds, true));
             self.media.seeked(seconds);
-        }
-    }
-
-    /// Shows a captions track and keeps its language for the next videos.
-    pub(crate) fn set_subtitle(&mut self, id: Option<i64>) {
-        self.with_player(|player| player.set_subtitle(id));
-        let lang = id.and_then(|id| {
-            self.player.as_ref().and_then(|player| {
-                player
-                    .status()
-                    .subtitles
-                    .iter()
-                    .find(|subtitle| subtitle.id == id)
-                    .map(|subtitle| base_language(&subtitle.lang))
-            })
-        });
-        self.show_osd(match &lang {
-            Some(_) => "Captions on".to_owned(),
-            None => "Captions off".to_owned(),
-        });
-        if lang.is_some() || self.state.settings.captions.is_some() {
-            self.state.settings.captions = lang;
-            self.save_settings();
-            let languages = caption_languages(&self.state.settings);
-            if let Some(player) = &mut self.player
-                && let Err(error) = player.set_caption_languages(languages)
-            {
-                log::warn!("mpv: {error}");
-            }
-        }
-    }
-
-    /// `c` and the captions button: off when shown, else the kept language
-    /// (or the first track offered).
-    pub(crate) fn toggle_captions(&mut self) {
-        let Some(status) = self.player.as_ref().map(Mpv::status) else {
-            return;
-        };
-        if status.subtitles.iter().any(|subtitle| subtitle.selected) {
-            self.set_subtitle(None);
-        } else if status.direct_stream && !self.state.playing_local {
-            self.reload_playback(true);
-        } else {
-            self.enable_loaded_captions();
-        }
-    }
-
-    /// Select an offered track, including after an explicit yt-dlp reload.
-    pub(crate) fn enable_loaded_captions(&mut self) {
-        self.captions_pending = false;
-        let Some(status) = self.player.as_ref().map(Mpv::status) else {
-            return;
-        };
-        let subtitles = &status.subtitles;
-        let kept = self
-            .state
-            .settings
-            .captions
-            .as_deref()
-            .and_then(|lang| pick_subtitle(subtitles, lang));
-        let desktop = caption_languages(&self.state.settings)
-            .iter()
-            .find_map(|lang| pick_subtitle(subtitles, lang));
-        let any = subtitles.first().map(|subtitle| subtitle.id);
-        match kept.or(desktop).or(any) {
-            Some(id) => self.set_subtitle(Some(id)),
-            None => self.show_osd("No captions".to_owned()),
         }
     }
 
@@ -469,24 +401,7 @@ impl App {
         if live_edge && (speed - 1.0).abs() >= 0.01 {
             self.with_player(|player| player.set_speed(1.0));
         }
-        if self.captions_pending
-            && let Some(subtitles) = self
-                .player
-                .as_ref()
-                .map(|player| player.status().subtitles.clone())
-                .filter(|subtitles| !subtitles.is_empty())
-        {
-            self.captions_pending = false;
-            if let Some(id) = self
-                .state
-                .settings
-                .captions
-                .as_deref()
-                .and_then(|lang| pick_subtitle(&subtitles, lang))
-            {
-                self.with_player(|player| player.set_subtitle(Some(id)));
-            }
-        }
+        self.captions_tick();
         let tick = self
             .state
             .tick_sponsorblock(paused, seekable, muted, position);

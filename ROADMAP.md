@@ -7,15 +7,17 @@ plan and its measurements.
 
 ## Faster still
 
-- Captions still need the complete, slower lookup. Fetching captions after the
-  picture has started would let videos with captions open as fast as the others.
 - Memory after many videos in a row.
 
 ## Product follow-ups
 
 - Live chat needs its own design and resource/privacy limits.
-- Cookies.txt accounts have no signed-in playback retry; any future session
-  handoff to extraction tools must preserve the no-session-file boundary.
+- Live streams that YouTube refuses signed out play only with an account read
+  from the browser; accounts from a sign-in window or a cookies.txt file cannot
+  help there yet.
+- A sign-in window for Linux and macOS, if a browser there stops letting yt-dlp
+  read its cookies.
+- A backup that holds every profile, not only the one in use.
 - Keep up with YouTube's changes to its responses.
 
 ## Building and testing
@@ -25,9 +27,7 @@ plan and its measurements.
 - `scripts/setup-windows.ps1` needs a `libmpv-2.dll` that is already on the PC.
   Fetching a verified build of it would make a first setup simpler.
 
-## Before sharing the app
+## Before sharing binary builds
 
-- A public repository of its own, for the source the GPL requires and for bug
-  reports.
 - Review of the bundled Windows libraries' licences and sources.
 - Linux and macOS: the code is there, untested in YTNative.

@@ -169,6 +169,7 @@ fn the_accounts_page_draws_the_profiles_found() {
         profile: folder.map(str::to_owned),
         name: name.to_owned(),
         email: email.map(str::to_owned),
+        window: false,
     };
     let mut state = State {
         browsers: vec!["chromium", "firefox"],
@@ -220,6 +221,7 @@ fn profile_sign_in_buttons_stay_aligned_and_inside_the_page() {
             profile: None,
             name: "Person 1".to_owned(),
             email: Some("ana@example.com".to_owned()),
+            window: false,
         }],
         ..State::default()
     };
@@ -277,4 +279,123 @@ fn profile_sign_in_buttons_stay_aligned_and_inside_the_page() {
             );
         }
     }
+}
+
+/// What the page shows and answers, by the labels a screen reader gets.
+fn labels_and_actions(state: &State, press: Option<&str>) -> (Vec<String>, Vec<Action>) {
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    ytnative_appearance::theme::install_fonts(&ctx);
+    let mut actions = Vec::new();
+    let mut labels = Vec::new();
+    let mut events = Vec::new();
+    // The first frame places the button, the second presses it.
+    for _ in 0..2 {
+        actions.clear();
+        labels.clear();
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(960.0, 1600.0))),
+                events: std::mem::take(&mut events),
+                ..Default::default()
+            },
+            |ui| show(ui, state, &mut actions),
+        );
+        output.textures_delta.clear();
+        let tree = output.platform_output.accesskit_update.unwrap();
+        for (_, node) in &tree.nodes {
+            let Some(label) = node.label().or(node.value()) else {
+                continue;
+            };
+            labels.push(label.to_owned());
+            if press == Some(label)
+                && let Some(bounds) = node.bounds()
+            {
+                let at = pos2(
+                    (bounds.x0 + bounds.x1) as f32 / 2.0,
+                    (bounds.y0 + bounds.y1) as f32 / 2.0,
+                );
+                events = vec![egui::Event::PointerMoved(at)];
+                events.extend([true, false].map(|pressed| egui::Event::PointerButton {
+                    pos: at,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                }));
+            }
+        }
+    }
+    (labels, actions)
+}
+
+fn sealed_browser() -> State {
+    State {
+        browsers: vec!["chrome"],
+        browser: "chrome".to_owned(),
+        browser_profiles: vec![BrowserProfile {
+            browser: "chrome",
+            profile: None,
+            name: String::new(),
+            email: None,
+            window: true,
+        }],
+        ..State::default()
+    }
+}
+
+#[test]
+fn the_browser_section_folds_from_its_heading() {
+    let mut state = sealed_browser();
+    let shows = |labels: &[String], text: &str| labels.iter().any(|label| label == text);
+    let (labels, actions) = labels_and_actions(&state, Some("Sign in with your browser"));
+    assert!(shows(&labels, "Another browser or profile"));
+    assert_eq!(actions, [Action::ToggleBrowserSignIn]);
+    state.settings.browser_sign_in_open = false;
+    let (labels, actions) = labels_and_actions(&state, Some("Sign in with your browser"));
+    assert!(!shows(&labels, "Another browser or profile"));
+    assert!(!shows(&labels, "Sign in"));
+    assert!(
+        shows(&labels, "Or a cookies.txt file"),
+        "the rest stays in sight"
+    );
+    assert_eq!(actions, [Action::ToggleBrowserSignIn]);
+}
+
+#[test]
+fn a_sealed_browser_waits_for_its_window_and_says_why_it_failed() {
+    let mut state = sealed_browser();
+    let (labels, actions) = labels_and_actions(&state, Some("Sign in"));
+    assert!(labels.contains(&"Opens a separate window to sign in".to_owned()));
+    assert_eq!(actions, [Action::AddAccountProfile(0)]);
+
+    state.sign_in_window = SignInWindow::Open {
+        browser: "chrome".to_owned(),
+        account: None,
+    };
+    let (labels, actions) = labels_and_actions(&state, Some("Cancel"));
+    assert!(!labels.contains(&"Sign in".to_owned()));
+    assert_eq!(actions, [Action::CancelSignInWindow]);
+
+    state.sign_in_window = SignInWindow::Failed {
+        browser: "chrome".to_owned(),
+        error: ytnative_core::privacy::WINDOW_SIGNED_OUT.to_owned(),
+    };
+    let (labels, actions) = labels_and_actions(&state, Some("Sign in"));
+    assert!(labels.contains(&ytnative_core::privacy::WINDOW_SIGNED_OUT.to_owned()));
+    assert_eq!(actions, [Action::AddAccountProfile(0)]);
+}
+
+#[test]
+fn an_expired_window_account_offers_to_sign_in_again() {
+    let mut state = sealed_browser();
+    state.library.accounts.push(Account {
+        id: 4,
+        name: "Ana".to_owned(),
+        source: AccountSource::Window("chrome".to_owned()),
+    });
+    let (labels, _) = labels_and_actions(&state, None);
+    assert!(labels.contains(&"Switch".to_owned()));
+    state.expired_account = Some(4);
+    let (_, actions) = labels_and_actions(&state, Some("Sign in again"));
+    assert_eq!(actions, [Action::SignInAgain(4)]);
 }

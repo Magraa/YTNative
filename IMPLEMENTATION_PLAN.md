@@ -71,8 +71,8 @@ lower resolution in the videos tried). It has no automatic captions.
 - **Safety.** At most two lookups in the background and a cap per ten minutes;
   none while YouTube is limiting requests or memory is short; answers are kept
   in memory only and dropped before they expire.
-- **Original route** for live streams, signed-in playback, captions, and any
-  quick lookup that fails.
+- **Original route** for live streams, signed-in playback, and any quick lookup
+  that fails.
 - A setting turns looking ahead off.
 
 ### Phase 4: Remove only what the owner chooses
@@ -83,7 +83,26 @@ lower resolution in the videos tried). It has no automatic captions.
 - `scripts/update-yt-dlp.ps1` puts yt-dlp's unpacked edition beside the app,
   checked against its published checksum. The app prefers it over `PATH`.
 
-### Phase 5: Next features (not started)
+### Phase 5: Sign-in, profiles and captions
+Five things the owner reported on 28 December 2026, in the order they were done.
+
+| Report | Cause | Change |
+|---|---|---|
+| Browser sign-in: "Could not complete the YouTube request" | The app asked for yt-dlp's Python package, which was not installed, and hid the reason. Chrome and Edge also seal their cookies on Windows, so no program can read them. | Use the yt-dlp beside the app. For Chrome, Edge and similar, open a separate window of the browser with an empty profile, sign in there, read the session when it closes, delete the profile. Say what went wrong. |
+| "Confirm you are not a bot" | YouTube's limit on this internet connection. The app may not go around it. | Play with the account when there is one, whichever way it signed in; otherwise offer **Sign in** in the error. |
+| Turning captions off and on glitches | Each switch opened the video again through the complete lookup. | Fetch captions as text and hand them to the player that is already running. |
+| No setting for captions | | **Settings → Playback → Captions**. |
+| Separate modes without an account | | Profiles: each has its own library and **For you**. |
+
+- **Profiles.** `library.json` keeps the profile in use where the library always
+  was, and the others beside it, so nothing else has to know about them.
+  Switching stops the video, saves its place, clears what belonged to the other
+  profile and opens Home on **For you**.
+- **Recommendations without an account** are YouTube's own related videos for what
+  was watched in that profile, plus chosen topics, ranked on this PC. YouTube's
+  personal Home feed exists only for signed-in accounts.
+
+### Phase 6: Next features (not started)
 1. Use the video format the graphics card can decode. The GTX 1650 SUPER is
    believed to lack AV1 decoding, which would push that work to the processor.
 2. Put Deno beside the app too, so that nothing else has to be installed.
@@ -110,7 +129,8 @@ lower resolution in the videos tried). It has no automatic captions.
 
 The first three rows are videos looked up ahead, about 5 to 10 seconds after the
 list appeared. Something clicked at once takes about 3 s, like a link. With
-captions on, two links took 6.1 and 9.6 s. Tested signed out.
+captions on, two links took 6.1 and 9.6 s; phase 5 removes the cause, and has not
+been timed yet. Tested signed out.
 
 The unpacked yt-dlp accounts for the last step: it starts in 0.55 s instead of
 1.45 s, and links took 4.1–5.3 s with the single-file one.

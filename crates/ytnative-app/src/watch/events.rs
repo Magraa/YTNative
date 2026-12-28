@@ -3,10 +3,13 @@
 
 use super::fallback::Shortcut;
 use super::requests::{failure_message_for_load, playback_was_limited};
+use super::with_account::account_can_help;
 use super::{
     App, CachedStreams, Command, Instant, Mpv, PlaybackRequest, PlaylistAdvance, VideoSurface,
     failure_message, mpv, ytdlp,
 };
+
+use ytnative_youtube::backoff::RequestIntent;
 
 impl App {
     /// Takes in what mpv has to say.
@@ -98,7 +101,6 @@ impl App {
                         request.load == load && std::mem::take(&mut request.after_quick)
                     });
                     self.state.player_error = None;
-                    self.captions_pending = self.state.settings.captions.is_some();
                     if self.playback_request.as_mut().is_some_and(|request| {
                         request.load == load && std::mem::take(&mut request.enable_captions)
                     }) {
@@ -106,6 +108,8 @@ impl App {
                             player.refresh_subtitles();
                         }
                         self.enable_loaded_captions();
+                    } else {
+                        self.captions_after_load();
                     }
                     if !self.state.audio_only
                         && let Some(surface) = &self.surface
@@ -143,9 +147,7 @@ impl App {
                             && let (Some(player), Some(video)) =
                                 (&mut self.player, &self.state.watching)
                         {
-                            let quick = self
-                                .quick_lookup
-                                .args(self.state.settings.captions.is_some(), video.live);
+                            let quick = self.quick_lookup.args(video.live);
                             match fallback.retry(player, &video.url(), &mut request, failure, quick)
                             {
                                 Ok(next) => {
@@ -164,6 +166,20 @@ impl App {
                     {
                         self.playback_request = Some(request);
                         log::info!("refused signed out ({failure:?}); trying signed in");
+                        continue;
+                    }
+                    let account = account_can_help(failure)
+                        && self.has_account_lookup(self.state.watching_live());
+                    let (start, paused) = self
+                        .player
+                        .as_ref()
+                        .map(|player| (player.load_start(), player.status().paused))
+                        .unwrap_or_default();
+                    if account && failure == mpv::Failure::BotCheck {
+                        log::info!("refused signed out ({failure:?}); trying the account");
+                        // The same admitted play: a pause follows only when
+                        // the account is refused too.
+                        self.wait_for_account(request.into_permit(), failure, start, paused);
                         continue;
                     }
                     let was_signed_in = self.player.as_ref().is_some_and(Mpv::is_signed_in);
@@ -185,6 +201,13 @@ impl App {
                     ) && self.retry_signed_in_playback(intent, enable_captions);
                     if retried {
                         log::info!("refused signed out ({failure:?}); trying signed in");
+                    } else if account
+                        && let Ok(permit) = self
+                            .backend
+                            .begin_playback(intent == RequestIntent::UserInitiated)
+                    {
+                        log::info!("refused signed out ({failure:?}); trying the account");
+                        self.wait_for_account(permit, failure, start, paused);
                     } else {
                         self.playback_report.cancel();
                         self.state.player_error =

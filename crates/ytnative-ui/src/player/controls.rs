@@ -340,7 +340,8 @@ pub(super) fn buttons(
             };
         }
         if layout.captions {
-            let on = status.subtitles.iter().any(|subtitle| subtitle.selected);
+            let on = state.captions.loading()
+                || status.subtitles.iter().any(|subtitle| subtitle.selected);
             let response = control_button(ui, Icon::Captions, 18.0, &tr(locale, "Captions (c)"));
             if on {
                 accent_line(ui, &response, state.palette.accent);

@@ -2,7 +2,9 @@
 //! groups, recent searches, history, video tabs, playlists, accounts and
 //! subscribed channels.
 
-use ytnative_app::{AccountState, Action, RECENT_SEARCHES_LIMIT, State};
+use ytnative_app::{
+    AccountState, Action, ProfileAction, RECENT_SEARCHES_LIMIT, State, profile_name,
+};
 use ytnative_appearance::icons::Icon;
 use ytnative_core::model::{SettingsGroup, View};
 use ytnative_i18n::gettext as tr;
@@ -509,6 +511,21 @@ pub fn candidate_items(state: &State, status: Option<&Status>) -> Vec<PaletteIte
             },
         )
     }));
+
+    let profiles = tr(locale, "Switch profile");
+    let current = state.library.profile().id;
+    for profile in state.library.profiles() {
+        if profile.id != current {
+            let mut item = PaletteItem::command(
+                &profiles,
+                &profile_name(locale, profile),
+                Icon::User,
+                Action::Profile(ProfileAction::Switch(profile.id)),
+            );
+            item.detail = Some(profiles.to_string());
+            items.push(item);
+        }
+    }
 
     let switch = tr(locale, "Switch account");
     for (id, name) in switch_targets(state) {

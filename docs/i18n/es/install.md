@@ -8,16 +8,18 @@
 *Esta es una traducción del [documento original en inglés](../../install.md). Si
 difieren, prevalece la versión en inglés.*
 
-YTNative se compila en tu propio PC: todavía no hay una descarga lista.
-Necesita Windows 10 u 11 de 64 bits y un controlador gráfico con OpenGL 2.0 o
-posterior.
+YTNative se compila desde el código fuente en tu propio PC (consulta la página
+de [Versiones en GitHub](https://github.com/Magraa/YTNative/releases) para ver
+las publicaciones con etiqueta). Necesita Windows 10 u 11 de 64 bits y un
+controlador gráfico con OpenGL 2.0 o posterior.
 
 ## 1. Instala las herramientas
 
 En PowerShell, una línea cada vez (omite lo que ya tengas):
 
-| Herramienta | Para qué |
+| Herramenta | Para qué |
 |---|---|
+| `winget install Git.Git` | Clona el repositorio de código fuente |
 | `winget install Rustlang.Rustup` | Compila el programa |
 | `winget install Microsoft.VisualStudio.2022.BuildTools` | Las herramientas de compilación de C++ de Visual Studio, que Rust necesita |
 | `winget install DenoLand.Deno` | Ejecuta las comprobaciones de YouTube que yt-dlp debe responder |
@@ -30,29 +32,34 @@ y la carpeta que contiene `libmpv-2.dll`.
 
 ## 2. Compílalo
 
-Abre PowerShell en la carpeta del proyecto y ejecuta estos dos comandos:
+Clona el repositorio, abre PowerShell en la carpeta del proyecto y ejecuta los
+scripts de configuración y de yt-dlp:
 
 ```powershell
+git clone https://github.com/Magraa/YTNative.git
+cd YTNative
 powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1 -Shortcut
 powershell -ExecutionPolicy Bypass -File scripts\update-yt-dlp.ps1
 ```
 
-El primero compila la aplicación, lo que tarda varios minutos la primera vez.
-Queda en `dist\YTNative`, y `-Shortcut` la añade al menú Inicio. El segundo
-descarga yt-dlp (24 MB), que encuentra los streams de los vídeos, de su página
-de GitHub y lo pone junto a la aplicación. Nada cambia fuera de la carpeta del
-proyecto salvo ese acceso directo.
+`setup-windows.ps1` compila la aplicación, lo que tarda varios minutos la
+primera vez. Queda en `dist\YTNative`, y `-Shortcut` la añade al menú Inicio.
+`update-yt-dlp.ps1` descarga yt-dlp (24 MB), que encuentra los streams de los
+vídeos, de su página de GitHub y lo pone junto a la aplicación. Nada cambia
+fuera de la carpeta del proyecto salvo ese acceso directo.
 
 Un yt-dlp en el `PATH`, como el de winget, también sirve, pero encontrar un
 vídeo tarda alrededor de un segundo más.
 
 ## Actualizar
 
-Pon los archivos más nuevos en la carpeta del proyecto y ejecuta de nuevo el
-primer comando. La configuración y la biblioteca se conservan. Mantén también
+Descarga los últimos cambios (`git pull`) y ejecuta de nuevo el script de
+configuración. La configuración y la biblioteca se conservan. Mantén también
 yt-dlp al día, porque YouTube cambia a menudo:
 
 ```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
 powershell -ExecutionPolicy Bypass -File scripts\update-yt-dlp.ps1
 ```
 

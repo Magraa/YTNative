@@ -55,6 +55,11 @@ impl PlaybackRequest {
         expired
     }
 
+    /// Hands the admission on to another way of opening the same video.
+    pub(super) fn into_permit(self) -> RequestPermit {
+        self.permit
+    }
+
     /// Drops any pending bot-check recovery confirmation without cancelling
     /// the active load itself (used when the account or browser session changes).
     pub(super) fn invalidate_bot_check_fallback(&mut self) {
@@ -84,6 +89,7 @@ impl PlaybackRequest {
 
 impl App {
     pub(crate) fn reload_playback(&mut self, enable_captions: bool) {
+        let with_account = self.plays_with_account(self.state.watching_live());
         let (Some(player), Some(video)) = (&mut self.player, &self.state.watching) else {
             return;
         };
@@ -103,9 +109,16 @@ impl App {
         };
         self.active_streams = None;
         self.direct_fallback = None;
-        // Captions being turned on are what the complete lookup is for.
-        let captions = enable_captions || self.state.settings.captions.is_some();
-        player.set_quick_lookup(self.quick_lookup.args(captions, video.live));
+        if with_account {
+            self.wait_for_account(permit, mpv::Failure::BotCheck, Some(position), paused);
+            return;
+        }
+        // Only the complete lookup has captions that could not be fetched
+        // beside the video.
+        let complete = enable_captions
+            || (self.state.settings.captions.is_some() && self.state.captions.unavailable());
+        let quick = self.quick_lookup.args(video.live).filter(|_| !complete);
+        player.set_quick_lookup(quick);
         self.playback_request = match player.reload(&video.url(), position, paused) {
             Ok(()) => {
                 self.direct_fallback = DirectFallback::after_quick(player, Some(position), paused);
@@ -137,7 +150,7 @@ pub(super) fn playback_was_limited(failure: mpv::Failure) -> bool {
 /// whether the failed load already used the browser session.
 pub(super) fn failure_message_for_load(failure: mpv::Failure, signed_in: bool) -> &'static str {
     if failure == mpv::Failure::BotCheck && signed_in {
-        return "YouTube asked to confirm you are not a bot even with your browser session. Verify your session in the browser or try again later.";
+        return "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later.";
     }
     failure_message(failure)
 }
@@ -146,7 +159,7 @@ pub(super) fn failure_message_for_load(failure: mpv::Failure, signed_in: bool) -
 pub fn failure_message(failure: mpv::Failure) -> &'static str {
     match failure {
         mpv::Failure::BotCheck => {
-            "YouTube asked to confirm you are not a bot for this connection. Sign in with a browser account or try again later."
+            "YouTube asked to confirm you are not a bot for this connection. Sign in to your account or try again later."
         }
         mpv::Failure::AgeRestricted => "This video is age-restricted and needs signing in.",
         mpv::Failure::Unavailable => "This video is private or unavailable.",

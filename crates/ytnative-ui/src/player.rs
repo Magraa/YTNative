@@ -414,7 +414,19 @@ pub fn player(
         }
     }
 
-    let retry_button = Rect::from_center_size(rect.center() + vec2(0.0, 52.0), vec2(180.0, 36.0));
+    let sign_in = state.sign_in_could_help();
+    let buttons_at = rect.center() + vec2(0.0, 52.0);
+    let (retry_button, sign_in_button) = if sign_in {
+        let size = vec2(((rect.width() - 40.0) / 2.0).clamp(60.0, 180.0), 36.0);
+        let side = vec2(size.x / 2.0 + 4.0, 0.0);
+        (
+            Rect::from_center_size(buttons_at + side, size),
+            Rect::from_center_size(buttons_at - side, size),
+        )
+    } else {
+        let only = Rect::from_center_size(buttons_at, vec2(180.0, 36.0));
+        (only, only)
+    };
     // A child, not a scope: the overlay must not advance the page's layout
     // cursor, or the metadata is drawn inside the player. It exists whether or
     // not there is an error so the page's later auto ids stay the same.
@@ -431,6 +443,14 @@ pub fn player(
             .clicked()
     {
         actions.push(Action::RetryPlayback);
+    }
+    let mut account = ui.new_child(UiBuilder::new().max_rect(sign_in_button));
+    if sign_in
+        && account
+            .add(egui::Button::new(tr(locale, "Sign in")).min_size(sign_in_button.size()))
+            .clicked()
+    {
+        actions.push(Action::Navigate(ytnative_core::model::View::Account));
     }
 
     overlays::osd(ui, rect, state);

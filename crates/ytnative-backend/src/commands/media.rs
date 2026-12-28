@@ -1,7 +1,9 @@
 use crate::{CommentsKey, Context, Event};
+use std::sync::Arc;
 use std::time::Duration;
 use ytnative_core::download::DownloadError;
 use ytnative_youtube::backoff::RequestIntent;
+use ytnative_youtube::captions::{self, CaptionTrack};
 use ytnative_youtube::{innertube, resolve, ytdlp::YtdlLoaded};
 
 /// The longest an answer is held until YouTube serves its streams, which is
@@ -41,6 +43,26 @@ pub(super) async fn details(context: &Context, generation: u64, id: String, allo
 pub(super) async fn extras(context: &Context, generation: u64, id: String, language: String) {
     let result = ytnative_youtube::extras::load(&context.rp, &id, &language).await;
     context.send(Event::Extras { generation, result });
+}
+
+pub(super) async fn caption_tracks(context: &Context, id: String, languages: Vec<String>) {
+    let result = captions::tracks(&context.rp, &id, &languages).await;
+    if let Err(error) = &result {
+        log::warn!("loading the captions' list of {id} failed: {error}");
+    }
+    context.send(Event::CaptionTracks { id, result });
+}
+
+pub(super) async fn captions(context: &Context, id: String, track: CaptionTrack) {
+    let result = captions::text(&context.rp, &track).await.map(Arc::from);
+    if let Err(error) = &result {
+        log::warn!("loading captions of {id} failed: {error}");
+    }
+    context.send(Event::Captions {
+        id,
+        track: track.id,
+        result,
+    });
 }
 
 pub(super) async fn comments(
@@ -92,6 +114,20 @@ pub(super) async fn look_up_streams(context: &Context, id: String, resolution: u
         }
     }
     context.send(Event::StreamsFound {
+        id,
+        result: result.map(Box::new),
+    });
+}
+
+/// The play that asked holds the permit, so its outcome decides whether
+/// requests to YouTube are paused.
+pub(super) async fn look_up_signed_in(context: &Context, id: String, resolution: u32) {
+    let result = resolve::look_up_signed_in(&context.rp, &id, resolution).await;
+    match &result {
+        Ok(loaded) => tokio::time::sleep(hold(loaded, ytnative_core::util::now())).await,
+        Err(error) => log::warn!("the signed-in lookup failed: {error}"),
+    }
+    context.send(Event::SignedInStreams {
         id,
         result: result.map(Box::new),
     });

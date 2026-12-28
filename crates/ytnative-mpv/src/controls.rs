@@ -69,6 +69,13 @@ impl Mpv {
         }
     }
 
+    /// Adds captions the video did not come with, as WebVTT. They join
+    /// [`crate::Status::subtitles`] once mpv has read them, to be shown with
+    /// [`Self::set_subtitle`]; the video goes on meanwhile.
+    pub fn add_subtitle(&self, text: &str, title: &str, lang: &str) -> Result<(), Error> {
+        self.command_async(&["sub-add", &format!("memory://{text}"), "auto", title, lang])
+    }
+
     /// Caption appearance stays within mpv's subtitle renderer: no extra
     /// image downloads or text rendering on the interface thread.
     pub fn set_caption_style(&self, scale: f64, background: bool) -> Result<(), Error> {

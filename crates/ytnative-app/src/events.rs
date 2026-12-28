@@ -53,6 +53,8 @@ impl App {
                 };
             }
             Event::Extras { .. } => {}
+            Event::CaptionTracks { id, result } => self.caption_tracks_found(&id, result),
+            Event::Captions { id, track, result } => self.captions_found(&id, &track, result),
             Event::Loaded {
                 slot,
                 generation,
@@ -98,7 +100,7 @@ impl App {
             } => self.on_save_succeeded(id, playlist, saved),
             Event::SigningIn => self.state.account = AccountState::SigningIn,
             Event::AccountAdded(account) => {
-                self.state.library.accounts.push(account);
+                self.state.keep_account(account);
                 self.save_library();
             }
             Event::AccountRemoved(id) => {
@@ -119,8 +121,16 @@ impl App {
                     self.set_playback_cookies(Some(browser));
                 }
             }
+            Event::SignInWindowClosed { browser, result } => {
+                self.sign_in_window_closed(browser, result);
+            }
             Event::SessionExpired(error) => {
+                let expired = self
+                    .state
+                    .switching_account
+                    .or(self.state.library.active_account);
                 self.on_signed_out();
+                self.state.expired_account = expired;
                 self.state.account =
                     AccountState::Failed(format!("{error} Sign in again to see your account."));
             }
@@ -149,6 +159,7 @@ impl App {
                 }
             }
             Event::StreamsFound { id, result } => self.streams_found(&id, result),
+            Event::SignedInStreams { id, result } => self.account_streams_found(&id, result),
             Event::NextShorts { after, shorts } => self.on_next_shorts(&after, shorts),
             Event::Segments { id, segments } => {
                 if self.state.accept_segments(&id, segments) {

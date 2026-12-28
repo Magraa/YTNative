@@ -215,6 +215,8 @@ pub(crate) fn fixture(page: &str) -> State {
         state.notifications_popup_open = true;
     }
     if page == "account" {
+        state.library.rename_profile(1, "Study");
+        state.library.add_profile("Music");
         state
             .library
             .accounts

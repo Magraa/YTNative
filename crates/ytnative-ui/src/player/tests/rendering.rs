@@ -213,6 +213,43 @@ fn an_error_retry_stays_out_of_the_page_flow_and_still_retries() {
             "Retry should become clickable at the cooldown deadline: {actions:?}",
         );
     }
+
+    // Signing in is offered where it helps, also while requests are paused.
+    state.youtube_requests = ytnative_app::YouTubeRequestStatus::PausedUntil(
+        std::time::Instant::now() + Duration::from_secs(120),
+    );
+    let sign_in = pos2(400.0 - 94.0, 225.0 + 52.0);
+    for (failure, offered) in [
+        (ytnative_mpv::Failure::BotCheck, true),
+        (ytnative_mpv::Failure::AgeRestricted, true),
+        (ytnative_mpv::Failure::Loading, false),
+    ] {
+        state.player_error = Some(ytnative_app::failure_message(failure).into());
+        actions.clear();
+        draw(&ctx, &mut state, &status, Vec::new(), &mut actions);
+        for pressed in [true, false] {
+            draw(
+                &ctx,
+                &mut state,
+                &status,
+                vec![
+                    egui::Event::PointerMoved(sign_in),
+                    egui::Event::PointerButton {
+                        pos: sign_in,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    },
+                ],
+                &mut actions,
+            );
+        }
+        assert_eq!(
+            actions.contains(&Action::Navigate(ytnative_core::model::View::Account)),
+            offered,
+            "{failure:?}: {actions:?}"
+        );
+    }
 }
 
 #[test]

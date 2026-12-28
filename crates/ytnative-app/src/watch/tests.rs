@@ -424,7 +424,7 @@ fn interruption_feedback_does_not_recommend_an_extractor_update() {
     assert!(failure_message(mpv::Failure::Forbidden).contains("HTTP 403"));
     assert!(failure_message(mpv::Failure::Extraction).contains("updating yt-dlp"));
     assert!(failure_message(mpv::Failure::BotCheck).contains("not a bot"));
-    assert!(failure_message(mpv::Failure::BotCheck).contains("browser account"));
+    assert!(failure_message(mpv::Failure::BotCheck).contains("Sign in to your account"));
 }
 
 fn comment(id: &str) -> CommentRow {

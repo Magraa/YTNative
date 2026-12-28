@@ -15,7 +15,7 @@ off by default does nothing until you turn it on.
 |---|---|---|
 | 1 | Video player, full screen, theater mode, quality choice | Keep |
 | 2 | Vertical Shorts player, now endless | Keep |
-| 3 | Captions, with size and background options | Keep |
+| 3 | Captions, with size and background options, and a setting that turns them on or off for every video | Keep |
 | 4 | Playback speed, also remembered per channel | Keep |
 | 5 | Chapters, and preview pictures on the timeline | Keep |
 | 6 | Queue, autoplay, loop | Keep |
@@ -44,6 +44,7 @@ off by default does nothing until you turn it on.
 | 19 | Send watch history to your YouTube account | Keep |
 | 20 | Import from Google Takeout, backup and restore | Keep |
 | 21 | Downloads (off by default) | Keep |
+| 36 | Profiles: separate libraries and "For you" without an account, asked for by the owner | Keep |
 
 ## Extras
 

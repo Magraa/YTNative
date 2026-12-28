@@ -1082,9 +1082,6 @@ msgstr "Ce fichier dépasse 20 000 abonnements."
 msgid "This month"
 msgstr "Ce mois-ci"
 
-msgid "This session is too large for the Windows Credential Manager (2560 bytes), so it cannot be kept there."
-msgstr "Cette session est trop volumineuse pour le Gestionnaire d'identifiants Windows (2560 octets) et ne peut pas y être conservée."
-
 msgid "This subscriptions CSV has an unclosed quote."
 msgstr "Ce fichier CSV d'abonnements contient un guillemet non fermé."
 
@@ -1201,12 +1198,6 @@ msgstr "YouTube n'a pas accepté cette session. Reconnectez-vous sur youtube.com
 
 msgid "YouTube is limiting requests (HTTP 429). Wait a while before trying again."
 msgstr "YouTube limite les requêtes (HTTP 429). Patientez un instant avant de réessayer."
-
-msgid "YouTube asked to confirm you are not a bot for this connection. Sign in with a browser account or try again later."
-msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot pour cette connexion. Connectez-vous avec un compte de navigateur ou réessayez plus tard."
-
-msgid "YouTube asked to confirm you are not a bot even with your browser session. Verify your session in the browser or try again later."
-msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot même avec la session de votre navigateur. Vérifiez votre session dans le navigateur ou réessayez plus tard."
 
 msgid "YouTube is limiting requests. Retry later."
 msgstr "YouTube limite les requêtes. Réessayez plus tard."
@@ -1366,9 +1357,6 @@ msgstr "yt-dlp n'a pas pu extraire la signature du flux. Mettez à jour yt-dlp e
 
 msgid "yt-dlp could not get this video's streams. Update yt-dlp, make sure Deno is installed, and try reopening the video."
 msgstr "yt-dlp n'a pas pu obtenir les flux de cette vidéo. Mettez à jour yt-dlp, vérifiez que Deno est installé et essayez de rouvrir la vidéo."
-
-msgid "yt-dlp is not installed for Python, so the browser cannot be read."
-msgstr "yt-dlp n'est pas installé pour Python, le navigateur ne peut donc pas être lu."
 
 msgid "{channel} uploaded"
 msgstr "{channel} a publié une vidéo"
@@ -2454,3 +2442,105 @@ msgstr "Client de bureau natif non officiel pour YouTube (GPL-3.0-only, voir NOT
 
 msgid "Choose which buttons the sidebar shows and in what order. The number keys 1 to 9 follow the buttons as shown. Account and Settings always stay."
 msgstr "Choisissez les boutons affichés dans le volet latéral et leur ordre. Les touches numériques 1 à 9 suivent les boutons tels qu'ils sont affichés. Compte et Paramètres restent toujours."
+
+msgid "Main profile"
+msgstr "Profil principal"
+
+msgid "Profile: {name}"
+msgstr "Profil : {name}"
+
+msgid "Profiles"
+msgstr "Profils"
+
+msgid "Switch profile"
+msgstr "Changer de profil"
+
+msgid "Manage profiles"
+msgstr "Gérer les profils"
+
+msgid "New profile"
+msgstr "Nouveau profil"
+
+msgid "Profile name"
+msgstr "Nom du profil"
+
+msgid "A new profile starts empty."
+msgstr "Un nouveau profil est vide au départ."
+
+msgid "Another profile has this name."
+msgstr "Un autre profil porte déjà ce nom."
+
+msgid "You can have up to {count} profiles."
+msgstr "Vous pouvez avoir jusqu'à {count} profils."
+
+msgid "Remove “{name}” with its subscriptions, history and playlists?"
+msgstr "Supprimer « {name} » avec ses abonnements, son historique et ses playlists ?"
+
+msgid "Keep different things apart, for example one profile to study and one for music. Each has its own subscriptions, history, playlists and For you, and needs no account. When you sign in, the account belongs to the profile in use."
+msgstr "Séparez vos usages, par exemple un profil pour étudier et un autre pour la musique. Chacun a ses propres abonnements, historique, playlists et Pour vous, et n'a besoin d'aucun compte. Quand vous vous connectez, le compte appartient au profil utilisé."
+
+msgid "Sign in again"
+msgstr "Se reconnecter"
+
+msgid "Opens a separate {browser} window"
+msgstr "Ouvre une fenêtre {browser} séparée"
+
+msgid "Opens a separate window to sign in"
+msgstr "Ouvre une fenêtre séparée pour se connecter"
+
+msgid "Sign in to YouTube in the window that opened, then close it."
+msgstr "Connectez-vous à YouTube dans la fenêtre qui s'est ouverte, puis fermez-la."
+
+msgid "Chrome, Edge and similar browsers do not let other apps read their saved sign-in. YTNative opens a separate window of the browser instead: sign in to YouTube there, then close the window. Your own browser windows stay as they are."
+msgstr "Chrome, Edge et les navigateurs similaires ne laissent pas les autres applications lire leur connexion enregistrée. YTNative ouvre à la place une fenêtre séparée du navigateur : connectez-vous-y à YouTube, puis fermez-la. Vos propres fenêtres de navigateur restent telles quelles."
+
+msgid "Loading captions…"
+msgstr "Chargement des sous-titres…"
+
+msgid "Captions could not be loaded"
+msgstr "Impossible de charger les sous-titres"
+
+msgid "This video has no captions"
+msgstr "Cette vidéo n'a pas de sous-titres"
+
+msgid "Shows captions on every video that has them in your language. When off, no video starts with captions. The captions button and the C key in the player change this too."
+msgstr "Affiche les sous-titres de chaque vidéo qui en a dans votre langue. Désactivé, aucune vidéo ne démarre avec des sous-titres. Le bouton des sous-titres et la touche C du lecteur changent aussi ce réglage."
+
+msgid "The browser is using its saved sign-in. Close it completely, then retry."
+msgstr "Le navigateur utilise sa connexion enregistrée. Fermez-le complètement, puis réessayez."
+
+msgid "The browser's saved sign-in could not be read. Sign in through the separate window or a cookies.txt file instead."
+msgstr "La connexion enregistrée du navigateur n'a pas pu être lue. Connectez-vous plutôt avec la fenêtre séparée ou un fichier cookies.txt."
+
+msgid "The browser's sign-in window could not be opened."
+msgstr "La fenêtre de connexion du navigateur n'a pas pu s'ouvrir."
+
+msgid "The sign-in window closed before you were signed in to YouTube. Retry."
+msgstr "La fenêtre de connexion s'est fermée avant que vous soyez connecté à YouTube. Réessayez."
+
+msgid "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them."
+msgstr "Ces cookies ne contiennent aucune session YouTube connectée. Connectez-vous à youtube.com avant de les exporter."
+
+msgid "This browser does not let other apps read its saved sign-in. Sign in through the separate window or a cookies.txt file instead."
+msgstr "Ce navigateur ne laisse pas les autres applications lire sa connexion enregistrée. Connectez-vous plutôt avec la fenêtre séparée ou un fichier cookies.txt."
+
+msgid "This browser profile has no saved sign-in. Is the browser installed and used?"
+msgstr "Ce profil de navigateur n'a aucune connexion enregistrée. Le navigateur est-il installé et utilisé ?"
+
+msgid "This browser profile is not signed in to YouTube. Sign in on youtube.com there first, then retry."
+msgstr "Ce profil de navigateur n'est pas connecté à YouTube. Connectez-vous-y d'abord à youtube.com, puis réessayez."
+
+msgid "This is not a cookies.txt file (Netscape format)."
+msgstr "Ce n'est pas un fichier cookies.txt (format Netscape)."
+
+msgid "This session is too large for the system keyring, so it cannot be kept there."
+msgstr "Cette session est trop volumineuse pour le trousseau de clés du système et ne peut pas y être conservée."
+
+msgid "yt-dlp is missing, so the browser cannot be read. Install yt-dlp, then retry."
+msgstr "yt-dlp est introuvable, le navigateur ne peut donc pas être lu. Installez yt-dlp, puis réessayez."
+
+msgid "YouTube asked to confirm you are not a bot for this connection. Sign in to your account or try again later."
+msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot pour cette connexion. Connectez-vous à votre compte ou réessayez plus tard."
+
+msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
+msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot alors que vous êtes connecté. Vérifiez que youtube.com fonctionne dans votre navigateur ou réessayez plus tard."

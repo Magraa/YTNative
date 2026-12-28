@@ -93,7 +93,7 @@ impl Sessions for FakeSessions {
 }
 
 /// Fixed texts that reach the interface unchanged (`safe_error`).
-const NO_BROWSER: &str = "yt-dlp is not installed for Python, so the browser cannot be read.";
+const NO_BROWSER: &str = privacy::YTDLP_MISSING;
 const LOCKED: &str = "The system keyring is locked. Unlock it to stay signed in.";
 /// What every rejected or missing session reads as in the interface.
 const SIGN_IN_AGAIN: &str = "YouTube needs a valid session. Sign in again.";
@@ -251,6 +251,44 @@ async fn a_browser_that_cannot_be_read_leaves_the_session_unavailable() {
         [Event::SessionUnavailable { id: 7, error }] if error == NO_BROWSER
     ));
     assert_eq!(sessions.calls(), ["load 7", "browser chromium"]);
+}
+
+#[test]
+fn a_closed_windows_session_waits_in_the_backend_and_is_taken_once() {
+    let (mut context, events, _fixture) = test_support::test_context(Library::default());
+    // Another account may have been chosen while the window was open.
+    context.epoch = 3;
+    window_closed(&context, "chrome".into(), Ok("synthetic".into()));
+    let (epoch, event) = events.try_recv().unwrap();
+    assert!(event.current(epoch, 4));
+    assert!(matches!(
+        event,
+        Event::SignInWindowClosed { browser, result: Ok(()) } if browser == "chrome"
+    ));
+    assert_eq!(context.sign_in_window.take().as_deref(), Some("synthetic"));
+    assert_eq!(context.sign_in_window.take(), None);
+
+    window_closed(
+        &context,
+        "chrome".into(),
+        Err(privacy::WINDOW_SIGNED_OUT.into()),
+    );
+    assert!(matches!(
+        &sent(&events)[..],
+        [Event::SignInWindowClosed { result: Err(text), .. }] if text == privacy::WINDOW_SIGNED_OUT
+    ));
+    assert_eq!(context.sign_in_window.take(), None);
+}
+
+#[tokio::test]
+async fn canceling_stops_the_wait_and_forgets_the_session() {
+    let window = SignInWindow::default();
+    let task = tokio::spawn(std::future::pending::<()>());
+    window.watch(Some(task.abort_handle()));
+    window.keep(Some("synthetic".into()));
+    window.cancel();
+    assert!(task.await.unwrap_err().is_cancelled());
+    assert_eq!(window.take(), None);
 }
 
 #[tokio::test]

@@ -87,6 +87,10 @@ impl Backend {
                             let _ = std::fs::create_dir_all(&dir);
                             ytnative_youtube::thumbs::prune(&dir);
                         });
+                        let cache = context.dirs.cache.clone();
+                        tokio::task::spawn_blocking(move || {
+                            ytnative_storage::account::clear_sign_in_windows(&cache);
+                        });
                     }
                     writers.spawn(&context);
                     {

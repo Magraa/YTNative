@@ -87,6 +87,8 @@ struct CandidateKey {
     recent_searches: Vec<String>,
     tabs: Vec<(String, String)>,
     accounts: Vec<(u32, String)>,
+    profiles: Vec<ytnative_storage::library::Profile>,
+    profile: u32,
     playlists_stamp: u64,
     subscriptions: u64,
     history_stamp: u64,
@@ -132,6 +134,8 @@ impl CandidateKey {
                 .map(|v| (v.id.clone(), v.title.clone()))
                 .collect(),
             accounts: switch_targets(state).collect(),
+            profiles: state.library.profiles().into_iter().cloned().collect(),
+            profile: state.library.profile().id,
             playlists_stamp: state.library.playlists_stamp(),
             subscriptions: {
                 use std::hash::{Hash, Hasher};

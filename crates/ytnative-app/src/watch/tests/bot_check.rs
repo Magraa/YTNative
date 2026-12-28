@@ -344,9 +344,9 @@ fn signed_in_bot_check_message_does_not_ask_to_sign_in_again() {
 
     let signed_out = failure_message_for_load(mpv::Failure::BotCheck, false);
     let signed_in = failure_message_for_load(mpv::Failure::BotCheck, true);
-    assert!(signed_out.contains("Sign in with a browser account"));
-    assert!(!signed_in.contains("Sign in with a browser account"));
-    assert!(signed_in.contains("browser session"));
+    assert!(signed_out.contains("Sign in to your account"));
+    assert!(!signed_in.contains("Sign in to your account"));
+    assert!(signed_in.contains("you are signed in"));
     assert_eq!(
         failure_message_for_load(mpv::Failure::RateLimited, true),
         failure_message(mpv::Failure::RateLimited)

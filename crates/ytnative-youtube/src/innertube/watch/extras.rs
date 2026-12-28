@@ -18,10 +18,16 @@ pub struct StoryboardSpec {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CaptionTrack {
+    /// YouTube's name for the track (`.en`, `a.en`), one of a kind in its video.
+    pub id: String,
     pub url: String,
     pub lang: String,
     pub lang_name: String,
     pub auto_generated: bool,
+    /// YouTube can translate it.
+    pub translatable: bool,
+    /// This is such a translation.
+    pub translated: bool,
 }
 
 /// Fetches unauthenticated storyboard and caption metadata from `/youtubei/v1/player`.
@@ -38,6 +44,83 @@ pub async fn player_extras(
         .unwrap_or_default();
     let captions = parse_caption_tracks(&player);
     Ok((storyboards, captions))
+}
+
+/// The app sends this request without the account, so it must not read as a
+/// session that ended.
+pub(super) const NOT_SHOWN: &str = "the video is not shown without an account";
+
+/// Fetches a video's caption tracks alone, with a translation for each of
+/// `languages` that has no track of its own.
+///
+/// # Errors
+///
+/// The request's own, and [`Error::Extraction`] when YouTube does not show
+/// this video signed out: nothing is known then about its captions.
+pub async fn caption_tracks(
+    rp: &Client,
+    id: &str,
+    languages: &[String],
+) -> Result<Vec<CaptionTrack>, Error> {
+    let player = rp.post_player_unauthenticated(id).await?;
+    let mut tracks = parse_caption_tracks(&player);
+    if tracks.is_empty()
+        && player
+            .at("/playabilityStatus/status")
+            .and_then(Value::as_str)
+            .is_some_and(|status| status != "OK")
+    {
+        return Err(Error::Extraction(NOT_SHOWN.into()));
+    }
+    let translations = parse_translations(&player, &tracks, languages);
+    tracks.extend(translations);
+    Ok(tracks)
+}
+
+/// The translations to offer: for each of `languages` without a track, from
+/// the uploader's own captions rather than the automatic ones.
+pub(super) fn parse_translations(
+    player: &Value,
+    tracks: &[CaptionTrack],
+    languages: &[String],
+) -> Vec<CaptionTrack> {
+    let Some(source) = tracks
+        .iter()
+        .filter(|track| track.translatable)
+        .min_by_key(|track| track.auto_generated)
+    else {
+        return Vec::new();
+    };
+    let base = |code: &str| code.split('-').next().unwrap_or(code).to_ascii_lowercase();
+    let offered = player
+        .at("/captions/playerCaptionsTracklistRenderer/translationLanguages")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    languages
+        .iter()
+        .filter(|language| !tracks.iter().any(|track| base(&track.lang) == **language))
+        .filter_map(|language| {
+            let (code, name) = offered.iter().find_map(|offer| {
+                let code = offer.get("languageCode")?.as_str()?;
+                (base(code) == *language).then(|| {
+                    (
+                        code,
+                        text(offer.get("languageName")).unwrap_or_else(|| code.to_owned()),
+                    )
+                })
+            })?;
+            Some(CaptionTrack {
+                id: format!("{}>{code}", source.id),
+                url: format!("{}&tlang={code}", source.url),
+                lang: code.to_owned(),
+                lang_name: format!("{name} from {}", source.lang_name),
+                auto_generated: source.auto_generated,
+                translatable: false,
+                translated: true,
+            })
+        })
+        .collect()
 }
 
 pub fn parse_storyboard_spec(spec: &str) -> Vec<StoryboardSpec> {
@@ -105,11 +188,24 @@ pub(super) fn parse_caption_tracks(player: &Value) -> Vec<CaptionTrack> {
             let lang = track.get("languageCode")?.as_str()?.to_owned();
             let lang_name = text(track.get("name")).unwrap_or_else(|| lang.clone());
             let auto_generated = track.get("kind").and_then(Value::as_str) == Some("asr");
+            // Two tracks can share a language; without a name of its own
+            // one is told apart by its kind.
+            let id = track.get("vssId").and_then(Value::as_str).map_or_else(
+                || format!("{}.{lang}", if auto_generated { "a" } else { "" }),
+                str::to_owned,
+            );
+            let translatable = track
+                .get("isTranslatable")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
             Some(CaptionTrack {
+                id,
                 url,
                 lang,
                 lang_name,
                 auto_generated,
+                translatable,
+                translated: false,
             })
         })
         .collect()

@@ -289,6 +289,17 @@ pub enum Command {
         id: String,
         language: String,
     },
+    /// The captions a video offers, for a stream that came without them:
+    /// its own, and a translation into each of `languages` it lacks.
+    LoadCaptionTracks {
+        id: String,
+        languages: Vec<String>,
+    },
+    /// The text of one of them.
+    LoadCaptions {
+        id: String,
+        track: ytnative_youtube::captions::CaptionTrack,
+    },
     Load {
         slot: Slot,
         generation: u64,
@@ -356,6 +367,11 @@ pub enum Command {
         account: Account,
         method: SignInMethod,
     },
+    /// Open a sign-in window of this browser, by yt-dlp's name for it. The
+    /// answer is [`Event::SignInWindowClosed`], unless it is canceled.
+    OpenSignInWindow(String),
+    /// Close the sign-in window and forget what it brought.
+    CancelSignInWindow,
     /// Sign back in as this account with its kept session.
     Switch(Account),
     /// Leave the current account; its session stays in the keyring.
@@ -379,6 +395,12 @@ pub enum Command {
     /// Look up a video's streams before it is opened, signed out, at or
     /// below `resolution`.
     LookUpStreams {
+        id: String,
+        resolution: u32,
+    },
+    /// Look up the streams of a video YouTube refused signed out, with the
+    /// signed-in account. The interface holds the permit of the play it is for.
+    LookUpSignedIn {
         id: String,
         resolution: u32,
     },
@@ -422,6 +444,8 @@ pub enum SignInMethod {
     /// A browser's cookies, through yt-dlp (`browser` or
     /// `browser:profile`, already in the account's source).
     Browser,
+    /// What the sign-in window brought ([`Event::SignInWindowClosed`]).
+    Window,
 }
 
 pub enum Event {
@@ -435,6 +459,16 @@ pub enum Event {
     Extras {
         generation: u64,
         result: Result<ytnative_youtube::extras::Extras, String>,
+    },
+    CaptionTracks {
+        id: String,
+        result: Result<Vec<ytnative_youtube::captions::CaptionTrack>, String>,
+    },
+    /// The text of the captions `track` (its id), as WebVTT.
+    Captions {
+        id: String,
+        track: String,
+        result: Result<Arc<str>, String>,
     },
     Loaded {
         slot: Slot,
@@ -506,6 +540,13 @@ pub enum Event {
     /// The local keyring did not confirm deletion. The account can be retried.
     AccountRemovalFailed(u32, String),
     SignInFailed(String),
+    /// The user closed the browser's sign-in window. When they signed in, the
+    /// backend holds the session for [`SignInMethod::Window`]: it never
+    /// passes through here.
+    SignInWindowClosed {
+        browser: String,
+        result: Result<(), String>,
+    },
     /// The kept session no longer works, and could not be renewed.
     SessionExpired(String),
     /// The kept session could not be checked; retry the selected account.
@@ -547,6 +588,11 @@ pub enum Event {
         id: String,
         result: Result<Box<ytnative_youtube::ytdlp::YtdlLoaded>, DownloadError>,
     },
+    /// The answer to [`Command::LookUpSignedIn`], for that session only.
+    SignedInStreams {
+        id: String,
+        result: Result<Box<ytnative_youtube::ytdlp::YtdlLoaded>, DownloadError>,
+    },
     DeArrow {
         video_id: String,
         consent: DeArrowConsent,
@@ -585,6 +631,9 @@ impl Command {
             || matches!(
                 self,
                 Self::RemoveAccount(_)
+                    // A cancel follows the window it closes.
+                    | Self::OpenSignInWindow(_)
+                    | Self::CancelSignInWindow
                     | Self::Load { .. }
                     | Self::SaveLibrary(_)
                     | Self::SaveSettings(_)
@@ -608,7 +657,13 @@ impl Event {
             Self::PlayingPlaylist {
                 result: Err(error), ..
             } => *error = ytnative_core::privacy::safe_error(error),
-            Self::Extras {
+            Self::CaptionTracks {
+                result: Err(error), ..
+            }
+            | Self::Captions {
+                result: Err(error), ..
+            }
+            | Self::Extras {
                 result: Err(error), ..
             } => *error = ytnative_core::privacy::safe_error(error),
             Self::Loaded {
@@ -621,6 +676,9 @@ impl Event {
                 result: Err(error), ..
             }
             | Self::SaveTargets {
+                result: Err(error), ..
+            }
+            | Self::SignInWindowClosed {
                 result: Err(error), ..
             }
             | Self::RateFailed { error, .. }
@@ -650,6 +708,8 @@ impl Event {
                     | Self::Notice(_)
                     | Self::AccountRemoved(_)
                     | Self::AccountRemovalFailed(..)
+                    // Its session belongs to no account yet.
+                    | Self::SignInWindowClosed { .. }
                     | Self::CheckAlerts
                     | Self::Thumbnail { .. }
                     | Self::ThumbnailCancelled(_)
@@ -657,6 +717,8 @@ impl Event {
                     | Self::Suggestions { .. }
                     | Self::Segments { .. }
                     // Looked up signed out, whatever the account.
+                    | Self::CaptionTracks { .. }
+                    | Self::Captions { .. }
                     | Self::NextShorts { .. }
                     | Self::StreamsFound { .. }
                     | Self::DeArrow { .. }

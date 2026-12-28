@@ -2,37 +2,46 @@
 //!
 //! mpv's ytdl hook looks a video up when it opens it. Doing it here first,
 //! for the video likely to be opened next, leaves nothing to wait for but
-//! the stream itself. It is always signed out, takes the quick lookup
-//! ([`QUICK_EXTRACTOR_ARGS`]) and ignores yt-dlp's own configuration, and
-//! the answer stays in memory: stream links are never written or logged.
+//! the stream itself. It is always signed out and takes the quick lookup
+//! ([`QUICK_EXTRACTOR_ARGS`]).
+//!
+//! [`look_up_signed_in`] is for a video YouTube refused signed out, with the
+//! account the app is signed in to. mpv's hook can only read a session from a
+//! browser, and an account may have none to read.
+//!
+//! Both ignore yt-dlp's own configuration, and the answer stays in memory:
+//! stream links are never written or logged.
 
 use std::ffi::OsString;
 use std::process::Stdio;
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use tokio::io::{AsyncRead, AsyncReadExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 use ytnative_core::download::DownloadError;
 use ytnative_core::links::is_video_id;
 
 use crate::download::{classify_error, merge_error, own_process_group, stop_tree};
+use crate::innertube::Client;
 use crate::ytdlp::{self, QUICK_EXTRACTOR_ARGS, StreamUrls, YtdlLoaded, ytdl_loaded};
 
 /// A lookup takes a few seconds; one this long will not be of use.
 const LIMIT: Duration = Duration::from_secs(25);
+/// The complete lookup asks YouTube several times, and the user waits for it.
+const SIGNED_IN_LIMIT: Duration = Duration::from_secs(60);
 /// yt-dlp's answer is a few hundred kilobytes.
 const MAX_ANSWER: u64 = 16 * 1024 * 1024;
 const MAX_ERRORS: u64 = 64 * 1024;
 
-fn args(id: &str, resolution: u32) -> Vec<OsString> {
+fn args(lookup: [&str; 2], id: &str, resolution: u32) -> Vec<OsString> {
     [
         "--ignore-config",
         "--no-playlist",
         "--no-warnings",
         "--no-colors",
-        "--extractor-args",
-        QUICK_EXTRACTOR_ARGS,
+        lookup[0],
+        lookup[1],
         // What the player asks mpv's hook for: the best video at or below
         // the resolution with the best sound.
         "-f",
@@ -59,8 +68,41 @@ pub async fn look_up(id: &str, resolution: u32) -> Result<YtdlLoaded, DownloadEr
         return Err(DownloadError::Other);
     }
     let mut command = Command::new(ytdlp::program());
-    command.args(args(id, resolution));
-    run(command, LIMIT).await
+    command.args(args(
+        ["--extractor-args", QUICK_EXTRACTOR_ARGS],
+        id,
+        resolution,
+    ));
+    run(command, None, LIMIT).await
+}
+
+/// Looks the streams of `id` up with the session `client` holds, the
+/// complete way: signed in there is no quick one.
+///
+/// # Errors
+///
+/// As [`look_up`], and [`DownloadError::SignInRequired`] without a session.
+pub async fn look_up_signed_in(
+    client: &Client,
+    id: &str,
+    resolution: u32,
+) -> Result<YtdlLoaded, DownloadError> {
+    if !is_video_id(id) {
+        return Err(DownloadError::Other);
+    }
+    let cookie = client.cookie().ok_or(DownloadError::SignInRequired)?;
+    let mut command = Command::new(ytdlp::program());
+    command.args(args(["--config-locations", "-"], id, resolution));
+    run(command, Some(session_config(&cookie)), SIGNED_IN_LIMIT).await
+}
+
+/// The session as a line of yt-dlp configuration, which yt-dlp reads from its
+/// standard input: a file would keep it, and the list of running programs
+/// shows their arguments to every other program.
+fn session_config(cookie: &str) -> String {
+    // The line is split the way a shell does: only the quote ends the text.
+    let quoted = cookie.replace(['\r', '\n'], "").replace('\'', r#"'"'"'"#);
+    format!("--add-headers 'Cookie:{quoted}'\n")
 }
 
 /// Whether YouTube refuses streams it has just named. Some answers are like
@@ -87,9 +129,18 @@ pub fn refused(streams: &StreamUrls) -> bool {
     ytnative_http::send(request).is_ok_and(|response| response.status().as_u16() == 403)
 }
 
-async fn run(mut command: Command, limit: Duration) -> Result<YtdlLoaded, DownloadError> {
+/// Runs a lookup, handing it `input` on its standard input.
+async fn run(
+    mut command: Command,
+    input: Option<String>,
+    limit: Duration,
+) -> Result<YtdlLoaded, DownloadError> {
     command
-        .stdin(Stdio::null())
+        .stdin(if input.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
@@ -101,6 +152,10 @@ async fn run(mut command: Command, limit: Duration) -> Result<YtdlLoaded, Downlo
         std::io::ErrorKind::NotFound => DownloadError::YtdlpMissing,
         _ => DownloadError::Other,
     })?;
+    if let Some((input, mut stdin)) = input.zip(child.stdin.take()) {
+        // A program that left early says why itself.
+        let _ = stdin.write_all(input.as_bytes()).await;
+    }
     let stdout = child.stdout.take().ok_or(DownloadError::Other)?;
     let stderr = child.stderr.take().ok_or(DownloadError::Other)?;
     let finished = tokio::time::timeout(limit, async {
@@ -147,7 +202,11 @@ mod tests {
 
     #[test]
     fn the_link_is_the_last_argument_and_never_an_option() {
-        let args = args("-abcdefghij", 720);
+        let args = args(
+            ["--extractor-args", QUICK_EXTRACTOR_ARGS],
+            "-abcdefghij",
+            720,
+        );
         let args: Vec<_> = args.iter().map(|arg| arg.to_str().unwrap()).collect();
         assert_eq!(
             args[args.len() - 2..],
@@ -156,6 +215,35 @@ mod tests {
         assert!(args.contains(&"--ignore-config"));
         assert!(args.contains(&"res:720"));
         assert!(!args.iter().any(|arg| arg.contains("cookies")));
+    }
+
+    #[test]
+    fn the_session_goes_in_as_one_quoted_option_and_not_as_an_argument() {
+        assert_eq!(
+            session_config("SID=a b; X=it's#1\n--exec=calc"),
+            "--add-headers 'Cookie:SID=a b; X=it'\"'\"'s#1--exec=calc'\n"
+        );
+        let args = args(["--config-locations", "-"], "abcdefghijk", 720);
+        let args: Vec<_> = args.iter().map(|arg| arg.to_str().unwrap()).collect();
+        // yt-dlp's own configuration stays out, and only this is read.
+        assert_eq!(args[0], "--ignore-config");
+        assert!(
+            args.windows(2)
+                .any(|two| two == ["--config-locations", "-"])
+        );
+        assert!(!args.iter().any(|arg| arg.contains("Cookie")));
+        assert!(!args.contains(&"--extractor-args"));
+    }
+
+    #[tokio::test]
+    async fn without_a_session_nothing_is_looked_up() {
+        let client = Client::default_client().unwrap();
+        assert_eq!(
+            look_up_signed_in(&client, "abcdefghijk", 1080)
+                .await
+                .unwrap_err(),
+            DownloadError::SignInRequired
+        );
     }
 
     #[test]
@@ -182,7 +270,7 @@ mod tests {
     async fn a_missing_program_and_one_that_hangs_are_told_apart() {
         let missing = Command::new("ytnative-no-such-program");
         assert_eq!(
-            run(missing, LIMIT).await.unwrap_err(),
+            run(missing, None, LIMIT).await.unwrap_err(),
             DownloadError::YtdlpMissing
         );
 
@@ -200,7 +288,9 @@ mod tests {
         };
         let started = std::time::Instant::now();
         assert_eq!(
-            run(hanging, Duration::from_millis(200)).await.unwrap_err(),
+            run(hanging, None, Duration::from_millis(200))
+                .await
+                .unwrap_err(),
             DownloadError::Interrupted
         );
         assert!(started.elapsed() < Duration::from_secs(15));

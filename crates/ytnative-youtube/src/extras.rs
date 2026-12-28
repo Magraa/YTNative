@@ -1,5 +1,6 @@
 //! Optional, signed-out metadata. Captions stay in memory; no credentials or
 //! response bodies are logged. Network and parsing run on the backend.
+use crate::backoff::RequestPermit;
 use crate::innertube::{Client, Error};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -114,6 +115,19 @@ pub async fn load(rp: &Client, id: &str, language: &str) -> Result<Extras, Strin
 }
 
 async fn download(rp: &Client, url: &str) -> Result<Vec<Cue>, String> {
+    let (data, permit) = timed_text(rp, url, false).await?;
+    let cues = parse(&data)?;
+    permit.success();
+    Ok(cues)
+}
+
+/// A caption track's text, as YouTube's `json3`. The permit is successful
+/// once the caller could read it.
+pub(crate) async fn timed_text(
+    rp: &Client,
+    url: &str,
+    translated: bool,
+) -> Result<(Vec<u8>, RequestPermit), String> {
     const MAX: usize = 2 * 1024 * 1024;
     if !url.starts_with("https://www.youtube.com/api/timedtext?") {
         return Err("Transcript source unavailable.".into());
@@ -124,7 +138,12 @@ async fn download(rp: &Client, url: &str) -> Result<Vec<Cue>, String> {
         .collect::<Vec<_>>()
         .join("&")
         + "&fmt=json3";
-    let (mut response, permit) = rp.get(&url).await.map_err(|error| match error {
+    let answer = if translated {
+        rp.get_translation(&url).await
+    } else {
+        rp.get(&url).await
+    };
+    let (mut response, permit) = answer.map_err(|error| match error {
         Error::RateLimited => error.to_string(),
         _ => "Could not load the transcript. Try again.".into(),
     })?;
@@ -139,9 +158,7 @@ async fn download(rp: &Client, url: &str) -> Result<Vec<Cue>, String> {
         }
         data.extend_from_slice(&chunk);
     }
-    let cues = parse(&data)?;
-    permit.success();
-    Ok(cues)
+    Ok((data, permit))
 }
 
 fn parse(data: &[u8]) -> Result<Vec<Cue>, String> {

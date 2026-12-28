@@ -162,6 +162,9 @@ pub struct Settings {
     /// server; off by default.
     #[serde(default)]
     pub dearrow_thumbnails: bool,
+    /// "Sign in with your browser" on the Accounts page is unfolded.
+    #[serde(default = "on")]
+    pub browser_sign_in_open: bool,
     /// Hide watched videos on Home and Subscriptions.
     #[serde(default)]
     pub hide_watched: bool,
@@ -199,6 +202,7 @@ impl Default for Settings {
             sponsorblock_categories: SponsorCategories::default(),
             dearrow_titles: false,
             dearrow_thumbnails: false,
+            browser_sign_in_open: on(),
             hide_watched: false,
         }
     }

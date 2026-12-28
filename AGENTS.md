@@ -133,7 +133,8 @@ item renderers are logged (`items::…`) to make that visible.
 
 - Report platform coverage honestly: say what was run and what was only
   compiled. Windows' Credential Manager caps a
-  secret at 2560 bytes, which a YouTube session can exceed.
+  secret at 2560 bytes, which a YouTube session can exceed: `account.rs` splits
+  a longer one over several entries.
 
 ## Translated documentation
 
@@ -215,7 +216,8 @@ English and translated by the agent, never by hand, into
   once the project is on GitHub. It publishes nothing. Keep Actions pinned to
   reviewed SHAs and permissions read-only, and never execute contributor code
   through `pull_request_target` with secrets.
-- YTNative is not published anywhere yet. `scripts/setup-windows.ps1` builds the
+- The project is hosted at `https://github.com/Magraa/YTNative` (tagged source
+  releases, no automated binary release workflow). `scripts/setup-windows.ps1` builds the
   app into `dist/YTNative` and `scripts/update-yt-dlp.ps1` puts yt-dlp beside it; `packaging/bundle.py` and
   `packaging/windows_installer.py` make a package to share.
 - Never commit raw API reports, cookies, logs or personal data. The

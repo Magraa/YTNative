@@ -2,6 +2,37 @@
 
 What each version of YTNative changed. Credits are in [NOTICE.md](NOTICE.md).
 
+## [Unreleased]
+
+## [0.2.0] - 2026-12-28
+
+### Added
+- Profiles: separate libraries without any account, for example one to study and
+  one for music. Each has its own subscriptions, history, playlists, open tabs and
+  **For you**. Create them on the account page; switch there, from the top bar or
+  from the command palette.
+- **Settings → Playback → Captions** turns captions on or off for every video.
+- When YouTube asks whether you are a bot, the player's error offers **Sign in**
+  and any signed-in account is used to play the video. Before, only accounts read
+  from a browser were.
+
+### Changed
+- **Sign in with your browser** can be folded, and stays as you leave it.
+- Captions are fetched beside the video. A video with captions on starts as fast
+  as any other and is looked up ahead too.
+
+### Fixed
+- Signing in with a browser failed with "Could not complete the YouTube request".
+  Sign-in now runs the yt-dlp beside the app instead of a separate Python one.
+- Chrome, Edge and similar browsers no longer let other programs on Windows read
+  their cookies. YTNative opens a separate window of the browser to sign in
+  instead.
+- A sign-in that fails says why and what to do.
+- YouTube sessions larger than Windows Credential Manager's limit for one entry
+  can be kept.
+- Turning captions off and on in the player reopened the video, which made it
+  jump and go black.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

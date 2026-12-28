@@ -431,6 +431,78 @@ fn a_paused_seek_moves_the_polled_position() {
     assert!(player.status().paused);
 }
 
+#[test]
+fn captions_added_to_a_video_go_off_and_on_without_reopening_it() {
+    let _turn = instance_turn();
+    let mut player = Mpv::new(&egui::Context::default(), 1080, 0.0, Vec::new()).unwrap();
+    player.set_property("ao", "null").unwrap();
+    player.set_property("vo", "null").unwrap();
+    player
+        .load("av://lavfi:testsrc=size=64x36:rate=25:duration=60", None)
+        .unwrap();
+    let wait_for = |player: &mut Mpv, what: &str, done: &dyn Fn(&Mpv) -> bool| {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < deadline {
+            let _ = player.poll();
+            if done(player) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("{what} within 10 seconds: {:?}", player.status());
+    };
+    let text = |player: &Mpv| player.get_property("sub-text").unwrap_or_default();
+    wait_for(&mut player, "no load", &Mpv::has_loaded_file);
+    let load = player.load_id();
+
+    // The longest there is, so that adding it can be timed.
+    let mut vtt =
+        "WEBVTT\n\n00:00:00.000 --> 00:01:00.000\n100% of it, &lt;b&gt; &amp; more\n".to_owned();
+    for second in 0..20_000 {
+        let stamp = |s: i32| format!("{:02}:{:02}:{:02}.000", s / 3600, s / 60 % 60, s % 60);
+        vtt.push_str(&format!(
+            "\n{} --> {}\nLine {second} of a very long caption file\n",
+            stamp(second + 100),
+            stamp(second + 101)
+        ));
+    }
+    let began = Instant::now();
+    player.add_subtitle(&vtt, "English", "en").unwrap();
+    let took = began.elapsed();
+    // The interface asks for this: reading the file is mpv's own time.
+    assert!(took < Duration::from_millis(100), "{took:?}");
+    wait_for(&mut player, "no track", &|player| {
+        !player.status().subtitles.is_empty()
+    });
+    let added = player.status().subtitles.clone();
+    assert_eq!(added.len(), 1, "{added:?}");
+    assert_eq!(
+        (
+            added[0].lang.as_str(),
+            added[0].title.as_str(),
+            added[0].selected
+        ),
+        ("en", "English", false)
+    );
+    player.set_subtitle(Some(added[0].id)).unwrap();
+    wait_for(&mut player, "no caption", &|player| {
+        text(player) == "100% of it, <b> & more"
+    });
+
+    for _ in 0..3 {
+        player.set_subtitle(None).unwrap();
+        wait_for(&mut player, "still captions", &|player| {
+            text(player).is_empty() && player.status().subtitles.iter().all(|s| !s.selected)
+        });
+        player.set_subtitle(Some(added[0].id)).unwrap();
+        wait_for(&mut player, "captions did not return", &|player| {
+            !text(player).is_empty() && player.status().subtitles[0].selected
+        });
+    }
+    assert_eq!(player.load_id(), load);
+    assert!(!player.status().idle && !player.status().buffering);
+}
+
 /// Run alone in a fresh test process; sample before reading the property again.
 #[cfg(target_os = "linux")]
 #[test]

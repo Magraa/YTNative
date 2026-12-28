@@ -25,5 +25,5 @@ keep their own copyright and licenses.
 
 Whoever receives a copy of YTNative must also be able to get its source, with the
 locked Rust dependencies and the source of the native libraries that come with
-it. YTNative is not published yet, so this repository is that source; review the
-Windows libraries' sources and notices before sharing a package.
+it. This repository (`https://github.com/Magraa/YTNative`) hosts YTNative's source;
+review the Windows libraries' sources and notices before sharing a binary package.

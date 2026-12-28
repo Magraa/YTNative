@@ -1,7 +1,7 @@
 # GitHub Actions policy
 
-`.github/workflows/ci.yml` is the only workflow. It checks the project and
-publishes nothing. It has not run yet: the project is not on GitHub.
+`.github/workflows/ci.yml` is the only workflow. It checks the project on
+`https://github.com/Magraa/YTNative` and publishes nothing.
 
 - Jobs run on pull requests to `main`, pushes to `main`, merge queues and manual
   runs. Standard GitHub-hosted runners are free for public repositories; a

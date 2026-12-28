@@ -133,12 +133,17 @@ standard video when opening another video or restarting the app.
 
 Settings → Playback → **Get the next videos ready** (on by default) looks
 videos up before you open them, because finding a video's streams is most of
-the wait: the next two Shorts, the next video of a list being played, the first
-two videos and the first Short of a search, and the card the pointer rests on.
-These lookups are signed out, at most two at a time, and stop after 30 in ten
-minutes that you did not open. They rest for half an hour if YouTube asks for a
-check. With captions on, YTNative uses the complete lookup, which takes about
-twice as long, and does not look ahead.
+the wait: the next two Shorts, the next video of a list being played, the
+first two videos and the first Short of a search, and the card the pointer
+rests on. These lookups are signed out, at most two at a time, and stop after
+30 in ten minutes that you did not open. They rest for half an hour if YouTube
+asks for a check. Captions load on their own once the video plays, so they do
+not slow it down.
+
+Settings → Playback → **Captions** (off by default) shows captions on every
+video that has them in your language. When it is off, no video starts with
+captions. The captions button and `C` change the same setting, and switching
+captions off and on does not reopen the video.
 
 Settings → Playback → **Skip sponsors (SponsorBlock)** is off by default and queries
 SponsorBlock (`sponsor.ajay.app`) using only the first four hex digits of the video
@@ -274,6 +279,18 @@ saved. A read or backup failure stops startup rather than overwriting the
 original. Saves at exit wait for in-progress saves and prevent older queued
 snapshots from replacing the final state.
 
+**Profiles** keep different things apart without any account, for example one
+profile to study and one for music. Create and rename them on the account
+page; switch there, from the round button in the top bar or from the command
+palette. Each profile has its own subscriptions, history, Watch later,
+playlists, hidden videos, blocked channels, open tabs and **For you** topics.
+Signed out, its **For you** comes from the videos YouTube lists as related to
+what you watched in that profile, and from the topics you choose; the more you
+watch in it, the better it fits. Settings and downloads are shared. An account
+you sign in to belongs to the profile in use, so a profile can also have an
+account of its own. A library backup holds the profile in use. There can be
+ten profiles, and removing one deletes its lists.
+
 **With your YouTube accounts**, each account is named and kept in the
 keyring under its own entry: add several, switch from the account page
 or with `a`, and point a browser sign-in at a profile (`Profile 1`,
@@ -282,7 +299,11 @@ liked videos and playlists come from the account. YouTube has no sign-in for
 apps like this one, so YTNative uses the session a browser already has:
 
 - **Your browser's login**: YTNative reads the browser's YouTube cookies
-  through yt-dlp, and reads them again whenever they expire.
+  through yt-dlp, and reads them again whenever they expire. On Windows,
+  Chrome, Edge and similar browsers do not let other apps read them. YTNative
+  then opens a separate window of that browser: sign in to YouTube there and
+  close it. The window's temporary profile is deleted afterwards, and your own
+  browser windows stay as they are.
 - **A cookies.txt file**: exported from a private window, which keeps the
   browser's own session out of it.
 
@@ -528,11 +549,12 @@ Waiting gives YouTube time to lift the temporary limit. If the next try is
 still blocked, using a different network can help: the limit can apply to a
 shared public IP address. Changing networks does not skip the app's countdown.
 
-When you are signed in with a browser account and YouTube asks for a bot check
-on signed-out playback, YTNative retries that video once with your browser
-session without pausing the app and keeps using it for playback for 30 minutes
-before trying signed out again. Signed-out usage and downloads never read
-browser cookies.
+When you are signed in and YouTube asks for a bot check on signed-out
+playback, YTNative retries that video once with your session without pausing
+the app and keeps using it for playback for 30 minutes before trying signed
+out again. Live streams need an account read from the browser for this. When
+you are signed out, the error offers **Sign in**. Signed-out usage and
+downloads never read browser cookies.
 
 YouTube refuses a video's streams for a few seconds after handing them out
 (until their `available_at` time). libmpv 0.42+ (with Lua) waits for that time;

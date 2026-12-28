@@ -1,6 +1,6 @@
 use crate::{
     Event, PendingWrite, Slot, downloads, recommendation_cache::RecommendationCache,
-    recommendation_requests::RecommendationRequests,
+    recommendation_requests::RecommendationRequests, sessions::SignInWindow,
 };
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, mpsc};
@@ -24,6 +24,7 @@ pub(super) struct Context {
     pub(super) settings_saves: Arc<watch::Sender<PendingWrite<Settings>>>,
     pub(super) downloads_saves: Arc<watch::Sender<PendingWrite<Downloads>>>,
     pub(super) downloads_cmd: async_mpsc::UnboundedSender<downloads::ManagerCommand>,
+    pub(super) sign_in_window: Arc<SignInWindow>,
     /// Held by each change to the account, so they reach YouTube in the
     /// order they were made.
     pub(super) account_writes: Arc<tokio::sync::Mutex<()>>,
@@ -70,6 +71,7 @@ impl Context {
             settings_saves: Arc::new(watch::Sender::new(PendingWrite::default())),
             downloads_saves: Arc::new(watch::Sender::new(PendingWrite::default())),
             downloads_cmd,
+            sign_in_window: Arc::default(),
             account_writes: Arc::new(tokio::sync::Mutex::new(())),
             loads: Arc::new(std::sync::Mutex::new(HashMap::new())),
             rss: Arc::new(std::sync::Mutex::new(HashMap::new())),

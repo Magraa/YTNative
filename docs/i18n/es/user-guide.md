@@ -155,8 +155,14 @@ el siguiente vídeo de una lista en reproducción, los dos primeros vídeos y el
 primer Short de una búsqueda y la tarjeta bajo el puntero. Estas consultas se
 hacen sin tu cuenta, como máximo dos a la vez, y se detienen tras 30 en diez
 minutos que no hayas abierto. Descansan media hora si YouTube pide una
-verificación. Con los subtítulos activados, YTNative usa la consulta completa,
-que tarda aproximadamente el doble, y no consulta por adelantado.
+verificación. Los subtítulos se cargan aparte cuando el vídeo ya se reproduce,
+así que no lo retrasan.
+
+Configuración → Reproducción → **Subtítulos** (desactivado de forma
+predeterminada) muestra subtítulos en todos los vídeos que los tengan en tu
+idioma. Si está desactivado, ningún vídeo empieza con subtítulos. El botón de
+subtítulos y `C` cambian la misma opción, y quitar y poner los subtítulos no
+vuelve a abrir el vídeo.
 
 Configuración → Reproducción → **Saltar patrocinios (SponsorBlock)** está
 desactivado por defecto y consulta SponsorBlock (`sponsor.ajay.app`) usando solo los
@@ -310,6 +316,20 @@ de copia de seguridad detiene el inicio en lugar de sobrescribir el original. Lo
 guardados al salir esperan a que terminen los guardados en curso e impiden que
 instantáneas más antiguas en cola sustituyan el estado final.
 
+**Los perfiles** mantienen separadas cosas distintas sin ninguna cuenta, por
+ejemplo un perfil para estudiar y otro para la música. Créalos y renómbralos
+en la página de la cuenta; cambia de uno a otro allí, con el botón redondo de
+la barra superior o desde la paleta de comandos. Cada perfil tiene sus propias
+suscripciones, historial, Ver más tarde, listas de reproducción, vídeos
+ocultos, canales bloqueados, pestañas abiertas y temas de **Para ti**. Sin
+cuenta, su **Para ti** sale de los vídeos que YouTube muestra como
+relacionados con lo que viste en ese perfil y de los temas que elijas; cuanto
+más ves en él, mejor se ajusta. La configuración y las descargas se comparten.
+La cuenta en la que inicias sesión pertenece al perfil en uso, así que un
+perfil también puede tener su propia cuenta. La copia de seguridad de la
+biblioteca contiene el perfil en uso. Puede haber diez perfiles, y al quitar
+uno se borran sus listas.
+
 **Con tus cuentas de YouTube**, cada cuenta tiene un nombre y se guarda en el
 depósito de claves con su propia entrada: añade varias, cambia de una a otra desde la
 página de la cuenta o con `a`, y asocia un inicio de sesión del navegador a un perfil
@@ -318,8 +338,12 @@ los vídeos que me gustan y las listas de reproducción vienen de la cuenta. You
 ofrece inicio de sesión para apps como esta, así que YTNative usa la sesión que ya
 tiene un navegador:
 
-- **El login de tu navegador**: YTNative lee las cookies de YouTube del navegador
-  mediante yt-dlp, y vuelve a leerlas cada vez que caducan.
+- **El login de tu navegador**: YTNative lee las cookies de YouTube del
+  navegador mediante yt-dlp, y vuelve a leerlas cada vez que caducan. En
+  Windows, Chrome, Edge y navegadores similares no permiten que otras apps las
+  lean. En ese caso, YTNative abre una ventana aparte de ese navegador: inicia
+  sesión en YouTube allí y ciérrala. El perfil temporal de la ventana se borra
+  después, y tus propias ventanas del navegador quedan como están.
 - **Un archivo cookies.txt**: exportado desde una ventana de incógnito, lo que
   mantiene fuera la propia sesión del navegador.
 
@@ -600,11 +624,13 @@ intento sigue bloqueado, usar otra red puede ayudar: el límite puede afectar a
 una dirección IP pública compartida. Cambiar de red no salta la cuenta atrás
 de la aplicación.
 
-Cuando has iniciado sesión con una cuenta del navegador y YouTube pide una
-comprobación antibot en la reproducción sin sesión, YTNative reintenta ese vídeo
-una vez con la sesión de tu navegador sin pausar la aplicación y sigue usándola
-para la reproducción durante 30 minutos antes de volver a intentarlo sin sesión.
-El uso sin sesión y las descargas nunca leen cookies del navegador.
+Cuando has iniciado sesión y YouTube pide una comprobación antibot en la
+reproducción sin sesión, YTNative reintenta ese vídeo una vez con tu sesión
+sin pausar la aplicación y sigue usándola para la reproducción durante 30
+minutos antes de volver a intentarlo sin sesión. Para esto, los directos
+necesitan una cuenta leída del navegador. Si no has iniciado sesión, el error
+ofrece **Iniciar sesión**. El uso sin sesión y las descargas nunca leen
+cookies del navegador.
 
 YouTube rechaza los streams de un vídeo durante unos segundos después de
 entregarlos (hasta su hora `available_at`). libmpv 0.42+ (con Lua) espera esa

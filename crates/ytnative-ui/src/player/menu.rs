@@ -8,11 +8,13 @@ use ytnative_i18n::{Locale, format as trf, gettext as tr};
 
 use super::STRIP;
 use super::surface::on_video_style;
-use ytnative_app::player::{SPEEDS, at_live_edge, captions_offered, speed_label};
+use ytnative_app::player::{
+    SPEEDS, at_live_edge, captions_offered, fetches_captions, is_track, speed_label,
+};
 use ytnative_app::{Action, PlayerMenu, State};
 use ytnative_appearance::icons::Icon;
 use ytnative_appearance::theme;
-use ytnative_core::model::{Quality, Resolution};
+use ytnative_core::model::{Fetch, Quality, Resolution};
 use ytnative_mpv::Status;
 
 /// The settings menu's width and its rows' height.
@@ -212,10 +214,14 @@ pub(super) fn menu(
                                 actions.push(Action::SetSubtitle(None));
                                 state.player_menu = PlayerMenu::Closed;
                             }
-                            for subtitle in &status.subtitles {
-                                if pick_row(ui, &subtitle.title, subtitle.selected) {
-                                    actions.push(Action::SetSubtitle(Some(subtitle.id)));
-                                    state.player_menu = PlayerMenu::Closed;
+                            if fetches_captions(state, status) {
+                                fetched_captions(ui, state, status, actions);
+                            } else {
+                                for subtitle in &status.subtitles {
+                                    if pick_row(ui, &subtitle.title, subtitle.selected) {
+                                        actions.push(Action::SetSubtitle(Some(subtitle.id)));
+                                        state.player_menu = PlayerMenu::Closed;
+                                    }
                                 }
                             }
                             if value_row(ui, &tr(locale, "Caption appearance"), "").clicked() {
@@ -252,6 +258,49 @@ pub(super) fn menu(
         .clicked_elsewhere()
 }
 
+/// The captions YouTube offers for a stream that came without them: the list
+/// is asked for when this page opens.
+fn fetched_captions(ui: &mut Ui, state: &mut State, status: &Status, actions: &mut Vec<Action>) {
+    let locale: Locale = state.settings.language;
+    let mut chosen = None;
+    match &state.captions.tracks {
+        Fetch::Idle => {
+            actions.push(Action::ListCaptions);
+            note_row(ui, &tr(locale, "Loading captions…"));
+        }
+        Fetch::Loading => note_row(ui, &tr(locale, "Loading captions…")),
+        Fetch::Failed(_) => {
+            if value_row(
+                ui,
+                &tr(locale, "Captions could not be loaded"),
+                &tr(locale, "Retry"),
+            )
+            .clicked()
+            {
+                actions.push(Action::ListCaptions);
+            }
+        }
+        Fetch::Ready(tracks) if tracks.is_empty() => {
+            note_row(ui, &tr(locale, "This video has no captions"));
+        }
+        Fetch::Ready(tracks) => {
+            for track in tracks {
+                let selected = status
+                    .subtitles
+                    .iter()
+                    .any(|subtitle| subtitle.selected && is_track(subtitle, track));
+                if pick_row(ui, &track.lang_name, selected) {
+                    chosen = Some(track.id.clone());
+                }
+            }
+        }
+    }
+    if let Some(id) = chosen {
+        actions.push(Action::SetCaptionTrack(id));
+        state.player_menu = PlayerMenu::Closed;
+    }
+}
+
 fn has_channel_id(state: &State) -> bool {
     state
         .watching
@@ -272,6 +321,10 @@ fn menu_rows(state: &State, status: &Status, live: bool) -> usize {
         }
         PlayerMenu::Speed => 1 + usize::from(!live && has_channel_id(state)) + SPEEDS.len(),
         PlayerMenu::Quality => 2 + offered(state).len(),
+        PlayerMenu::Captions if fetches_captions(state, status) => {
+            let tracks = state.captions.tracks.ready().map_or(0, Vec::len);
+            3 + tracks.max(1)
+        }
         PlayerMenu::Captions => 3 + status.subtitles.len(),
         PlayerMenu::CaptionStyle => 4,
     }
@@ -348,12 +401,7 @@ fn main_menu(
                 |subtitle| subtitle.title.clone(),
             );
         if value_row(ui, &tr(locale, "Captions"), &current).clicked() {
-            if status.direct_stream {
-                actions.push(Action::ToggleCaptions);
-                state.player_menu = PlayerMenu::Closed;
-            } else {
-                state.player_menu = PlayerMenu::Captions;
-            }
+            state.player_menu = PlayerMenu::Captions;
         }
     }
     if !at_live_edge(live, status) {
@@ -452,6 +500,18 @@ fn value_row(ui: &mut Ui, name: &str, value: &str) -> egui::Response {
     );
     painter.galley(at, galley, Color32::WHITE);
     response
+}
+
+/// A row that only says something.
+fn note_row(ui: &mut Ui, text: &str) {
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), MENU_ROW), Sense::hover());
+    ui.painter().text(
+        pos2(rect.left() + 34.0, rect.center().y),
+        Align2::LEFT_CENTER,
+        text,
+        theme::regular(13.0),
+        Color32::from_white_alpha(200),
+    );
 }
 
 /// `‹ Title`, back to the main page; true when clicked.

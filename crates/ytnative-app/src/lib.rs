@@ -33,6 +33,7 @@ use ytnative_storage::settings::{Settings, ThemeChoice};
 use ytnative_youtube::innertube;
 use ytnative_youtube::ytdlp;
 
+pub use accounts::SignInWindow;
 pub use action::Action;
 pub use downloads::{
     DownloadButtonState, DownloadStatus, MAX_BATCH_DOWNLOAD, PendingClearFinished,
@@ -40,6 +41,7 @@ pub use downloads::{
 };
 pub use history_cache::HistoryCache;
 pub use listing_caches::{AccountSubscriptionsIndex, ChannelActivity, ListingCaches};
+pub use profiles::{ProfileAction, ProfileForm, profile_name};
 pub use selection::Selection;
 pub use snapshots::{CachedStreams, PlaybackSnapshot, PlayingContext, TabSnapshot, WatchSnapshot};
 pub use state::{
@@ -193,6 +195,7 @@ mod navigation;
 mod notifications;
 pub mod now_playing;
 pub mod player;
+mod profiles;
 mod selection;
 mod snapshots;
 mod state;

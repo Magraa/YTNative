@@ -211,7 +211,7 @@ impl App {
         }
     }
 
-    fn stop_playback(&mut self, ctx: &egui::Context) {
+    pub(crate) fn stop_playback(&mut self, ctx: &egui::Context) {
         self.pending_local_playback = None;
         self.close_pip(ctx, false);
         self.close_mini_player();

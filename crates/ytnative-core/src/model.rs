@@ -460,13 +460,18 @@ pub enum AccountSource {
     /// The YouTube login of this browser ("chromium", "firefox"), read again
     /// whenever the copy the app holds expires.
     Browser(String),
+    /// A sign-in window of this browser, whose own cookies no other program
+    /// can read. Nothing is left to read again once the window is closed.
+    Window(String),
 }
 
 impl AccountSource {
     pub fn label(&self) -> String {
         match self {
             AccountSource::File => "a cookies.txt file".to_owned(),
-            AccountSource::Browser(browser) => browser_label(browser),
+            AccountSource::Browser(browser) | AccountSource::Window(browser) => {
+                browser_label(browser)
+            }
         }
     }
 }

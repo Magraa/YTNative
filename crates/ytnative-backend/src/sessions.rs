@@ -1,9 +1,11 @@
 //! Authentication and restoration of credentials for a single backend epoch.
 
+use std::sync::{Mutex, PoisonError};
+
 use crate::{Context, Event, SignInMethod};
-use ytnative_core::model::AccountSource;
+use ytnative_core::{model::AccountSource, privacy};
 use ytnative_storage::{account, library::Account};
-use ytnative_youtube::innertube;
+use ytnative_youtube::{innertube, ytdlp};
 
 pub(super) async fn add(context: &Context, account: Account, method: SignInMethod) {
     let sessions = Live(context.rp.clone());
@@ -28,8 +30,64 @@ pub(super) async fn add(context: &Context, account: Account, method: SignInMetho
             };
             session_from_browser(&sessions, spec, account.id).await
         }
+        SignInMethod::Window => match context.sign_in_window.take() {
+            Some(cookie) => start_session(&sessions, cookie, account.id).await,
+            None => Err(privacy::WINDOW_SIGNED_OUT.to_owned()),
+        },
     };
     finish_sign_in(context, &sessions, account, result);
+}
+
+/// The browser's sign-in window, and the session it brought until the account
+/// it is for takes it. The session stays here, in memory: an event would
+/// carry it through the interface.
+#[derive(Default)]
+pub(super) struct SignInWindow {
+    open: Mutex<Option<tokio::task::AbortHandle>>,
+    session: Mutex<Option<String>>,
+}
+
+impl SignInWindow {
+    fn keep(&self, session: Option<String>) {
+        *self.session.lock().unwrap_or_else(PoisonError::into_inner) = session;
+    }
+
+    fn take(&self) -> Option<String> {
+        self.session
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+    }
+
+    /// Replaces the window being waited for. Its browser closes with it.
+    fn watch(&self, window: Option<tokio::task::AbortHandle>) {
+        let mut open = self.open.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(earlier) = std::mem::replace(&mut *open, window) {
+            earlier.abort();
+        }
+    }
+
+    pub(super) fn cancel(&self) {
+        self.watch(None);
+        self.keep(None);
+    }
+}
+
+/// Opens the browser's sign-in window and waits for it on a task of its own:
+/// the user takes as long as they need while the app goes on.
+pub(super) fn open_window(context: &Context, browser: String) {
+    context.sign_in_window.cancel();
+    let waiting = context.clone();
+    let task = tokio::spawn(async move {
+        let result = account::sign_in_window(ytdlp::program(), &browser, &waiting.dirs.cache).await;
+        window_closed(&waiting, browser, result);
+    });
+    context.sign_in_window.watch(Some(task.abort_handle()));
+}
+
+fn window_closed(context: &Context, browser: String, result: Result<String, String>) {
+    let result = result.map(|session| context.sign_in_window.keep(Some(session)));
+    context.send(Event::SignInWindowClosed { browser, result });
 }
 
 pub(super) async fn switch(context: &Context, account: Account) {
@@ -93,11 +151,11 @@ impl Sessions for Live {
     }
 
     async fn browser_cookies(&self, spec: &str) -> Result<String, String> {
-        account::cookies_from_browser(spec).await
+        account::cookies_from_browser(ytdlp::program(), spec).await
     }
 
     async fn ytdl_browser(&self, spec: &str) -> Result<String, String> {
-        account::ytdl_browser(spec).await
+        account::ytdl_browser(ytdlp::program(), spec).await
     }
 }
 

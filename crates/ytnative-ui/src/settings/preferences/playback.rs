@@ -31,6 +31,21 @@ pub(crate) fn playback(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
                 actions.push(Action::SetAutoplay(!autoplay));
             }
             ui.add_space(12.0);
+            let captions = state.settings.captions.is_some();
+            if switch_row(
+                ui,
+                palette,
+                &tr(locale, "Captions"),
+                &tr(
+                    locale,
+                    "Shows captions on every video that has them in your language. When off, no video starts with captions. The captions button and the C key in the player change this too.",
+                ),
+                captions,
+                &tr(locale, "Captions"),
+            ) {
+                actions.push(Action::SetCaptions(!captions));
+            }
+            ui.add_space(12.0);
             let look_ahead = state.settings.look_ahead;
             if switch_row(
                 ui,

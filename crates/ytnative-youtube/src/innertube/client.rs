@@ -239,6 +239,15 @@ impl Client {
             .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
     }
 
+    /// The session, for yt-dlp to look a video up with
+    /// ([`crate::resolve::look_up_signed_in`]). It must not leave this crate.
+    pub(crate) fn cookie(&self) -> Option<String> {
+        self.cookie
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
     pub fn has_cookie(&self) -> bool {
         self.cookie
             .read()
@@ -382,6 +391,28 @@ impl Client {
             .header("Accept-Language", "en-US,en;q=0.9")
             .send()
             .await?;
+        check_get(response, permit).await
+    }
+
+    /// As [`Self::get`], for automatic translations of captions. YouTube
+    /// limits those on their own, with a 429 while everything else answers,
+    /// so that refusal does not pause the other requests.
+    pub(crate) async fn get_translation(
+        &self,
+        url: &str,
+    ) -> Result<(reqwest::Response, RequestPermit), Error> {
+        let permit = self.begin_request()?;
+        let response = self
+            .http
+            .get(url)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept-Language", "en-US,en;q=0.9")
+            .send()
+            .await?;
+        let status = response.status();
+        if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+            return Err(Error::HttpStatus(status.as_u16(), "HTTP error".into()));
+        }
         check_get(response, permit).await
     }
 

@@ -157,12 +157,17 @@ Paramètres → Lecture → **Préparer les vidéos suivantes** (activé par dé
 recherche les vidéos avant que vous ne les ouvriez, car trouver leurs flux
 représente l'essentiel de l'attente : les deux Shorts suivants, la vidéo
 suivante d'une liste en cours de lecture, les deux premières vidéos et le
-premier Short d'une recherche, et la vignette sous le pointeur. Ces requêtes se
-font sans votre compte, deux à la fois au maximum, et s'arrêtent après 30 en
-dix minutes que vous n'avez pas ouvertes. Elles font une pause d'une demi-heure
-si YouTube demande une vérification. Avec les sous-titres activés, YTNative
-utilise la recherche complète, environ deux fois plus longue, et ne prépare
-rien à l'avance.
+premier Short d'une recherche, et la vignette sous le pointeur. Ces requêtes
+se font sans votre compte, deux à la fois au maximum, et s'arrêtent après 30
+en dix minutes que vous n'avez pas ouvertes. Elles font une pause d'une
+demi-heure si YouTube demande une vérification. Les sous-titres se chargent à
+part une fois la lecture commencée, et ne la retardent donc pas.
+
+Paramètres → Lecture → **Sous-titres** (désactivé par défaut) affiche les
+sous-titres de chaque vidéo qui en a dans votre langue. Désactivé, aucune
+vidéo ne démarre avec des sous-titres. Le bouton des sous-titres et `C`
+changent le même réglage, et désactiver puis réactiver les sous-titres ne
+rouvre pas la vidéo.
 
 Paramètres → Lecture → **Ignorer les sponsors (SponsorBlock)** est désactivé par
 défaut et interroge SponsorBlock (`sponsor.ajay.app`) en n'envoyant que les quatre
@@ -327,6 +332,20 @@ sauvegarde arrête le démarrage plutôt que d'écraser l'original. Les
 enregistrements à la fermeture attendent ceux en cours et empêchent des
 instantanés plus anciens en attente de remplacer l'état final.
 
+**Les profils** séparent vos usages sans aucun compte, par exemple un profil
+pour étudier et un autre pour la musique. Créez-les et renommez-les sur la
+page du compte ; changez de profil depuis cette page, avec le bouton rond de
+la barre supérieure ou depuis la palette de commandes. Chaque profil a ses
+propres abonnements, historique, À regarder plus tard, playlists, vidéos
+masquées, chaînes bloquées, onglets ouverts et sujets de **Pour vous**. Sans
+compte, son **Pour vous** vient des vidéos que YouTube indique comme liées à
+ce que vous avez regardé dans ce profil, et des sujets que vous choisissez ;
+plus vous y regardez de vidéos, mieux il vous correspond. Les paramètres et
+les téléchargements sont partagés. Le compte auquel vous vous connectez
+appartient au profil utilisé : un profil peut donc aussi avoir son propre
+compte. Une sauvegarde de la bibliothèque contient le profil utilisé. Il peut
+y avoir dix profils, et en supprimer un efface ses listes.
+
 **Avec vos comptes YouTube**, chaque compte est nommé et conservé dans le
 trousseau sous sa propre entrée : ajoutez-en plusieurs, passez de l'un à
 l'autre depuis la page du compte ou avec `a`, et associez une connexion par
@@ -337,7 +356,12 @@ applications comme celle-ci, donc YTNative utilise la session qu'un navigateur
 possède déjà :
 
 - **La session de votre navigateur** : YTNative lit les cookies YouTube du
-  navigateur via yt-dlp, et les relit chaque fois qu'ils expirent.
+  navigateur via yt-dlp, et les relit chaque fois qu'ils expirent. Sous
+  Windows, Chrome, Edge et les navigateurs similaires ne laissent pas les
+  autres applications les lire. YTNative ouvre alors une fenêtre séparée de ce
+  navigateur : connectez-vous-y à YouTube, puis fermez-la. Le profil
+  temporaire de la fenêtre est ensuite supprimé, et vos propres fenêtres de
+  navigateur restent telles quelles.
 - **Un fichier cookies.txt** : exporté depuis une fenêtre de navigation privée,
   ce qui laisse la session propre du navigateur en dehors.
 
@@ -627,12 +651,13 @@ suivant échoue encore, utiliser un autre réseau peut aider : la limite peut
 s'appliquer à une adresse IP publique partagée. Changer de réseau ne permet
 pas d'ignorer le compte à rebours de l'application.
 
-Lorsque vous êtes connecté avec un compte de navigateur et que YouTube demande
-une vérification anti-robot lors d'une lecture déconnectée, YTNative réessaie
-cette vidéo une fois avec la session de votre navigateur sans mettre
-l'application en pause et continue de l'utiliser pour la lecture pendant 30
-minutes avant de réessayer déconnecté. L'utilisation déconnectée et les
-téléchargements ne lisent jamais les cookies du navigateur.
+Lorsque vous êtes connecté et que YouTube demande une vérification anti-robot
+lors d'une lecture déconnectée, YTNative réessaie cette vidéo une fois avec
+votre session sans mettre l'application en pause et continue de l'utiliser
+pour la lecture pendant 30 minutes avant de réessayer déconnecté. Pour cela,
+les directs demandent un compte lu dans le navigateur. Lorsque vous êtes
+déconnecté, l'erreur propose **Se connecter**. L'utilisation déconnectée et
+les téléchargements ne lisent jamais les cookies du navigateur.
 
 YouTube refuse les flux d'une vidéo pendant quelques secondes après les avoir
 fournis (jusqu'à leur heure `available_at`). libmpv 0.42+ (avec Lua) attend

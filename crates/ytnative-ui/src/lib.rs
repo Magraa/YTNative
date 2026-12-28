@@ -23,6 +23,7 @@ mod library;
 mod notifications;
 mod palette;
 mod player;
+mod profiles;
 mod results;
 mod settings;
 mod shortcuts;

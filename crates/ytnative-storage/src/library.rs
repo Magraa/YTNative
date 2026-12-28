@@ -6,6 +6,7 @@ mod filters;
 mod history;
 mod import;
 mod playlists;
+mod profiles;
 mod serialization;
 mod subscriptions;
 mod watch_later;
@@ -26,6 +27,7 @@ use serialization::RawLibrary;
 use ytnative_core::model::{AccountSource, Channel, Video};
 
 pub use playlists::DevicePlaylist;
+pub use profiles::{PROFILE_NAME_LIMIT, PROFILES_LIMIT, Profile};
 pub use ytnative_core::model::RESUME_MARGIN;
 
 /// History keeps the most recent this many videos.
@@ -46,6 +48,11 @@ const LOCAL_PLAYLIST_PREFIX: &str = "local-";
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(from = "RawLibrary")]
 pub struct Library {
+    /// The profile these lists belong to; the others' are in `profiles`.
+    #[serde(default, skip_serializing_if = "Profile::is_first")]
+    profile: Profile,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    profiles: Arc<Vec<profiles::Shelf>>,
     subscriptions: Arc<Vec<Channel>>,
     /// Most recent first.
     history: Arc<Vec<Watched>>,
@@ -223,6 +230,17 @@ impl Library {
 
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
         crate::paths::save_json(path, self)
+    }
+
+    /// Rebuilds the indexes after the lists were read or replaced, and brings
+    /// them within bounds.
+    fn reindex(&mut self) {
+        self.reindex_subscriptions();
+        self.reindex_watch_later();
+        self.reindex_watched();
+        self.reindex_filters();
+        self.sanitize_playlists();
+        self.migrate_playlist_ids();
     }
 
     /// The account with this id.

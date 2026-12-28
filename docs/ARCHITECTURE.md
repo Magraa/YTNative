@@ -61,10 +61,10 @@ All paths below are relative to [`crates/`](../crates/).
 |---|---|
 | `ytnative` | `src/main.rs`: startup; `src/cli.rs`: production arguments; `src/demo.rs`: offline harness and extended Clap options behind `demo`; `build.rs`: Windows icon embedding and PNG extraction from the packaged ICO |
 | `ytnative-http` | Public downloads on blocking workers, using pooled reqwest clients and a shared single-worker I/O runtime. Bounded metadata reads and streaming archive verification. |
-| `ytnative-ui` | `frame`: shell with `topbar`, `sidebar`, `shortcuts` and `toast`; `palette`: command palette modal; `player`, `watch`, `downloads`, `library`, `widgets`, `settings`, `account`: presentation; `bench`: frame-cost harness |
-| `ytnative-app` | `App`: runtime handles; `state`, `snapshots`, `history_cache`, `listing_caches`: view state; `lifecycle`, `frame`, `events`, `apply`: startup, frame loop, backend events and actions; `loading`, `watch`, `downloads`, `selection`, `accounts`, `notifications`, `player`, `images`, `dearrow`, `now_playing` |
+| `ytnative-ui` | `frame`: shell with `topbar`, `sidebar`, `shortcuts` and `toast`; `palette`: command palette modal; `player`, `watch`, `downloads`, `library`, `widgets`, `settings`, `account`, `profiles`: presentation; `bench`: frame-cost harness |
+| `ytnative-app` | `App`: runtime handles; `state`, `snapshots`, `history_cache`, `listing_caches`: view state; `lifecycle`, `frame`, `events`, `apply`: startup, frame loop, backend events and actions; `loading`, `watch`, `downloads`, `selection`, `accounts`, `profiles`, `notifications`, `player`, `images`, `dearrow`, `now_playing` |
 | `ytnative-backend` | `lib`: interface handle; `protocol`: `Command`, `Event`, `Slot`; `runtime` and `context`: worker startup and shared state; `dispatch`: task ordering; `commands/`: routing and domain handlers; `loading`: deadlines and cancellation; `recommendations`: For you candidates; `sessions`: account changes; `persistence`: background writers and final saves; `downloads`: signed-out download queue manager |
-| `ytnative-youtube` | `backoff`: shared request circuit; `innertube`: data/account API; `ytdlp`: extraction JSON and the quick lookup's arguments; `resolve`: one video's streams, looked up ahead; `download`: signed-out yt-dlp runner, line parser and progress tracker; `extras`: captions/storyboards; `thumbs`: bounded image cache; `sponsorblock`: segments; `dearrow`: community titles/thumbnails |
+| `ytnative-youtube` | `backoff`: shared request circuit; `innertube`: data/account API; `ytdlp`: extraction JSON and the quick lookup's arguments; `resolve`: one video's streams, looked up ahead; `download`: signed-out yt-dlp runner, line parser and progress tracker; `captions`: caption lists and their text for the player; `extras`: transcripts/storyboards; `thumbs`: bounded image cache; `sponsorblock`: segments; `dearrow`: community titles/thumbnails |
 | `ytnative-logic` | `alerts`, `history`, `recommend`, `video_tabs`, `warm_pool`: pure decisions over application data |
 | `ytnative-storage` | `library`, `settings`, `downloads`, `recommendations`, `account`, `takeout`, `backup`, `paths`: persistence, disposable local recommendation cache, credentials, imports and exports |
 | `ytnative-desktop` | `instance`: single instance; `diagnostics`: redacted logs |
@@ -140,9 +140,11 @@ flowchart TB
     Extract --> Result{Extraction accepted?}
     Result -->|Yes| Wait[Wait for format available_at:<br/>mpv 0.42 hook, or ffmpeg retrying 403]
     Result -->|HTTP 429| Cooldown[Pause new YouTube requests]
-    Result -->|Bot check, age restriction, or unavailable| Account{Browser account available?}
-    Account -->|Yes, once| Retry[Retry via cookies-from-browser]
-    Account -->|No, or cookies.txt account| Error[Controlled playback error<br/>and pause circuit on bot check]
+    Result -->|Bot check, age restriction, or unavailable| Account{Signed in?}
+    Account -->|Browser account, once| Retry[Retry via cookies-from-browser]
+    Account -->|Other account, once| Lookup[Backend runs yt-dlp with the session<br/>on its standard input]
+    Lookup --> RetryResult
+    Account -->|No| Error[Controlled playback error<br/>and pause circuit on bot check]
     Retry --> RetryResult{Retry accepted?}
     RetryResult -->|Yes| Wait
     RetryResult -->|No| Error
@@ -160,7 +162,13 @@ yt-dlp's lookup is most of the wait before a picture. Three things shorten it.
   It takes about half the time for the same formats, but carries no automatic
   captions and no live streams. When the streams it names are refused it
   asks once more, and then the complete one takes over (`watch::fallback`);
-  captions and signed-in retries start with the complete one.
+  signed-in retries start with the complete one.
+- **Captions on their own.** `ytnative-youtube::captions` lists a video's captions
+  through InnerTube and turns the chosen one into WebVTT; the player adds the text
+  to the running video (`Mpv::add_subtitle`). No lookup waits for captions, and
+  switching them only selects a track. The app's side is `player::captions`; when
+  the fetch fails after the user asked for captions, it falls back to reloading
+  through the complete lookup.
 - **Unpacked yt-dlp.** `ytdlp::program` prefers the yt-dlp in a `yt-dlp` folder
   beside the app over the one on `PATH`, for the player, the lookups and the
   downloads. `scripts/update-yt-dlp.ps1` puts the unpacked edition there: the
@@ -180,7 +188,7 @@ Lookups are requests to YouTube, so they are rationed: two at a time, none while
 a video the user opened is still loading, 24 kept, 30 unused ones per ten
 minutes. A bot check, HTTP 429 or a missing yt-dlp stops them for 30 minutes and
 never opens the request pause that would stop the user's own videos. They are
-off with captions, in audio-only mode, when memory is short, and when
+off in audio-only mode, when memory is short, and when
 **Settings → Playback → Get the next videos ready** is off. Live and
 members-only videos are never looked up.
 
@@ -192,7 +200,11 @@ immediately through `cookies-from-browser` under the same playback permit and
 probe deadline without pausing the circuit; once that fallback loads,
 subsequent videos reuse the browser session for 30 minutes in memory before
 probing signed out again (cleared on sign-out, account switch, or a signed-in
-limit). Signed-out and `cookies.txt` usage never touch browser cookies.
+limit). Accounts from a sign-in window or a cookies.txt file have no browser to
+read: `watch::with_account` leaves mpv idle, `Command::LookUpSignedIn` runs yt-dlp
+with the session as a configuration on its standard input (never an argument or a
+file), and mpv opens the streams it names, which need no session. Live streams
+are excluded. Signed-out and `cookies.txt` usage never touch browser cookies.
 `account::ytdl_browser` supplies the browser/profile and Linux keyring
 selection; normal extraction still starts signed out. Updating yt-dlp can fix
 extraction without an application release. On the matching `Loaded` event, the
@@ -206,8 +218,7 @@ ffmpeg retry the 403 for up to about 11 seconds on older libmpv
 
 Cold tabs can reopen a cached stream without running yt-dlp. If the cached
 stream fails to open, the yt-dlp fallback keeps the original playback permit
-and its deadline. Turning captions on during direct playback reloads through
-yt-dlp at the current position and keeps the paused state.
+and its deadline.
 
 ```mermaid
 stateDiagram-v2
@@ -366,12 +377,12 @@ A successful probe closes the circuit; an inconclusive or cancelled probe
 releases the slot for another deliberate attempt, not for background traffic.
 A playback probe cancels its own mpv load after 45 seconds without a terminal
 result. A probe that hits the limit opens the circuit for the longer delay. When
-a signed-out playback load hits a bot check and the active account has a browser
-session, the load retries once immediately with that session under the same
-permit and probe deadline, and on success remembers in memory to reuse the
-browser session for 30 minutes before probing signed out again. After a playback
+a signed-out playback load hits a bot check and an account is signed in, the load
+retries once immediately with that session under the same permit and probe
+deadline, and on success remembers in memory to reuse the session for 30 minutes
+before probing signed out again. After a playback
 bot check that did pause the circuit, the next manual retry of that video still
-uses the configured browser session if available, even if another request closed
+uses the account's session if available, even if another request closed
 the circuit first. A recognized age restriction proves the probe
 reached YouTube and closes the circuit; its signed-in fallback retains the
 intent of the original open. The backend sends account-independent status
@@ -467,6 +478,7 @@ sequenceDiagram
 | Stored data | Location and guarantees |
 |---|---|
 | Library | `paths::Dirs::library`: device subscriptions, history/resume positions, Watch later, hidden videos and blocked channels, open video tabs (`open_tabs`, device-only, bounded to `OPEN_TABS_LIMIT`, reopened in the background on launch and excluded from backups), and device-only playlists (`local-` prefix, up to 200 playlists × 5,000 videos). Resume timestamps are pruned with history. Legacy device-scoped playlist IDs are replaced with randomly generated IDs and atomically saved at startup. |
+| Profiles | `library::profiles`: the library's own lists are those of the profile in use; the others wait in `profiles` with their recommendation preferences, open tabs and account ID. `Library::switch_profile` swaps the two and rebuilds the indexes; `App::switch_profile` stops playback, clears what belonged to the profile left and changes the session like an account switch, with a new epoch. A file with one unnamed profile is written as before. Backups hold the profile in use; accounts and the other settings are shared. |
 | Feed filter persistence | Rebuild indexes on deserialization, keeping the newest 5,000 unique hidden video IDs and 1,000 unique blocked channels. |
 | Settings | `paths::Dirs::settings`: playback, appearance and other preferences; new persisted fields need `#[serde(default)]` |
 | Downloads | `paths::Dirs::downloads`: device-local restartable download queue and history (bounded to 500 records, evicting oldest Finished/Failed first and never active work), persisted through its own `SaveGate` and `App::on_exit` final save; partial files live in `<cache>/downloads/partial/<id>/` and saved thumbnails in `<data>/downloads/thumbnails/` |
@@ -506,11 +518,18 @@ sequenceDiagram
     UI->>UI: Reject old private events, dismiss account menus
 ```
 
-Browser sign-in uses yt-dlp's Python cookie extractor through a pipe, never a
-file; cookies.txt import parses the user's chosen file. Browser sources can
-include `browser:profile`; expired browser sessions can be read again on restore.
+Browser sign-in (`account::browser`) has the app's own yt-dlp print the browser's
+cookies to a pipe, never a file; cookies.txt import parses the user's chosen file.
+Browser sources can include `browser:profile`; expired browser sessions can be
+read again on restore. On Windows, Chromium's browsers seal their cookies against
+other programs, and that is left alone: `account::window` opens the browser with an
+empty profile in the cache folder, waits until the user has signed in and closed
+the window, reads the session from that profile and deletes it. A profile left
+behind by a crash is deleted at the next start.
 Credential-store calls use `spawn_blocking` with a timeout. Each account has
-`youtube-session-<id>`; the legacy unnumbered entry migrates to account 1.
+`youtube-session-<id>`; a session longer than the store takes in one entry
+continues in numbered ones, with a checksum that keeps parts of two sessions from
+being joined. The legacy unnumbered entry migrates to account 1.
 A device-local high-water mark in the library reserves each new account ID
 through the library's save gate before the first keyring write. The mark is
 excluded from backups. Removal signs out the active account

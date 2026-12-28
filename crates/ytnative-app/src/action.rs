@@ -141,6 +141,12 @@ pub enum Action {
     /// A detected browser profile's `Sign in`, by its index in
     /// `State::browser_profiles`.
     AddAccountProfile(usize),
+    /// Closes the browser's sign-in window without signing in.
+    CancelSignInWindow,
+    /// Opens the sign-in window for an account whose session expired.
+    SignInAgain(u32),
+    /// Folds or unfolds "Sign in with your browser".
+    ToggleBrowserSignIn,
     /// The form's Advanced part opened or closed.
     ToggleAccountAdvanced,
     /// The account name/profile fields of the add form (view-owned).
@@ -148,6 +154,8 @@ pub enum Action {
     SetAccountProfile(String),
     /// `[ switch ]` on an account row.
     SwitchAccount(u32),
+    /// Profiles: made, switched, renamed or removed.
+    Profile(crate::ProfileAction),
     /// `[ rename ]` editing the name, then Enter saves.
     RenameAccount {
         id: u32,
@@ -237,6 +245,12 @@ pub enum Action {
     /// Shows the captions track (mpv's id) and keeps its language for the
     /// next videos; `None` turns captions off.
     SetSubtitle(Option<i64>),
+    /// Shows a caption track YouTube offers beside the stream, by its id.
+    SetCaptionTrack(String),
+    /// Asks which captions the video offers, for the menu.
+    ListCaptions,
+    /// The setting: videos start with captions, or without.
+    SetCaptions(bool),
     /// `c`: captions on in the language kept (or the first offered), or off.
     ToggleCaptions,
     /// A live stream back to its live edge.

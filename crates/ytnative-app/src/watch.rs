@@ -14,6 +14,7 @@ mod preload;
 mod requests;
 mod shorts;
 mod tabs;
+mod with_account;
 
 pub(super) use buffer::{BufferPolicy, apply_playback_buffer};
 pub(super) use fallback::{BotCheckRecovery, DirectFallback, load_retry_playback};

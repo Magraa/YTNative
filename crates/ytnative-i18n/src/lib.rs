@@ -36,6 +36,18 @@ impl Locale {
         Self::Italian,
     ];
 
+    /// The language's code, as the settings keep it.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::English => "en",
+            Self::PortugueseBrazil => "pt-BR",
+            Self::Spanish => "es",
+            Self::French => "fr",
+            Self::German => "de",
+            Self::Italian => "it",
+        }
+    }
+
     /// Native names remain recognizable even when another language is selected.
     pub fn native_name(self) -> &'static str {
         match self {

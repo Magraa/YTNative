@@ -3,6 +3,7 @@
 //! and storyboards, and the thumbnails' disk cache.
 
 pub mod backoff;
+pub mod captions;
 pub mod dearrow;
 pub mod download;
 pub mod extras;

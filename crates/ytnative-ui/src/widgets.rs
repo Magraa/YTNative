@@ -31,6 +31,7 @@ use egui::text::LayoutJob;
 use egui::{Color32, CornerRadius, CursorIcon, Rect, Response, Sense, Stroke, Ui, pos2, vec2};
 
 use ytnative_app::{Action, State};
+use ytnative_appearance::icons::Icon;
 use ytnative_appearance::theme::{self, Palette, RADIUS};
 use ytnative_core::model::{Channel, Fetch};
 use ytnative_core::util;
@@ -239,6 +240,53 @@ pub fn section<R>(
         }
         add_contents(ui)
     })
+}
+
+/// A [`section`] whose heading folds and unfolds its contents. Gives whether
+/// the heading was pressed.
+pub fn folding_section(
+    ui: &mut Ui,
+    palette: &Palette,
+    title: &str,
+    open: bool,
+    add_contents: impl FnOnce(&mut Ui),
+) -> bool {
+    ui.vertical(|ui| {
+        let icon = 18.0;
+        let width = (ui.available_width() - icon - 8.0).max(1.0);
+        let galley = ui
+            .painter()
+            .layout(title.to_owned(), theme::bold(18.0), palette.text, width);
+        let size = vec2(galley.size().x + 8.0 + icon, galley.size().y.max(icon));
+        let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, title));
+        let color = if response.hovered() || response.has_focus() {
+            palette.text
+        } else {
+            palette.secondary
+        };
+        ui.painter().galley(rect.min, galley, palette.text);
+        let chevron = if open {
+            Icon::ChevronUp
+        } else {
+            Icon::ChevronDown
+        };
+        chevron.image(color, icon).paint_at(
+            ui,
+            Rect::from_center_size(
+                pos2(rect.right() - icon / 2.0, rect.center().y),
+                vec2(icon, icon),
+            ),
+        );
+        focus_outline(ui, &response, CornerRadius::same(4));
+        let response = response.on_hover_cursor(CursorIcon::PointingHand);
+        if open {
+            ui.add_space(4.0);
+            add_contents(ui);
+        }
+        response.clicked()
+    })
+    .inner
 }
 
 /// A rounded box filled with `surface`, the siblings' card: the watch

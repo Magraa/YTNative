@@ -55,7 +55,7 @@ fn a_storyboard_url_without_a_query_gets_one_and_broken_levels_are_skipped() {
 fn caption_tracks_keep_their_language_name_and_mark_automatic_ones() {
     let player = json!({ "captions": { "playerCaptionsTracklistRenderer": { "captionTracks": [
         { "baseUrl": "https://example.test/en", "languageCode": "en",
-          "name": { "simpleText": "English" } },
+          "name": { "simpleText": "English" }, "vssId": ".en.main", "isTranslatable": true },
         { "baseUrl": "https://example.test/pt", "languageCode": "pt",
           "name": { "runs": [ { "text": "Portuguese" }, { "text": " (auto-generated)" } ] },
           "kind": "asr" },
@@ -67,27 +67,71 @@ fn caption_tracks_keep_their_language_name_and_mark_automatic_ones() {
         parse_caption_tracks(&player),
         vec![
             CaptionTrack {
+                id: ".en.main".into(),
                 url: "https://example.test/en".into(),
                 lang: "en".into(),
                 lang_name: "English".into(),
                 auto_generated: false,
+                translatable: true,
+                translated: false,
             },
             CaptionTrack {
+                id: "a.pt".into(),
                 url: "https://example.test/pt".into(),
                 lang: "pt".into(),
                 lang_name: "Portuguese (auto-generated)".into(),
                 auto_generated: true,
+                translatable: false,
+                translated: false,
             },
             CaptionTrack {
+                id: ".xx".into(),
                 url: "https://example.test/xx".into(),
                 lang: "xx".into(),
                 lang_name: "xx".into(),
                 auto_generated: false,
+                translatable: false,
+                translated: false,
             },
         ],
         "a track without a name uses its code; one without a URL or code is dropped"
     );
     assert!(parse_caption_tracks(&json!({})).is_empty());
+}
+
+#[test]
+fn a_language_without_captions_gets_a_translation_of_the_uploaders() {
+    let player = json!({ "captions": { "playerCaptionsTracklistRenderer": {
+        "captionTracks": [
+            { "baseUrl": "https://example.test/auto", "languageCode": "es", "kind": "asr",
+              "name": { "simpleText": "Spanish (auto-generated)" }, "isTranslatable": true },
+            { "baseUrl": "https://example.test/es?v=1", "languageCode": "es-419",
+              "name": { "simpleText": "Spanish" }, "isTranslatable": true },
+        ],
+        "translationLanguages": [
+            { "languageCode": "en", "languageName": { "runs": [ { "text": "English" } ] } },
+            { "languageCode": "es", "languageName": { "runs": [ { "text": "Spanish" } ] } },
+        ],
+    }}});
+    let tracks = parse_caption_tracks(&player);
+    let wanted = ["es", "en", "xx"].map(str::to_owned);
+    let translations = parse_translations(&player, &tracks, &wanted);
+    assert_eq!(translations.len(), 1, "{translations:?}");
+    let english = &translations[0];
+    assert_eq!(english.url, "https://example.test/es?v=1&tlang=en");
+    assert_eq!(english.lang_name, "English from Spanish");
+    assert_eq!(english.lang, "en");
+    assert!(english.translated && !english.auto_generated && !english.translatable);
+
+    // Nothing to translate from.
+    let fixed: Vec<_> = tracks
+        .into_iter()
+        .map(|track| CaptionTrack {
+            translatable: false,
+            ..track
+        })
+        .collect();
+    assert!(parse_translations(&player, &fixed, &wanted).is_empty());
 }
 
 #[test]
@@ -116,4 +160,13 @@ fn publish_dates_drop_premiere_and_stream_prefixes() {
     );
     assert_eq!(parse_date_text("Mar 5"), None);
     assert_eq!(parse_date_text(""), None);
+}
+
+#[test]
+fn a_video_not_shown_to_guests_does_not_ask_to_sign_in_again() {
+    let error = crate::innertube::Error::Extraction(super::extras::NOT_SHOWN.into());
+    assert_eq!(
+        crate::innertube::text(error),
+        "Could not complete the YouTube request. Retry."
+    );
 }

@@ -36,6 +36,9 @@ const NEXT_BEFORE_END: f64 = 90.0;
 /// goes through mpv's own. An answer usually takes 3 to 6 seconds in all; on
 /// a busy computer these low-priority lookups can take far longer.
 const AWAITED_FOR: Duration = Duration::from_secs(12);
+/// The same for a lookup with the account, which the backend ends itself
+/// before this and which has nothing to fall back on.
+const ACCOUNT_FOR: Duration = Duration::from_secs(75);
 
 /// A video looked up and ready to open.
 struct Found {
@@ -225,21 +228,23 @@ impl QuickLookup {
         self.failures < Self::LIMIT
     }
 
-    /// yt-dlp's arguments for opening a video signed out. Captions need the
-    /// complete lookup, which lists the automatic ones, and a live stream
-    /// has no quick one.
-    pub(crate) fn args(&self, captions: bool, live: bool) -> Option<&'static str> {
-        (self.usable() && !captions && !live).then_some(ytdlp::QUICK_EXTRACTOR_ARGS)
+    /// yt-dlp's arguments for opening a video signed out. A live stream has
+    /// no quick lookup.
+    pub(crate) fn args(&self, live: bool) -> Option<&'static str> {
+        (self.usable() && !live).then_some(ytdlp::QUICK_EXTRACTOR_ARGS)
     }
 }
 
 /// A video opened while its lookup was already running: it starts when the
 /// answer arrives, which is sooner than asking again.
 pub(crate) struct AwaitedStreams {
-    id: String,
+    pub(super) id: String,
     permit: RequestPermit,
     start: Option<f64>,
     since: Instant,
+    /// Why the signed-in account looks it up: how the video failed signed
+    /// out. `None` is a lookup made ahead.
+    refused: Option<mpv::Failure>,
 }
 
 impl AwaitedStreams {
@@ -260,7 +265,34 @@ impl AwaitedStreams {
             permit,
             start,
             since: Instant::now(),
+            refused: None,
         })
+    }
+
+    /// The same for a lookup with the signed-in account.
+    pub(super) fn wait_for_account(self, refused: mpv::Failure, ctx: &egui::Context) -> Self {
+        ctx.request_repaint_after(ACCOUNT_FOR);
+        Self {
+            refused: Some(refused),
+            ..self
+        }
+    }
+
+    pub(super) fn for_account(&self) -> bool {
+        self.refused.is_some()
+    }
+
+    fn is_late(&self, now: Instant) -> bool {
+        let limit = if self.for_account() {
+            ACCOUNT_FOR
+        } else {
+            AWAITED_FOR
+        };
+        now.saturating_duration_since(self.since) >= limit
+    }
+
+    pub(super) fn into_parts(self) -> (RequestPermit, Option<f64>, Option<mpv::Failure>) {
+        (self.permit, self.start, self.refused)
     }
 }
 
@@ -317,15 +349,12 @@ impl App {
     }
 
     /// Whether answers looked up ahead could be used at all: they are
-    /// signed out, without captions, and for the picture.
+    /// signed out, and for the picture.
     fn looks_ahead(&self, now: Instant) -> bool {
         self.state.settings.look_ahead
             && !self.state.audio_only
             && self.player.is_some()
-            && self
-                .quick_lookup
-                .args(self.state.settings.captions.is_some(), false)
-                .is_some()
+            && self.quick_lookup.args(false).is_some()
             && !self.bot_check.needs_session(now)
     }
 
@@ -336,9 +365,17 @@ impl App {
         if self
             .awaited_streams
             .as_ref()
-            .is_some_and(|awaited| now.saturating_duration_since(awaited.since) >= AWAITED_FOR)
+            .is_some_and(|awaited| awaited.is_late(now))
         {
-            self.open_awaited(None);
+            let account = self
+                .awaited_streams
+                .as_ref()
+                .filter(|awaited| awaited.for_account())
+                .map(|awaited| awaited.id.clone());
+            match account {
+                Some(id) => self.account_streams_found(&id, Err(DownloadError::Interrupted)),
+                None => self.open_awaited(None),
+            }
         }
         if !self.looks_ahead(now) || self.opening_video() || !self.look_ahead.has_room(now) {
             return;
@@ -395,7 +432,7 @@ impl App {
         if self
             .awaited_streams
             .as_ref()
-            .is_some_and(|awaited| awaited.id == id)
+            .is_some_and(|awaited| awaited.id == id && !awaited.for_account())
         {
             let loaded = self
                 .look_ahead
@@ -563,17 +600,16 @@ mod tests {
     #[test]
     fn three_quick_failures_in_a_row_turn_it_off() {
         let mut quick = QuickLookup::default();
-        assert_eq!(quick.args(false, false), Some(ytdlp::QUICK_EXTRACTOR_ARGS));
-        assert_eq!(quick.args(true, false), None);
-        assert_eq!(quick.args(false, true), None);
+        assert_eq!(quick.args(false), Some(ytdlp::QUICK_EXTRACTOR_ARGS));
+        assert_eq!(quick.args(true), None);
         quick.failed();
         quick.failed();
         quick.worked();
         quick.failed();
         quick.failed();
-        assert!(quick.args(false, false).is_some());
+        assert!(quick.args(false).is_some());
         quick.failed();
-        assert_eq!(quick.args(false, false), None);
+        assert_eq!(quick.args(false), None);
     }
 
     fn ids(likely: [Option<&Video>; 4]) -> Vec<&str> {

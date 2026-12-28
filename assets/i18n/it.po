@@ -1082,9 +1082,6 @@ msgstr "Questo file supera le 20.000 iscrizioni."
 msgid "This month"
 msgstr "Questo mese"
 
-msgid "This session is too large for the Windows Credential Manager (2560 bytes), so it cannot be kept there."
-msgstr "Questa sessione è troppo grande per Gestione credenziali di Windows (2560 byte) e non può essere salvata lì."
-
 msgid "This subscriptions CSV has an unclosed quote."
 msgstr "Questo file CSV di iscrizioni contiene virgolette non chiuse."
 
@@ -1201,12 +1198,6 @@ msgstr "YouTube non ha accettato questa sessione. Accedi nuovamente su youtube.c
 
 msgid "YouTube is limiting requests (HTTP 429). Wait a while before trying again."
 msgstr "YouTube sta limitando le richieste (HTTP 429). Attendi un attimo prima di riprovare."
-
-msgid "YouTube asked to confirm you are not a bot for this connection. Sign in with a browser account or try again later."
-msgstr "YouTube ha chiesto di confermare che non sei un bot per questa connessione. Accedi con un account del browser o riprova più tardi."
-
-msgid "YouTube asked to confirm you are not a bot even with your browser session. Verify your session in the browser or try again later."
-msgstr "YouTube ha chiesto di confermare che non sei un bot anche con la sessione del browser. Verifica la sessione nel browser o riprova più tardi."
 
 msgid "YouTube is limiting requests. Retry later."
 msgstr "YouTube sta limitando le richieste. Riprova più tardi."
@@ -1366,9 +1357,6 @@ msgstr "yt-dlp non è riuscito a estrarre la firma dello stream. Prova ad aggior
 
 msgid "yt-dlp could not get this video's streams. Update yt-dlp, make sure Deno is installed, and try reopening the video."
 msgstr "yt-dlp non è riuscito a ottenere gli stream di questo video. Aggiorna yt-dlp, verifica che Deno sia installato e prova a riaprire il video."
-
-msgid "yt-dlp is not installed for Python, so the browser cannot be read."
-msgstr "yt-dlp non è installato per Python, quindi non è possibile leggere dal browser."
 
 msgid "{channel} uploaded"
 msgstr "{channel} ha caricato un video"
@@ -2454,3 +2442,105 @@ msgstr "Client desktop nativo non ufficiale per YouTube (GPL-3.0-only, vedi NOTI
 
 msgid "Choose which buttons the sidebar shows and in what order. The number keys 1 to 9 follow the buttons as shown. Account and Settings always stay."
 msgstr "Scegli quali pulsanti mostra la barra laterale e in che ordine. I tasti numerici da 1 a 9 seguono i pulsanti come mostrati. Account e Impostazioni restano sempre."
+
+msgid "Main profile"
+msgstr "Profilo principale"
+
+msgid "Profile: {name}"
+msgstr "Profilo: {name}"
+
+msgid "Profiles"
+msgstr "Profili"
+
+msgid "Switch profile"
+msgstr "Cambia profilo"
+
+msgid "Manage profiles"
+msgstr "Gestisci profili"
+
+msgid "New profile"
+msgstr "Nuovo profilo"
+
+msgid "Profile name"
+msgstr "Nome del profilo"
+
+msgid "A new profile starts empty."
+msgstr "Un nuovo profilo parte vuoto."
+
+msgid "Another profile has this name."
+msgstr "Un altro profilo ha già questo nome."
+
+msgid "You can have up to {count} profiles."
+msgstr "Puoi avere fino a {count} profili."
+
+msgid "Remove “{name}” with its subscriptions, history and playlists?"
+msgstr "Rimuovere “{name}” con le sue iscrizioni, cronologia e playlist?"
+
+msgid "Keep different things apart, for example one profile to study and one for music. Each has its own subscriptions, history, playlists and For you, and needs no account. When you sign in, the account belongs to the profile in use."
+msgstr "Tieni separate cose diverse, per esempio un profilo per studiare e uno per la musica. Ognuno ha le proprie iscrizioni, cronologia, playlist e Per te, e non serve un account. Quando accedi, l'account appartiene al profilo in uso."
+
+msgid "Sign in again"
+msgstr "Accedi di nuovo"
+
+msgid "Opens a separate {browser} window"
+msgstr "Apre una finestra separata di {browser}"
+
+msgid "Opens a separate window to sign in"
+msgstr "Apre una finestra separata per accedere"
+
+msgid "Sign in to YouTube in the window that opened, then close it."
+msgstr "Accedi a YouTube nella finestra che si è aperta, poi chiudila."
+
+msgid "Chrome, Edge and similar browsers do not let other apps read their saved sign-in. YTNative opens a separate window of the browser instead: sign in to YouTube there, then close the window. Your own browser windows stay as they are."
+msgstr "Chrome, Edge e i browser simili non permettono ad altre app di leggere l'accesso salvato. YTNative apre invece una finestra separata del browser: accedi lì a YouTube, poi chiudila. Le tue finestre del browser restano come sono."
+
+msgid "Loading captions…"
+msgstr "Caricamento dei sottotitoli…"
+
+msgid "Captions could not be loaded"
+msgstr "Impossibile caricare i sottotitoli"
+
+msgid "This video has no captions"
+msgstr "Questo video non ha sottotitoli"
+
+msgid "Shows captions on every video that has them in your language. When off, no video starts with captions. The captions button and the C key in the player change this too."
+msgstr "Mostra i sottotitoli in ogni video che li ha nella tua lingua. Se disattivato, nessun video parte con i sottotitoli. Anche il pulsante dei sottotitoli e il tasto C del lettore cambiano questa opzione."
+
+msgid "The browser is using its saved sign-in. Close it completely, then retry."
+msgstr "Il browser sta usando l'accesso salvato. Chiudilo del tutto e riprova."
+
+msgid "The browser's saved sign-in could not be read. Sign in through the separate window or a cookies.txt file instead."
+msgstr "Impossibile leggere l'accesso salvato del browser. Accedi invece con la finestra separata o un file cookies.txt."
+
+msgid "The browser's sign-in window could not be opened."
+msgstr "Impossibile aprire la finestra di accesso del browser."
+
+msgid "The sign-in window closed before you were signed in to YouTube. Retry."
+msgstr "La finestra di accesso si è chiusa prima che accedessi a YouTube. Riprova."
+
+msgid "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them."
+msgstr "Questi cookie non contengono una sessione di YouTube con accesso effettuato. Accedi a youtube.com prima di esportarli."
+
+msgid "This browser does not let other apps read its saved sign-in. Sign in through the separate window or a cookies.txt file instead."
+msgstr "Questo browser non permette ad altre app di leggere l'accesso salvato. Accedi invece con la finestra separata o un file cookies.txt."
+
+msgid "This browser profile has no saved sign-in. Is the browser installed and used?"
+msgstr "Questo profilo del browser non ha accessi salvati. Il browser è installato e in uso?"
+
+msgid "This browser profile is not signed in to YouTube. Sign in on youtube.com there first, then retry."
+msgstr "Questo profilo del browser non ha effettuato l'accesso a YouTube. Accedi prima lì a youtube.com, poi riprova."
+
+msgid "This is not a cookies.txt file (Netscape format)."
+msgstr "Questo non è un file cookies.txt (formato Netscape)."
+
+msgid "This session is too large for the system keyring, so it cannot be kept there."
+msgstr "Questa sessione è troppo grande per il portachiavi di sistema e non può essere salvata lì."
+
+msgid "yt-dlp is missing, so the browser cannot be read. Install yt-dlp, then retry."
+msgstr "yt-dlp non è presente, quindi non è possibile leggere dal browser. Installa yt-dlp e riprova."
+
+msgid "YouTube asked to confirm you are not a bot for this connection. Sign in to your account or try again later."
+msgstr "YouTube ha chiesto di confermare che non sei un bot per questa connessione. Accedi al tuo account o riprova più tardi."
+
+msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
+msgstr "YouTube ha chiesto di confermare che non sei un bot anche se hai effettuato l'accesso. Controlla che youtube.com funzioni nel browser o riprova più tardi."

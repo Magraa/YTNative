@@ -35,6 +35,11 @@ impl Mpv {
         self.playback_events.active && self.playback_events.loaded && !self.status.idle
     }
 
+    /// Where the video mpv looked up itself starts, in seconds.
+    pub fn load_start(&self) -> Option<f64> {
+        self.current.as_ref().and_then(|(_, start)| *start)
+    }
+
     /// Whether the active load used the configured browser session.
     pub fn is_signed_in(&self) -> bool {
         self.signed_in

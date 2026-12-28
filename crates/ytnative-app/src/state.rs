@@ -280,8 +280,13 @@ pub struct State {
     /// The browser profiles found on this computer, each signed in with
     /// one click.
     pub browser_profiles: Vec<account::BrowserProfile>,
+    /// The browser's separate sign-in window.
+    pub sign_in_window: crate::SignInWindow,
+    /// The account whose kept session YouTube no longer accepts.
+    pub expired_account: Option<u32>,
     /// The form's Advanced part (a browser and profile by hand) is open.
     pub account_advanced: bool,
+    pub profile_form: crate::ProfileForm,
     /// The account row being renamed, and the field's text.
     pub renaming: Option<(u32, String)>,
     /// The account row asking `remove?`.
@@ -342,6 +347,8 @@ pub struct State {
     pub watch_restore_scroll: Option<f32>,
     pub playback_loop: bool,
     pub extras: Fetch<ytnative_youtube::extras::Extras>,
+    /// The captions fetched beside a stream that came without them.
+    pub captions: crate::player::Captions,
     pub transcript_open: bool,
     pub transcript_query: String,
     pub transcript_follow: bool,
@@ -417,6 +424,19 @@ impl State {
 
     pub fn signed_in(&self) -> bool {
         matches!(self.account, AccountState::SignedIn(_))
+    }
+
+    /// Whether the video failed in a way that signing in can get past.
+    pub fn sign_in_could_help(&self) -> bool {
+        !self.signed_in()
+            && self.player_error.as_deref().is_some_and(|error| {
+                [
+                    ytnative_mpv::Failure::BotCheck,
+                    ytnative_mpv::Failure::AgeRestricted,
+                ]
+                .into_iter()
+                .any(|failure| error == crate::failure_message(failure))
+            })
     }
 
     /// Whether `index` is the active keyboard cursor row or card.

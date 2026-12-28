@@ -34,6 +34,10 @@ pub(super) async fn handle(command: Command, context: Context) {
             id,
             language,
         } => media::extras(&context, generation, id, language).await,
+        Command::LoadCaptionTracks { id, languages } => {
+            media::caption_tracks(&context, id, languages).await
+        }
+        Command::LoadCaptions { id, track } => media::captions(&context, id, track).await,
         Command::LoadComments {
             generation,
             key,
@@ -59,6 +63,9 @@ pub(super) async fn handle(command: Command, context: Context) {
         },
         Command::LookUpStreams { id, resolution } => {
             media::look_up_streams(&context, id, resolution).await
+        }
+        Command::LookUpSignedIn { id, resolution } => {
+            media::look_up_signed_in(&context, id, resolution).await
         }
         Command::LoadNextShorts(after) => {
             let shorts = innertube::next_shorts(&context.rp, &after)
@@ -101,6 +108,8 @@ pub(super) async fn handle(command: Command, context: Context) {
             revision,
         } => library::merge_import(&context, library, import, revision).await,
         Command::AddAccount { account, method } => sessions::add(&context, account, method).await,
+        Command::OpenSignInWindow(browser) => sessions::open_window(&context, browser),
+        Command::CancelSignInWindow => context.sign_in_window.cancel(),
         Command::Switch(account) => sessions::switch(&context, account).await,
         Command::SignOut => {
             innertube::sign_out(&context.rp).await;

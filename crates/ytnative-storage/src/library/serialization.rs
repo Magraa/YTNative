@@ -5,12 +5,15 @@ use std::sync::Arc;
 
 use serde::Deserialize;
 
+use super::profiles::{Profile, Shelf};
 use super::{Account, DevicePlaylist, Library, Watched};
 use ytnative_core::model::{AccountSource, Channel, Video};
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub(super) struct RawLibrary {
+    profile: Profile,
+    profiles: Vec<Shelf>,
     subscriptions: Vec<Channel>,
     history: Vec<Watched>,
     watch_later: Vec<Video>,
@@ -29,6 +32,8 @@ pub(super) struct RawLibrary {
 impl From<RawLibrary> for Library {
     fn from(raw: RawLibrary) -> Self {
         let mut library = Self {
+            profile: raw.profile,
+            profiles: Arc::new(raw.profiles),
             subscriptions: Arc::new(raw.subscriptions),
             history: Arc::new(raw.history),
             watch_later: Arc::new(raw.watch_later),
@@ -60,12 +65,8 @@ impl From<RawLibrary> for Library {
             hidden_ids: Arc::new(HashSet::new()),
             blocked_ids: Arc::new(HashSet::new()),
         };
-        library.reindex_subscriptions();
-        library.reindex_watch_later();
-        library.reindex_watched();
-        library.reindex_filters();
-        library.sanitize_playlists();
-        library.migrate_playlist_ids();
+        library.sanitize_profiles();
+        library.reindex();
         library
     }
 }

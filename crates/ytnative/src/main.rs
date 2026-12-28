@@ -223,7 +223,9 @@ fn app_icon(size: u32) -> egui::IconData {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ytnative_core::privacy::{UNTRUSTED_CERTIFICATE, safe_error};
+    use ytnative_core::privacy::{
+        SESSION_TOO_LARGE, UNTRUSTED_CERTIFICATE, YTDLP_MISSING, safe_error,
+    };
     use ytnative_desktop::diagnostics::redact_log;
 
     #[test]
@@ -232,8 +234,8 @@ mod tests {
             "The system keyring is locked. Unlock it to stay signed in.",
             "The system keyring is unavailable, so the session cannot be kept.",
             "The system keyring did not respond.",
-            "This session is too large for the Windows Credential Manager (2560 bytes), so it cannot be kept there.",
-            "yt-dlp is not installed for Python, so the browser cannot be read.",
+            SESSION_TOO_LARGE,
+            YTDLP_MISSING,
         ] {
             assert_eq!(safe_error(message), message);
             assert_eq!(safe_error(&safe_error(message)), message);
