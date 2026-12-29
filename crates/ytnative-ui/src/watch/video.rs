@@ -1,10 +1,10 @@
-//! The video pane, the details under it, the description and chapters.
+//! The video pane, the details under it and the description.
 
 use super::actions::{text_link, video_actions};
 use super::comments::comments;
 use super::{
     Action, Align, Channel, Fetch, Layout, Locale, Mode, Rect, RichText, Sense, State, Status, Ui,
-    Video, VideoSurface, player, theme, tr, trf, util, vec2, widgets,
+    Video, VideoSurface, chapters_below, player, theme, tr, trf, util, vec2, widgets,
 };
 
 /// The video, `size` large, centred in the column with its controls over it.
@@ -26,12 +26,14 @@ pub(super) fn video_pane(
 }
 
 /// Under the video, as on YouTube: the title, the channel's line with the
-/// actions, the description, chapters and comments.
+/// actions, the description, the chapters unless they are beside the video,
+/// and the comments.
 pub(super) fn about_video(
     ui: &mut Ui,
     state: &mut State,
     watching: &Video,
     status: Option<&Status>,
+    with_chapters: bool,
     actions: &mut Vec<Action>,
 ) {
     let locale: Locale = state.settings.language;
@@ -78,7 +80,9 @@ pub(super) fn about_video(
     ui.add_space(16.0);
     description(ui, state, watching, actions);
     crate::extras::transcript(ui, state, status, actions);
-    chapters(ui, state, status, actions);
+    if with_chapters {
+        chapters_below(ui, state, status, actions);
+    }
     comments(ui, state, actions);
 }
 
@@ -270,49 +274,4 @@ pub(super) fn description(ui: &mut Ui, state: &State, watching: &Video, actions:
             }
         }
     });
-}
-
-/// The chapters section: `00:00  Intro` rows, the current one selected.
-pub(super) fn chapters(
-    ui: &mut Ui,
-    state: &State,
-    status: Option<&Status>,
-    actions: &mut Vec<Action>,
-) {
-    let locale: Locale = state.settings.language;
-    let Fetch::Ready(details) = &state.details else {
-        return;
-    };
-    if details.chapters.is_empty() {
-        return;
-    }
-    let position = status.map(|status| status.position).unwrap_or(0.0);
-    // The chapter the playhead is in: the last one that has started.
-    let current = details
-        .chapters
-        .iter()
-        .rposition(|chapter| f64::from(chapter.seconds) <= position);
-    ui.add_space(24.0);
-    widgets::section(
-        ui,
-        &state.palette,
-        &tr(locale, "Chapters"),
-        Some(details.chapters.len()),
-        |ui| {
-            for (index, chapter) in details.chapters.iter().enumerate() {
-                let time = util::duration(f64::from(chapter.seconds));
-                let parts = [
-                    (time.as_str(), state.palette.secondary),
-                    ("  ", state.palette.text),
-                    (chapter.name.as_str(), state.palette.text),
-                ];
-                if widgets::row(ui, &state.palette, Some(index) == current, &parts).clicked() {
-                    actions.push(Action::SeekTo {
-                        seconds: f64::from(chapter.seconds),
-                        exact: true,
-                    });
-                }
-            }
-        },
-    );
 }

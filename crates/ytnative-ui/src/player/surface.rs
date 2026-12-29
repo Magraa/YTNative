@@ -8,8 +8,11 @@ use ytnative_i18n::{Locale, gettext as tr};
 use ytnative_app::player::PictureStatus;
 use ytnative_app::{Action, State};
 use ytnative_appearance::theme;
+use ytnative_core::model::Video;
 use ytnative_core::util;
 use ytnative_mpv::{Status, VideoSurface};
+
+use crate::widgets;
 
 /// Repaint cadence for the buffering spinner (~30 fps instead of monitor rate).
 const SPINNER_FRAME: Duration = Duration::from_millis(33);
@@ -89,6 +92,8 @@ pub(super) struct PictureContent<'a> {
     pub locale: Locale,
     pub audio_only: bool,
     pub thumbnail: Option<&'a str>,
+    /// A Short's picture, until its video has one.
+    pub poster: Option<egui::Image<'static>>,
     pub player_error: Option<&'a str>,
     pub retry_hint: Option<&'a str>,
     pub demo_synthetic_images: bool,
@@ -121,6 +126,11 @@ pub(super) fn picture_rounded(
             .ctx()
             .data(|d| d.get_temp::<bool>(egui::Id::unique("synthetic-images")))
             .unwrap_or(false);
+    let poster = state
+        .watching
+        .as_ref()
+        .filter(|video| video.short && surface.is_some_and(VideoSurface::waiting_for_frame))
+        .map(|video| short_picture(ui, state, video));
     let retry_hint = state
         .player_error
         .as_ref()
@@ -133,6 +143,7 @@ pub(super) fn picture_rounded(
             locale: state.settings.language,
             audio_only: state.audio_only,
             thumbnail: thumbnail.as_deref(),
+            poster,
             player_error: state.player_error.as_deref(),
             retry_hint: retry_hint.as_deref(),
             demo_synthetic_images,
@@ -140,6 +151,36 @@ pub(super) fn picture_rounded(
         status.map(PictureStatus::from).as_ref(),
         surface,
     );
+}
+
+/// A Short's thumbnail, cut to its upright part.
+fn short_picture(ui: &Ui, state: &State, video: &Video) -> egui::Image<'static> {
+    widgets::video_thumbnail(ui, state, video).uv(widgets::short_uv())
+}
+
+/// Paints it upright in the middle of `rect`, where the video will be.
+fn paint_short_picture(ui: &Ui, rect: Rect, picture: egui::Image<'static>) {
+    let height = rect.height().min(rect.width() * 16.0 / 9.0);
+    let upright = Rect::from_center_size(rect.center(), vec2(height * 9.0 / 16.0, height));
+    picture
+        .fit_to_exact_size(upright.size())
+        .paint_at(ui, upright);
+}
+
+/// The Short on its way out: its last picture, or its thumbnail when it was
+/// left before it had one.
+pub(crate) fn leaving_short(
+    ui: &Ui,
+    rect: Rect,
+    state: &State,
+    video: &Video,
+    surface: Option<&VideoSurface>,
+) {
+    ui.painter()
+        .rect_filled(rect, CornerRadius::ZERO, Color32::BLACK);
+    if !surface.is_some_and(|surface| surface.paint_kept(ui, rect)) {
+        paint_short_picture(ui, rect, short_picture(ui, state, video));
+    }
 }
 
 pub(super) fn picture_content(
@@ -184,6 +225,9 @@ pub(super) fn picture_content(
             );
         }
     } else if content.player_error.is_none() {
+        if let Some(poster) = content.poster {
+            paint_short_picture(ui, rect, poster);
+        }
         if let Some(surface) = surface {
             surface.paint(ui, rect);
         }
@@ -412,6 +456,7 @@ mod tests {
             locale: Locale::default(),
             audio_only: false,
             thumbnail: None,
+            poster: None,
             player_error: None,
             retry_hint: None,
             demo_synthetic_images: false,
@@ -475,6 +520,7 @@ mod tests {
                             locale: Locale::default(),
                             audio_only: true,
                             thumbnail: None,
+                            poster: None,
                             player_error: None,
                             retry_hint: None,
                             demo_synthetic_images: false,

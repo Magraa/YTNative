@@ -354,16 +354,24 @@ pub(super) fn suggestions(
     actions: &mut Vec<Action>,
 ) {
     let id = egui::Id::unique("search-suggestions");
-    // A click on a row takes the focus from the field first; the list stays
-    // for that frame while the pointer is over it.
-    let hovered_last = ui
-        .ctx()
-        .data(|data| data.get_temp::<egui::Rect>(id))
-        .is_some_and(|rect| ui.rect_contains_pointer(rect));
+    // Pressing a row takes the focus from the field, and the click only comes
+    // with the release: the list stays while the pointer is over it. Asked of
+    // the pointer itself, because the list hangs below the bar, outside its
+    // clip rectangle and layer. Kept only from one frame to the next, so
+    // passing over where a closed list was does not open it again.
+    let shown = ui.ctx().data_mut(|data| {
+        let shown = data.get_temp::<egui::Rect>(id);
+        data.remove::<egui::Rect>(id);
+        shown
+    });
+    let pointer_on_list = shown.is_some_and(|rect| {
+        ui.input(|input| input.pointer.interact_pos())
+            .is_some_and(|pos| rect.contains(pos))
+    });
     if state.suggestions.is_empty() || state.query.trim().is_empty() {
         return;
     }
-    if !field.has_focus() && !hovered_last {
+    if !field.has_focus() && !pointer_on_list {
         return;
     }
     if field.has_focus() {

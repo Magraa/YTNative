@@ -172,6 +172,29 @@ async fn innertube_http_429_sorry_redirect_and_bot_check_open_the_shared_circuit
 }
 
 #[test]
+fn only_youtube_saying_so_ends_a_session() {
+    let menu = |logged_out: Value| {
+        Ok(json!({"responseContext": {"mainAppWebResponseContext": {"loggedOut": logged_out}}}))
+    };
+    assert!(says_ended(&menu(json!(true))));
+    assert!(says_ended(&Err(Error::HttpStatus(
+        401,
+        String::new().into()
+    ))));
+    // Neither an answer without the menu, nor a refusal that can be a limit
+    // on requests, signs anybody out.
+    for unsettled in [
+        menu(json!(false)),
+        Ok(json!({})),
+        Err(Error::RateLimited),
+        Err(Error::HttpStatus(403, String::new().into())),
+        Err(Error::HttpStatus(500, String::new().into())),
+    ] {
+        assert!(!says_ended(&unsettled), "{unsettled:?}");
+    }
+}
+
+#[test]
 fn retry_after_http_dates_use_the_supplied_wall_clock() {
     let now = "2015-10-21T07:20:00Z".parse().unwrap();
     assert_eq!(

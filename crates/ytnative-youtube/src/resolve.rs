@@ -81,7 +81,9 @@ pub async fn look_up(id: &str, resolution: u32) -> Result<YtdlLoaded, DownloadEr
 ///
 /// # Errors
 ///
-/// As [`look_up`], and [`DownloadError::SignInRequired`] without a session.
+/// As [`look_up`], [`DownloadError::SignInRequired`] without a session, and
+/// [`DownloadError::SignInIncomplete`], without asking YouTube, with one that
+/// yt-dlp would leave unused.
 pub async fn look_up_signed_in(
     client: &Client,
     id: &str,
@@ -91,6 +93,9 @@ pub async fn look_up_signed_in(
         return Err(DownloadError::Other);
     }
     let cookie = client.cookie().ok_or(DownloadError::SignInRequired)?;
+    if !ytnative_storage::account::plays_videos(&cookie) {
+        return Err(DownloadError::SignInIncomplete);
+    }
     let mut command = Command::new(ytdlp::program());
     command.args(args(["--config-locations", "-"], id, resolution));
     run(command, Some(session_config(&cookie)), SIGNED_IN_LIMIT).await
@@ -243,6 +248,18 @@ mod tests {
                 .await
                 .unwrap_err(),
             DownloadError::SignInRequired
+        );
+    }
+
+    #[tokio::test]
+    async fn a_session_yt_dlp_would_leave_unused_is_not_tried() {
+        let client = Client::default_client().unwrap();
+        client.hold_cookie("SAPISID=synthetic; SID=synthetic".to_owned());
+        assert_eq!(
+            look_up_signed_in(&client, "abcdefghijk", 1080)
+                .await
+                .unwrap_err(),
+            DownloadError::SignInIncomplete
         );
     }
 

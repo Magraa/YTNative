@@ -173,17 +173,19 @@ ainda não estava silenciada) e reativam o som ao sair do trecho, parar, abrir
 outro vídeo ou alternar o som manualmente.
 
 A página do vídeo também mostra a descrição (os timestamps levam ao ponto
-indicado), os capítulos e os comentários, carregados pela InnerTube. Comentários
-e respostas também exibem anexos de imagem e GIF/WebP animados. Os anexos usam o
-cache limitado de miniaturas, são decodificados em segundo plano e só ficam
-animados enquanto visíveis.
-As páginas de canal têm abas — vídeos,
-shorts, ao vivo, playlists e sobre — e uma pesquisa nos vídeos do próprio
-canal.
+indicado), os capítulos e os comentários, carregados pela InnerTube. Os
+capítulos ficam à direita do vídeo, acima de **A seguir**, e a lista acompanha a
+reprodução; no modo cinema e em uma janela estreita, eles ficam abaixo da
+descrição. Comentários e respostas também exibem anexos de imagem e GIF/WebP
+animados. Os anexos usam o cache limitado de miniaturas, são decodificados em
+segundo plano e só ficam animados enquanto visíveis. As páginas de canal têm
+abas — vídeos, shorts, ao vivo, playlists e sobre — e uma pesquisa nos vídeos do
+próprio canal.
 
 As páginas de canal incluem um banner e a ordenação dos vídeos. As playlists
 mostram a capa, os metadados e o item em reprodução. Os Shorts usam um palco em
-retrato com controles de próximo/anterior e navegação pela roda do mouse. Quando
+retrato com controles de próximo/anterior e navegação pela roda do mouse; o
+próximo entra deslizando para cima e o anterior, para baixo. Quando
 os Shorts da lista acabam, vêm os próximos do próprio YouTube, então dá para
 continuar. Vídeos exclusivos para membros exibem o selo **Somente para membros**
 nas miniaturas de vídeos comuns (uma estrela dourada em miniaturas compactas) e
@@ -331,9 +333,13 @@ as listas dele.
 YouTube para a conta conectada; se o YouTube não tiver nenhuma, o YTNative
 avisa e não mostra outra lista no lugar. **Este perfil do YTNative** usa só o
 que você assistiu neste perfil e os tópicos dele, mesmo com a conta conectada.
-Uma mudança recarrega o **Para você** na hora. Sem conta, só **Este perfil do
-YTNative** funciona. As curtidas, as playlists da conta e a reprodução com
-login usam a conta do Google com qualquer uma das escolhas.
+Uma mudança recarrega o **Para você** na hora e esvazia as listas **A seguir**
+que vieram da outra escolha. Tudo o que foi assistido no perfil conta,
+inclusive os vídeos abertos enquanto ele usava **Conta do Google**: para
+começar do zero, crie um novo perfil, que pode manter a mesma conta. Sem
+conta, só **Este perfil do YTNative** funciona. As curtidas, as playlists da
+conta e a reprodução com login usam a conta do Google com qualquer uma das
+escolhas.
 
 **Com suas contas do YouTube**, cada conta tem um nome e é guardada no
 chaveiro em uma entrada própria: adicione várias, troque pela página da conta
@@ -346,8 +352,9 @@ login para apps como este, então o YTNative usa a sessão que um navegador já 
   navegador pelo yt-dlp, e os lê de novo sempre que expiram. No Windows, o
   Chrome, o Edge e navegadores parecidos não deixam outros apps lê-los. Nesse
   caso, o YTNative abre uma janela separada desse navegador: entre no YouTube
-  nela e feche-a. O perfil temporário da janela é excluído depois, e suas
-  próprias janelas do navegador ficam como estão.
+  nela, espere a página inicial do YouTube carregar e feche-a. O perfil
+  temporário da janela é excluído depois, e suas próprias janelas do navegador
+  ficam como estão.
 - **Um arquivo cookies.txt**: exportado de uma janela anônima, o que mantém a
   própria sessão do navegador fora disso.
 
@@ -631,6 +638,12 @@ reprodução por 30 minutos antes de tentar desconectado novamente. Para isso,
 transmissões ao vivo precisam de uma conta lida do navegador. Quando você está
 desconectado, o erro oferece **Entrar**. O uso desconectado e os downloads
 nunca leem cookies do navegador.
+
+Se a reprodução com a sua conta também falhar, o player diz o motivo. Quando a
+sua entrada está incompleta ou expirou, ele oferece **Entrar**, e uma conta de
+uma janela de login oferece **Entrar novamente** na página de contas. Se o
+YouTube pedir uma verificação anti-robô também para a conta, espere antes de
+tentar de novo: cada nova tentativa consulta o YouTube outra vez.
 
 O YouTube recusa os streams de um vídeo por alguns segundos depois de
 entregá-los (até o horário `available_at` deles). A libmpv 0.42+ (com Lua)

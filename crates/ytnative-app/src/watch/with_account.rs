@@ -18,18 +18,43 @@ pub(super) fn account_can_help(failure: mpv::Failure) -> bool {
     )
 }
 
+/// What to say when YouTube asked for a bot check signed out, and the
+/// account's lookup failed for a reason of its own.
+const FAILED_WITH_ACCOUNT: &str = "YouTube asked to confirm you are not a bot, and the video could not be looked up with your account either. Try again later.";
+
 /// What to say when the account's lookup failed too, after the signed-out
-/// load failed with `refused`.
+/// load failed with `refused`. It blames the account's session only when the
+/// lookup did.
 fn account_failure(error: DownloadError, refused: mpv::Failure) -> &'static str {
     let failure = match error {
         DownloadError::BotCheck => mpv::Failure::BotCheck,
         DownloadError::RateLimited => mpv::Failure::RateLimited,
         DownloadError::YtdlpMissing => mpv::Failure::YtdlMissing,
+        DownloadError::Extraction => mpv::Failure::Extraction,
+        DownloadError::Unavailable => mpv::Failure::Unavailable,
         DownloadError::Interrupted => return "The request timed out. Retry.",
+        DownloadError::SignInIncomplete => return error.message(),
+        _ if refused == mpv::Failure::BotCheck => return FAILED_WITH_ACCOUNT,
         // The account may not see the video either.
         _ => refused,
     };
     failure_message_for_load(failure, true)
+}
+
+/// Whether requests to YouTube pause after the account's lookup failed. The
+/// bot check met signed out still stands when the account got no answer:
+/// without a pause, each Retry would send both lookups again.
+fn pauses_requests(error: DownloadError, refused: mpv::Failure) -> bool {
+    match error {
+        DownloadError::BotCheck | DownloadError::RateLimited => true,
+        DownloadError::Extraction
+        | DownloadError::Forbidden
+        | DownloadError::Interrupted
+        | DownloadError::Other => refused == mpv::Failure::BotCheck,
+        // YouTube answered the account, or was not asked. A pause would also
+        // refuse the new sign-in that an incomplete one needs.
+        _ => false,
+    }
 }
 
 impl App {
@@ -98,9 +123,12 @@ impl App {
         let (mut streams, loaded) = match found {
             Ok(found) => found,
             Err(error) => {
-                if matches!(error, DownloadError::BotCheck | DownloadError::RateLimited) {
+                if pauses_requests(error, refused) {
                     self.bot_check.clear_window();
                     permit.limited(None);
+                } else if error == DownloadError::SignInIncomplete {
+                    self.bot_check.clear_window();
+                    self.state.sign_in_is_incomplete();
                 }
                 self.playback_report.cancel();
                 self.state.player_error = Some(account_failure(error, refused).into());
@@ -143,7 +171,9 @@ impl App {
 
 #[cfg(test)]
 mod tests {
+    use super::super::State;
     use super::*;
+    use crate::AccountState;
 
     #[test]
     fn the_account_is_tried_only_where_signing_in_can_help() {
@@ -162,16 +192,9 @@ mod tests {
     #[test]
     fn a_failed_account_lookup_never_asks_to_sign_in() {
         let refused = mpv::Failure::BotCheck;
-        for error in [
-            DownloadError::BotCheck,
-            DownloadError::Other,
-            DownloadError::Unavailable,
-        ] {
-            let message = account_failure(error, refused);
-            assert!(
-                message.contains("even though you are signed in"),
-                "{message}"
-            );
+        let signed_out = super::super::failure_message(refused);
+        for error in DownloadError::ALL {
+            assert_ne!(account_failure(error, refused), signed_out, "{error:?}");
         }
         assert_eq!(
             account_failure(DownloadError::Unavailable, mpv::Failure::Unavailable),
@@ -181,5 +204,73 @@ mod tests {
             account_failure(DownloadError::Interrupted, refused),
             "The request timed out. Retry."
         );
+    }
+
+    #[test]
+    fn a_bot_check_is_blamed_on_the_account_only_when_it_met_one() {
+        let refused = mpv::Failure::BotCheck;
+        for error in DownloadError::ALL {
+            assert_eq!(
+                account_failure(error, refused).contains("even though you are signed in"),
+                error == DownloadError::BotCheck,
+                "{error:?}"
+            );
+        }
+        assert_eq!(
+            account_failure(DownloadError::Network, refused),
+            FAILED_WITH_ACCOUNT
+        );
+        // Not a bot check: what YouTube said signed out still holds.
+        assert_eq!(
+            account_failure(DownloadError::SignInRequired, mpv::Failure::AgeRestricted),
+            super::super::failure_message(mpv::Failure::AgeRestricted)
+        );
+    }
+
+    #[test]
+    fn requests_pause_unless_the_account_got_an_answer() {
+        let refused = mpv::Failure::BotCheck;
+        for error in [
+            DownloadError::BotCheck,
+            DownloadError::RateLimited,
+            DownloadError::Extraction,
+            DownloadError::Interrupted,
+            DownloadError::Other,
+        ] {
+            assert!(pauses_requests(error, refused), "{error:?}");
+        }
+        for error in [
+            DownloadError::Unavailable,
+            DownloadError::SignInIncomplete,
+            DownloadError::Network,
+            DownloadError::YtdlpMissing,
+        ] {
+            assert!(!pauses_requests(error, refused), "{error:?}");
+        }
+        // Signed out, YouTube had answered: nothing limits the address.
+        assert!(!pauses_requests(
+            DownloadError::Other,
+            mpv::Failure::AgeRestricted
+        ));
+        assert!(pauses_requests(
+            DownloadError::BotCheck,
+            mpv::Failure::AgeRestricted
+        ));
+    }
+
+    #[test]
+    fn an_incomplete_sign_in_offers_to_sign_in_again_and_keeps_the_account() {
+        let mut state = State {
+            account: AccountState::SignedIn(7),
+            ..Default::default()
+        };
+        let say = |error| Some(account_failure(error, mpv::Failure::BotCheck).to_owned());
+        state.player_error = say(DownloadError::BotCheck);
+        assert!(!state.sign_in_could_help());
+        state.player_error = say(DownloadError::SignInIncomplete);
+        assert!(state.sign_in_could_help());
+        state.sign_in_is_incomplete();
+        assert_eq!(state.expired_account, Some(7));
+        assert_eq!(state.account, AccountState::SignedIn(7));
     }
 }

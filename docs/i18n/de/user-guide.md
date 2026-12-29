@@ -187,18 +187,20 @@ stummgeschaltet) und heben die Stummschaltung beim Verlassen, Stoppen, Öffnen
 eines anderen Videos oder manuellem Umschalten wieder auf.
 
 Die Wiedergabeseite zeigt außerdem die Beschreibung (Zeitstempel springen an die
-Stelle), Kapitel und Kommentare, geladen über InnerTube. Kommentare und Antworten
-zeigen auch Bild- sowie animierte GIF/WebP-Anhänge an. Anhänge nutzen den
-begrenzten Vorschaubild-Cache, werden im Hintergrund dekodiert und nur animiert,
-solange sie sichtbar sind.
-Kanalseiten haben Tabs — Videos,
-Shorts, Live, Playlists und Kanalinfo — sowie eine Suche in den eigenen Videos
-des Kanals.
+Stelle), Kapitel und Kommentare, geladen über InnerTube. Die Kapitel stehen
+rechts vom Video über **Nächstes Video**, und die Liste folgt der Wiedergabe; im
+Kinomodus und in einem schmalen Fenster stehen sie unter der Beschreibung.
+Kommentare und Antworten zeigen auch Bild- sowie animierte GIF/WebP-Anhänge an.
+Anhänge nutzen den begrenzten Vorschaubild-Cache, werden im Hintergrund
+dekodiert und nur animiert, solange sie sichtbar sind. Kanalseiten haben Tabs —
+Videos, Shorts, Live, Playlists und Kanalinfo — sowie eine Suche in den eigenen
+Videos des Kanals.
 
 Kanalseiten enthalten ein Banner und eine Sortierung der Videos. Playlists
 zeigen ihr Titelbild, ihre Metadaten und das gerade abgespielte Element. Shorts
 nutzen eine Hochformat-Bühne mit Steuerung für Nächstes/Vorheriges und
-Navigation per Mausrad. Sind die Shorts der Liste zu Ende, folgen die nächsten
+Navigation per Mausrad; der nächste gleitet nach oben ins Bild, der vorherige
+nach unten. Sind die Shorts der Liste zu Ende, folgen die nächsten
 von YouTube, sodass es immer weitergeht. Videos nur für Mitglieder zeigen das
 Abzeichen **Nur für Mitglieder** auf regulären Videovorschaubildern (einen
 goldenen Stern auf kompakten Vorschaubildern) sowie unter dem Titel auf der
@@ -353,10 +355,13 @@ Listen.
 YouTube für das angemeldete Konto; hat YouTube keine, sagt YTNative das und
 zeigt keine andere Liste an ihrer Stelle. **Dieses YTNative-Profil** verwendet
 nur, was Sie in diesem Profil angesehen haben, und dessen Themen, auch wenn
-Sie angemeldet sind. Eine Änderung lädt **Für dich** sofort neu. Ohne
-Anmeldung funktioniert nur **Dieses YTNative-Profil**. „Mag ich“, die
-Playlists des Kontos und die Wiedergabe mit Anmeldung verwenden bei beiden das
-Google-Konto.
+Sie angemeldet sind. Eine Änderung lädt **Für dich** sofort neu und leert die
+Listen unter **Nächstes Video**, die aus der anderen Auswahl stammen. Alles,
+was in dem Profil angesehen wurde, zählt, auch Videos, die Sie geöffnet haben,
+während es **Google-Konto** verwendete: Für einen Neuanfang erstellen Sie ein
+neues Profil, das dasselbe Konto behalten kann. Ohne Anmeldung funktioniert
+nur **Dieses YTNative-Profil**. „Mag ich“, die Playlists des Kontos und die
+Wiedergabe mit Anmeldung verwenden bei beiden das Google-Konto.
 
 **Mit Ihren YouTube-Konten** wird jedes Konto benannt und unter einem eigenen
 Eintrag im Schlüsselbund gespeichert: Fügen Sie mehrere hinzu, wechseln Sie auf
@@ -370,9 +375,9 @@ Browser bereits hat:
   Browsers über yt-dlp und liest sie erneut, sobald sie ablaufen. Unter
   Windows lassen Chrome, Edge und ähnliche Browser andere Apps sie nicht
   lesen. YTNative öffnet dann ein separates Fenster dieses Browsers: Melden
-  Sie sich dort bei YouTube an und schließen Sie es. Das temporäre Profil des
-  Fensters wird danach gelöscht, und Ihre eigenen Browserfenster bleiben
-  unverändert.
+  Sie sich dort bei YouTube an, warten Sie, bis die Startseite von YouTube
+  geladen ist, und schließen Sie es. Das temporäre Profil des Fensters wird
+  danach gelöscht, und Ihre eigenen Browserfenster bleiben unverändert.
 - **Eine Datei cookies.txt**: aus einem privaten Fenster exportiert, wodurch die
   eigene Sitzung des Browsers außen vor bleibt.
 
@@ -669,6 +674,12 @@ Minuten lang weiter für die Wiedergabe, bevor es wieder abgemeldet versucht
 wird. Livestreams brauchen dafür ein aus dem Browser gelesenes Konto. Sind Sie
 abgemeldet, bietet die Fehlermeldung **Anmelden** an. Die abgemeldete Nutzung
 und Downloads lesen niemals Browser-Cookies.
+
+Schlägt auch die Wiedergabe mit Ihrem Konto fehl, nennt der Player den Grund.
+Ist Ihre Anmeldung unvollständig oder abgelaufen, bietet er **Anmelden** an,
+und ein Konto aus einem Anmeldefenster bietet auf der Kontoseite **Erneut
+anmelden** an. Verlangt YouTube auch für das Konto eine Bot-Prüfung, warten
+Sie vor dem nächsten Versuch: Jeder neue Versuch fragt YouTube erneut.
 
 YouTube verweigert die Streams eines Videos einige Sekunden lang, nachdem es
 sie ausgegeben hat (bis zu ihrem Zeitpunkt `available_at`). libmpv 0.42+ (mit

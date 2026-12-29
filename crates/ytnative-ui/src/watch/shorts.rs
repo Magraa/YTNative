@@ -3,9 +3,138 @@
 use super::menus::{save_menu, share_menu};
 use super::{
     Action, Align, Channel, Color32, Frame, Icon, Layout, Locale, Mode, Rating, Rect, RichText,
-    Sense, State, Status, Ui, VideoSurface, about_video, player, pos2, theme, tr, trf, vec2,
+    Sense, State, Status, Ui, Video, VideoSurface, about_video, player, pos2, theme, tr, trf, vec2,
     widgets,
 };
+
+/// Where the Shorts on the stage are while one pushes another off it.
+pub(super) struct Slide {
+    stage: Rect,
+    pub(super) new: Rect,
+    leaving: Option<Rect>,
+}
+
+impl Slide {
+    pub(super) fn on(ui: &Ui, state: &mut State, stage: Rect) -> Self {
+        let mut at = Self {
+            stage,
+            new: stage,
+            leaving: None,
+        };
+        if let Some(slide) = &mut state.short_slide {
+            let (new, leaving) = slide.offsets(ui.input(|input| input.time));
+            let moved = |offset: f32| stage.translate(vec2(0.0, offset * stage.height()));
+            at.new = moved(new);
+            at.leaving = Some(moved(leaving));
+            ui.ctx().request_repaint();
+        }
+        at
+    }
+
+    /// Draws without leaving the stage, while something moves on it.
+    pub(super) fn clipped(&self, ui: &mut Ui, draw: impl FnOnce(&mut Ui)) {
+        let clip = ui.clip_rect();
+        if self.leaving.is_some() {
+            ui.set_clip_rect(clip.intersect(self.stage));
+        }
+        draw(ui);
+        ui.set_clip_rect(clip);
+    }
+
+    /// The Short on its way out. Drawn after everything else on the page, so
+    /// that nothing else changes its id when it goes.
+    pub(super) fn draw_leaving(
+        &self,
+        ui: &mut Ui,
+        state: &State,
+        surface: Option<&VideoSurface>,
+        captioned: bool,
+    ) {
+        let (Some(rect), Some(slide)) = (self.leaving, &state.short_slide) else {
+            return;
+        };
+        self.clipped(ui, |ui| {
+            player::leaving_short(ui, rect, state, &slide.leaving, surface);
+            if captioned {
+                // What is leaving takes no clicks.
+                caption(ui, state, &slide.leaving, rect, &mut Vec::new());
+            }
+        });
+    }
+}
+
+/// The title and the channel, over the top of a Short's picture.
+fn caption(ui: &mut Ui, state: &State, short: &Video, picture: Rect, actions: &mut Vec<Action>) {
+    let locale: Locale = state.settings.language;
+    let rect = Rect::from_min_size(
+        picture.min + vec2(12.0, 12.0),
+        vec2((picture.width() - 24.0).max(1.0), 64.0),
+    );
+    let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+    Frame::new()
+        .fill(Color32::from_black_alpha(120))
+        .corner_radius(8)
+        .inner_margin(8)
+        .show(&mut ui, |ui| {
+            let replacement = state.dearrow_replacement_title(short);
+            let title = replacement.unwrap_or(short.title.as_str());
+            let hover_title = if replacement.is_some() && !short.title.is_empty() {
+                trf(
+                    locale,
+                    "Original title: {title}",
+                    &[("title", &short.title)],
+                )
+            } else {
+                short.title.clone()
+            };
+            ui.add(
+                egui::Label::new(
+                    RichText::new(title.replace(['\r', '\n'], " "))
+                        .font(theme::semibold(15.0))
+                        .color(Color32::WHITE),
+                )
+                .truncate(),
+            )
+            .on_hover_text(hover_title);
+            if let Some(channel) = &short.channel {
+                let response = ui
+                    .add(
+                        egui::Label::new(
+                            RichText::new(channel.replace(['\r', '\n'], " ")).color(Color32::WHITE),
+                        )
+                        .truncate()
+                        .sense(Sense::click()),
+                    )
+                    .on_hover_text(channel);
+                if response.clicked()
+                    && let Some(id) = &short.channel_id
+                {
+                    actions.push(Action::OpenChannel(Channel {
+                        id: id.clone(),
+                        name: channel.clone(),
+                        avatar: None,
+                    }));
+                }
+            }
+        });
+}
+
+/// Asks once for the picture of the Short that comes next, so that it is
+/// there to slide in. Waits until the one being watched plays.
+fn ready_next_picture(ui: &Ui, state: &State, surface: Option<&VideoSurface>) {
+    if state.short_slide.is_some() || surface.is_some_and(VideoSurface::waiting_for_frame) {
+        return;
+    }
+    let Some(next) = state.next_video().filter(|video| video.short) else {
+        return;
+    };
+    let key = egui::Id::unique("next-short-picture");
+    let wanted = egui::Id::unique(&next.id);
+    if ui.ctx().data(|data| data.get_temp::<egui::Id>(key)) != Some(wanted) {
+        ui.ctx().data_mut(|data| data.insert_temp(key, wanted));
+        let _ = widgets::video_thumbnail(ui, state, next);
+    }
+}
 
 /// Shorts have their own upright stage and action rail. Details and
 /// comments remain available in a separate scrolling panel rather than
@@ -52,61 +181,11 @@ pub(super) fn shorts(
     let total = width + rail_width + gap + panel_width;
     let left = ui.max_rect().left() + ((ui.available_width() - total) / 2.0).max(0.0);
     let video = Rect::from_min_size(pos2(left, ui.cursor().top()), vec2(width, height));
-    player::player(ui, video, state, status, surface, Mode::Short, actions);
-    let meta = Rect::from_min_size(
-        video.min + vec2(12.0, 12.0),
-        vec2((width - 24.0).max(1.0), 64.0),
-    );
-    let mut metadata = ui.new_child(egui::UiBuilder::new().max_rect(meta));
-    Frame::new()
-        .fill(Color32::from_black_alpha(120))
-        .corner_radius(8)
-        .inner_margin(8)
-        .show(&mut metadata, |ui| {
-            let title = state
-                .dearrow_replacement_title(&watching)
-                .unwrap_or(watching.title.as_str());
-            let hover_title = if state.dearrow_replacement_title(&watching).is_some()
-                && !watching.title.is_empty()
-            {
-                trf(
-                    locale,
-                    "Original title: {title}",
-                    &[("title", &watching.title)],
-                )
-            } else {
-                watching.title.clone()
-            };
-            ui.add(
-                egui::Label::new(
-                    RichText::new(title.replace(['\r', '\n'], " "))
-                        .font(theme::semibold(15.0))
-                        .color(Color32::WHITE),
-                )
-                .truncate(),
-            )
-            .on_hover_text(hover_title);
-            if let Some(channel) = &watching.channel {
-                let response = ui
-                    .add(
-                        egui::Label::new(
-                            RichText::new(channel.replace(['\r', '\n'], " ")).color(Color32::WHITE),
-                        )
-                        .truncate()
-                        .sense(Sense::click()),
-                    )
-                    .on_hover_text(channel);
-                if response.clicked()
-                    && let Some(id) = &watching.channel_id
-                {
-                    actions.push(Action::OpenChannel(Channel {
-                        id: id.clone(),
-                        name: channel.clone(),
-                        avatar: None,
-                    }));
-                }
-            }
-        });
+    let slide = Slide::on(ui, state, video);
+    slide.clipped(ui, |ui| {
+        player::player(ui, slide.new, state, status, surface, Mode::Short, actions);
+        caption(ui, state, &watching, slide.new, actions);
+    });
     let rail_rect = Rect::from_min_size(
         pos2(video.right() + gap, video.top()),
         vec2(rail_width, height),
@@ -227,7 +306,7 @@ pub(super) fn shorts(
                     if ui.button(tr(locale, "Close details")).clicked() {
                         ui.ctx().data_mut(|data| data.insert_temp(panel_id, false));
                     }
-                    about_video(ui, state, &watching, status, actions);
+                    about_video(ui, state, &watching, status, true, actions);
                 });
         } else {
             egui::Window::new(tr(locale, "Description and comments"))
@@ -237,11 +316,13 @@ pub(super) fn shorts(
                 .resizable(true)
                 .show(ui.ctx(), |ui| {
                     egui::ScrollArea::vertical().show(ui, |ui| {
-                        about_video(ui, state, &watching, status, actions);
+                        about_video(ui, state, &watching, status, true, actions);
                     });
                 });
             ui.ctx()
                 .data_mut(|data| data.insert_temp(panel_id, details_open));
         }
     }
+    slide.draw_leaving(ui, state, surface, true);
+    ready_next_picture(ui, state, surface);
 }

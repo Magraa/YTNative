@@ -80,7 +80,7 @@ handles local files. `ytnative-storage::settings` keeps the serialized settings
 together while its children own playback, theme, recommendations, downloads
 and sidebar options. In `ytnative-storage::library`, `serialization` reads the
 stored form, and `import` merges backups and Takeout. In `ytnative-ui::watch`, layout, video, actions,
-menus, comments, Shorts and the queue are separate views. `palette` keeps
+menus, chapters, comments, Shorts and the queue are separate views. `palette` keeps
 its candidate cache separate from command discovery, search, focus, keyboard
 navigation and drawing. `ytnative-appearance::theme` separates interface styles,
 palette construction and derivation, desktop integration and font selection.
@@ -183,6 +183,11 @@ yt-dlp's lookup is most of the wait before a picture. Three things shorten it.
 
 Shorts keep coming the same way: `watch::shorts` asks for YouTube's next ones
 (`Command::LoadNextShorts`, signed out) once fewer than three are left in the list.
+It also decides when opening a Short slides it in from another
+(`State::short_slide`): `VideoSurface::keep_picture` sets the last picture aside
+before the new file loads, the views draw both, and `App::end_short_slide`
+drops it. On macOS, or when the Short left had no picture yet, its thumbnail
+slides away instead.
 
 Lookups are requests to YouTube, so they are rationed: two at a time, none while
 a video the user opened is still loading, 24 kept, 30 unused ones per ten
@@ -204,7 +209,11 @@ probing signed out again (cleared on sign-out, account switch, or a signed-in
 limit). Accounts from a sign-in window or a cookies.txt file have no browser to
 read: `watch::with_account` leaves mpv idle, `Command::LookUpSignedIn` runs yt-dlp
 with the session as a configuration on its standard input (never an argument or a
-file), and mpv opens the streams it names, which need no session. Live streams
+file), and mpv opens the streams it names, which need no session. yt-dlp ignores
+a session without YouTube's `LOGIN_INFO` cookie and says nothing, so
+`account::plays_videos` checks for it at sign-in and before each lookup. After a
+bot check there, the backend asks YouTube once whether the session has ended
+(`Client::session_ended`) and sends `Event::SessionExpired` if so. Live streams
 are excluded. Signed-out and `cookies.txt` usage never touch browser cookies.
 `account::ytdl_browser` supplies the browser/profile and Linux keyring
 selection; normal extraction still starts signed out. Updating yt-dlp can fix
@@ -243,7 +252,7 @@ stateDiagram-v2
 | Aspect | Size from `Status::video_aspect` (`video-out-params/aspect`, after autorotate) |
 | Native integration | Pass Wayland/X11 display handles to mpv for hardware-decoding interop; the eframe fork exposes `CreationContext::get_proc_address` |
 | End of video | `keep-open` makes `eof-reached`, not an end-file event, the playback completion signal |
-| Next video | Queue first, then Up next, then related; playlists keep mixed video and Shorts order, while standalone Shorts loop with `loop-file` |
+| Next video | Queue first, then Up next, then related; playlists keep mixed video and Shorts order, while standalone Shorts loop with `loop-file`. An Up next list copied from For you (`State::up_next_recommended`) is dropped from the playing video, the stashed tabs and Back/Forward when For you changes source, and from the tabs when the account changes |
 
 `State::opens_audio_only` decides how a video opens: a tab as it was left, any
 other video as the profile has it (`Library::always_audio_only`).

@@ -31,6 +31,7 @@ impl State {
     pub(super) fn take_playing_context(&mut self) -> PlayingContext {
         PlayingContext {
             up_next: std::mem::take(&mut self.up_next),
+            recommended: std::mem::take(&mut self.up_next_recommended),
             playlist: self.playing_playlist.take(),
             more: self.playing_more.take(),
         }
@@ -38,10 +39,24 @@ impl State {
 
     pub(super) fn give_playing_context(&mut self, context: PlayingContext) {
         self.up_next = context.up_next;
+        self.up_next_recommended = context.recommended;
         self.playing_playlist = context.playlist;
         self.playing_more = context.more;
         self.playing_more_state = Fetch::Idle;
         self.playing_waiting = None;
+    }
+
+    /// For you changed where it comes from: what plays, and the other tabs,
+    /// do not go on with the videos it recommended before.
+    pub(crate) fn forget_recommended_up_next(&mut self) {
+        if std::mem::take(&mut self.up_next_recommended) {
+            let list = std::mem::take(&mut self.up_next);
+            self.autoplay
+                .take_if(|(next, _)| list.iter().any(|video| video.id == next.id));
+        }
+        for tab in self.video_tabs.contexts_mut() {
+            tab.playing.forget_recommended();
+        }
     }
 
     /// Captures the watch page's UI state into a bounded snapshot for an

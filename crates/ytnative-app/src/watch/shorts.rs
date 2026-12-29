@@ -1,13 +1,55 @@
 //! Keeps Shorts coming: when the list one was opened from runs out, YouTube
-//! says which Shorts follow, as it does on youtube.com.
+//! says which Shorts follow, as it does on youtube.com. Going from one to
+//! another slides them, up for the next and down for the one before.
 
-use super::{App, Command, Duration, Instant, State, Video};
+use super::{App, Command, Duration, Instant, State, Video, View};
 use std::collections::HashSet;
 
 /// Asks for more once fewer Shorts than this follow the one being watched.
 const FEW: usize = 3;
 /// How long to wait after an answer that brought nothing new.
 const RETRY_AFTER: Duration = Duration::from_secs(60);
+/// How long one Short takes to push another off the stage, in seconds.
+const SLIDE_FOR: f64 = 0.3;
+
+/// One Short pushing another off the stage.
+#[derive(Debug)]
+pub struct ShortSlide {
+    /// The Short on its way out.
+    pub leaving: Video,
+    /// Back to the Short before: both move down.
+    back: bool,
+    /// When a frame first drew it, by the interface's clock.
+    started: Option<f64>,
+}
+
+impl ShortSlide {
+    pub fn new(leaving: Video, back: bool) -> Self {
+        Self {
+            leaving,
+            back,
+            started: None,
+        }
+    }
+
+    /// How far below the stage the new Short and the one leaving are, in
+    /// heights of the stage; above it when negative. The clock starts at the
+    /// first frame drawn: opening a video can hold up the frame before it.
+    pub fn offsets(&mut self, now: f64) -> (f32, f32) {
+        let started = *self.started.get_or_insert(now);
+        let passed = ((now - started) / SLIDE_FOR).clamp(0.0, 1.0) as f32;
+        let left = 1.0 - egui::emath::easing::cubic_out(passed);
+        if self.back {
+            (-left, 1.0 - left)
+        } else {
+            (left, left - 1.0)
+        }
+    }
+
+    fn over(&self, now: f64) -> bool {
+        self.started.is_some_and(|at| now - at >= SLIDE_FOR)
+    }
+}
 
 #[derive(Default)]
 pub(crate) struct NextShorts {
@@ -17,6 +59,22 @@ pub(crate) struct NextShorts {
 }
 
 impl State {
+    /// How opening `video` moves the Short on the stage, if it is a switch
+    /// from one Short to another there.
+    pub(super) fn slide_to(&self, video: &Video) -> Option<ShortSlide> {
+        let leaving = self.watching.as_ref().filter(|leaving| {
+            leaving.short
+                && video.short
+                && leaving.id != video.id
+                && self.view == View::Watch
+                && !self.pip_open
+        })?;
+        let back = self
+            .previous_video()
+            .is_some_and(|previous| previous.id == video.id);
+        Some(ShortSlide::new(leaving.clone(), back))
+    }
+
     /// The Short to continue from, once few are left. A queue or a playlist
     /// decides for itself what comes next. Runs every frame.
     fn shorts_run_out_at(&self) -> Option<&str> {
@@ -54,6 +112,25 @@ impl State {
 }
 
 impl App {
+    /// Forgets the Short that slid away once it is off the stage, or the
+    /// stage is off the screen.
+    pub(crate) fn end_short_slide(&mut self, now: f64) {
+        let on_stage = self.state.view == View::Watch && self.state.watching_short();
+        if on_stage
+            && self
+                .state
+                .short_slide
+                .as_ref()
+                .is_some_and(|slide| !slide.over(now))
+        {
+            return;
+        }
+        self.state.short_slide = None;
+        if let Some(surface) = &self.surface {
+            surface.drop_kept();
+        }
+    }
+
     pub(crate) fn next_shorts_tick(&mut self) {
         if self.next_shorts.asked.is_some()
             || self
@@ -146,6 +223,51 @@ mod tests {
         assert_eq!(ids(&state), ["a", "b", "c"]);
         state.watching = Some(short("b"));
         assert_eq!(state.previous_video().map(|v| v.id.as_str()), Some("a"));
+    }
+
+    #[test]
+    fn the_next_short_comes_from_below_and_the_one_before_from_above() {
+        let mut state = watching("b", &["a", "b", "c"]);
+        state.view = View::Watch;
+        for (to, from) in [("c", 1.0), ("a", -1.0)] {
+            let mut slide = state.slide_to(&short(to)).expect("one Short to another");
+            assert_eq!(slide.leaving.id, "b");
+            // Nothing has moved until a frame draws it, however late.
+            assert!(!slide.over(100.0));
+            assert_eq!(slide.offsets(5.0), (from, 0.0));
+            let mut last = from;
+            for step in 1..=10 {
+                let now = 5.0 + SLIDE_FOR * f64::from(step) / 10.0;
+                let (new, leaving) = slide.offsets(now);
+                assert!(new.abs() < last.abs(), "it never stops or turns back");
+                assert!(
+                    ((new - leaving).abs() - 1.0).abs() < 1e-5,
+                    "the two stay edge to edge"
+                );
+                last = new;
+            }
+            assert_eq!(slide.offsets(5.0 + SLIDE_FOR), (0.0, -from));
+            assert!(slide.over(5.0 + SLIDE_FOR + 0.001));
+        }
+    }
+
+    #[test]
+    fn only_a_switch_between_shorts_on_the_stage_slides() {
+        let mut state = watching("a", &["a", "b"]);
+        state.view = View::Watch;
+        assert!(state.slide_to(&short("b")).is_some());
+        assert!(state.slide_to(&short("a")).is_none(), "the same Short");
+        assert!(state.slide_to(&Video::from_id("b".into())).is_none());
+        state.pip_open = true;
+        assert!(state.slide_to(&short("b")).is_none(), "it plays elsewhere");
+        state.pip_open = false;
+        state.view = View::Results;
+        assert!(state.slide_to(&short("b")).is_none(), "opened from a list");
+        state.view = View::Watch;
+        state.watching.as_mut().unwrap().short = false;
+        assert!(state.slide_to(&short("b")).is_none(), "from a video");
+        state.watching = None;
+        assert!(state.slide_to(&short("b")).is_none());
     }
 
     #[test]

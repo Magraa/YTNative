@@ -165,6 +165,7 @@ impl State {
         self.save_pending.clear();
         self.save_targets = Fetch::Idle;
         self.up_next.clear();
+        self.up_next_recommended = false;
         self.queue.clear();
         self.autoplay = None;
         self.alerts.clear();

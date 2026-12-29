@@ -19,6 +19,7 @@ pub(crate) use mini::active_rect as mini_rect;
 pub use mini::mini;
 pub(crate) use overlays::overlay_keys;
 pub use pip::pip;
+pub(crate) use surface::leaving_short;
 
 use std::time::{Duration, Instant};
 

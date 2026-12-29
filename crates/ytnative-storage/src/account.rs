@@ -59,12 +59,22 @@ pub fn cookie_header(cookies_txt: &str) -> Result<String, String> {
     Ok(header)
 }
 
-/// Whether a cookie header carries a Google session: YouTube signs
-/// requests with SAPISID (or its __Secure- twin).
+/// Whether a cookie header carries a finished YouTube sign-in: YouTube signs
+/// requests with SAPISID (or its __Secure- twin), and videos play with it.
 fn is_signed_in(header: &str) -> bool {
     header
         .split("; ")
         .any(|pair| pair.starts_with("SAPISID=") || pair.starts_with("__Secure-3PAPISID="))
+        && plays_videos(header)
+}
+
+/// Whether yt-dlp looks videos up as the account of a cookie header. Google
+/// gives the account's cookies first and YouTube adds `LOGIN_INFO` at the end
+/// of signing in; without it yt-dlp goes on signed out and says nothing.
+pub fn plays_videos(header: &str) -> bool {
+    header
+        .split("; ")
+        .any(|pair| pair.starts_with("LOGIN_INFO="))
 }
 
 /// `browser` is yt-dlp's name, optionally `browser:profile`.

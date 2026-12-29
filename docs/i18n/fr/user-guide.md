@@ -188,17 +188,20 @@ basculement manuel du son.
 
 La page de la vidéo affiche aussi la description (les horodatages permettent de
 se déplacer), les chapitres et les commentaires, chargés via InnerTube. Les
-commentaires et les réponses affichent aussi les pièces jointes images et GIF/WebP
-animés. Les pièces jointes utilisent le cache de vignettes à taille limitée,
-sont décodées en arrière-plan et ne s'animent que lorsqu'elles sont visibles.
-Les pages de chaîne ont des onglets — vidéos,
+chapitres se trouvent à droite de la vidéo, au-dessus de **À suivre**, et la
+liste suit la lecture ; en mode cinéma et dans une fenêtre étroite, ils sont
+sous la description. Les commentaires et les réponses affichent aussi les pièces
+jointes images et GIF/WebP animés. Les pièces jointes utilisent le cache de
+vignettes à taille limitée, sont décodées en arrière-plan et ne s'animent que
+lorsqu'elles sont visibles. Les pages de chaîne ont des onglets — vidéos,
 Shorts, direct, playlists et à propos — ainsi qu'une recherche dans les vidéos
 de la chaîne.
 
 Les pages de chaîne incluent une bannière et le tri des vidéos. Les playlists
 affichent leur couverture, leurs métadonnées et l'élément en cours de lecture.
 Les Shorts utilisent un affichage en portrait avec des commandes
-suivant/précédent et la navigation à la molette. Quand la liste de Shorts est
+suivant/précédent et la navigation à la molette ; le suivant glisse vers le haut
+et le précédent vers le bas. Quand la liste de Shorts est
 épuisée, ceux que propose YouTube prennent la suite. Les vidéos réservées aux
 membres affichent un badge **Réservé aux membres** sur les vignettes des vidéos
 classiques (une étoile dorée sur les vignettes compactes) et sous le titre sur
@@ -359,9 +362,12 @@ recommandations de YouTube pour le compte connecté ; si YouTube n'en a aucune,
 YTNative l'indique et n'affiche pas d'autre liste à la place. **Ce profil
 YTNative** utilise uniquement ce que vous avez regardé dans ce profil et ses
 sujets, même lorsque vous êtes connecté. Un changement recharge **Pour vous**
-aussitôt. Sans compte, seul **Ce profil YTNative** fonctionne. Les « J'aime »,
-les playlists du compte et la lecture connectée utilisent le compte Google
-dans les deux cas.
+aussitôt et vide les listes **À suivre** issues de l'autre choix. Tout ce qui
+a été regardé dans le profil compte, y compris les vidéos ouvertes lorsqu'il
+utilisait **Compte Google** : pour repartir de zéro, créez un nouveau profil,
+qui peut garder le même compte. Sans compte, seul **Ce profil YTNative**
+fonctionne. Les « J'aime », les playlists du compte et la lecture connectée
+utilisent le compte Google dans les deux cas.
 
 **Avec vos comptes YouTube**, chaque compte est nommé et conservé dans le
 trousseau sous sa propre entrée : ajoutez-en plusieurs, passez de l'un à
@@ -376,9 +382,10 @@ possède déjà :
   navigateur via yt-dlp, et les relit chaque fois qu'ils expirent. Sous
   Windows, Chrome, Edge et les navigateurs similaires ne laissent pas les
   autres applications les lire. YTNative ouvre alors une fenêtre séparée de ce
-  navigateur : connectez-vous-y à YouTube, puis fermez-la. Le profil
-  temporaire de la fenêtre est ensuite supprimé, et vos propres fenêtres de
-  navigateur restent telles quelles.
+  navigateur : connectez-vous-y à YouTube, attendez que la page d'accueil de
+  YouTube soit chargée, puis fermez-la. Le profil temporaire de la fenêtre est
+  ensuite supprimé, et vos propres fenêtres de navigateur restent telles
+  quelles.
 - **Un fichier cookies.txt** : exporté depuis une fenêtre de navigation privée,
   ce qui laisse la session propre du navigateur en dehors.
 
@@ -681,6 +688,13 @@ pour la lecture pendant 30 minutes avant de réessayer déconnecté. Pour cela,
 les directs demandent un compte lu dans le navigateur. Lorsque vous êtes
 déconnecté, l'erreur propose **Se connecter**. L'utilisation déconnectée et
 les téléchargements ne lisent jamais les cookies du navigateur.
+
+Si la lecture avec votre compte échoue aussi, le lecteur dit pourquoi. Lorsque
+votre connexion est incomplète ou a expiré, il propose **Se connecter**, et un
+compte issu d'une fenêtre de connexion propose **Se reconnecter** sur la page
+des comptes. Si YouTube demande aussi une vérification anti-robot pour le
+compte, attendez avant de réessayer : chaque nouvel essai interroge de nouveau
+YouTube.
 
 YouTube refuse les flux d'une vidéo pendant quelques secondes après les avoir
 fournis (jusqu'à leur heure `available_at`). libmpv 0.42+ (avec Lua) attend

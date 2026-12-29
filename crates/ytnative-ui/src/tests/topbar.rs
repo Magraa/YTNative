@@ -330,3 +330,76 @@ fn notice_toast_lifts_above_watch_scroll_miniplayer_and_returns_when_hidden() {
         .expect("resting notice area");
     assert!(resting.bottom() > mini.top());
 }
+
+fn suggestion_at(output: &egui::FullOutput, wanted: &str) -> Option<egui::Pos2> {
+    output.shapes.iter().find_map(|shape| match &shape.shape {
+        egui::Shape::Text(text) if text.galley.text() == wanted => Some(text.pos + vec2(3.0, 3.0)),
+        _ => None,
+    })
+}
+
+/// Pressing a row takes the focus from the field: the list has to outlive
+/// the press for the release to land on that row.
+#[test]
+fn clicking_a_suggestion_searches_it() {
+    let ctx = egui::Context::default();
+    theme::install_fonts(&ctx);
+    let mut state = State {
+        query: "harness".into(),
+        suggestions: vec!["harness engineering".into(), "harness racing".into()],
+        ..State::default()
+    };
+    let mut actions = Vec::new();
+    let _ = top_bar_frame(&ctx, &mut state, Vec::new(), &mut actions);
+    ctx.memory_mut(|memory| memory.request_focus(command_line_id()));
+    let _ = top_bar_frame(&ctx, &mut state, Vec::new(), &mut actions);
+    let output = top_bar_frame(&ctx, &mut state, Vec::new(), &mut actions);
+    let row = suggestion_at(&output, "harness racing").expect("the suggestions are listed");
+    pointer_click(
+        &ctx,
+        &mut state,
+        row,
+        egui::PointerButton::Primary,
+        &mut actions,
+    );
+    assert!(
+        matches!(actions.as_slice(), [Action::Search(query)] if query == "harness racing"),
+        "one search for the row clicked, not {actions:?}"
+    );
+    assert_eq!(state.query, "harness racing");
+}
+
+#[test]
+fn a_click_outside_closes_the_suggestions_until_the_field_has_the_focus_again() {
+    let ctx = egui::Context::default();
+    theme::install_fonts(&ctx);
+    let mut state = State {
+        query: "harness".into(),
+        suggestions: vec!["harness racing".into()],
+        ..State::default()
+    };
+    let mut actions = Vec::new();
+    let _ = top_bar_frame(&ctx, &mut state, Vec::new(), &mut actions);
+    ctx.memory_mut(|memory| memory.request_focus(command_line_id()));
+    let _ = top_bar_frame(&ctx, &mut state, Vec::new(), &mut actions);
+    let output = top_bar_frame(&ctx, &mut state, Vec::new(), &mut actions);
+    let row = suggestion_at(&output, "harness racing").expect("the suggestions are listed");
+    pointer_click(
+        &ctx,
+        &mut state,
+        egui::pos2(row.x, 700.0),
+        egui::PointerButton::Primary,
+        &mut actions,
+    );
+    // Passing over where the list was does not bring it back.
+    for _ in 0..2 {
+        let output = top_bar_frame(
+            &ctx,
+            &mut state,
+            vec![egui::Event::PointerMoved(row)],
+            &mut actions,
+        );
+        assert!(suggestion_at(&output, "harness racing").is_none());
+    }
+    assert!(actions.is_empty());
+}

@@ -399,3 +399,21 @@ fn an_expired_window_account_offers_to_sign_in_again() {
     let (_, actions) = labels_and_actions(&state, Some("Sign in again"));
     assert_eq!(actions, [Action::SignInAgain(4)]);
 }
+
+#[test]
+fn a_signed_in_account_that_cannot_play_videos_offers_to_sign_in_again_too() {
+    let mut state = sealed_browser();
+    state.library.accounts.push(Account {
+        id: 4,
+        name: "Ana".to_owned(),
+        source: AccountSource::Window("chrome".to_owned()),
+    });
+    state.account = AccountState::SignedIn(4);
+    let (labels, _) = labels_and_actions(&state, None);
+    assert!(!labels.contains(&"Sign in again".to_owned()));
+    state.expired_account = Some(4);
+    let (labels, actions) = labels_and_actions(&state, Some("Sign in again"));
+    assert_eq!(actions, [Action::SignInAgain(4)]);
+    assert!(labels.contains(&"Sign out".to_owned()));
+    assert!(!labels.contains(&"Switch".to_owned()));
+}

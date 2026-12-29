@@ -14,8 +14,19 @@ pub(crate) const TAB_STASH_COMMENTS_MAX: usize = 100;
 #[derive(Debug, Default)]
 pub struct PlayingContext {
     pub(crate) up_next: Vec<Video>,
+    /// The list is For you's.
+    pub(crate) recommended: bool,
     pub(crate) playlist: Option<String>,
     pub(crate) more: Option<innertube::More>,
+}
+
+impl PlayingContext {
+    /// Drops a list For you made; any other stays.
+    pub(crate) fn forget_recommended(&mut self) {
+        if std::mem::take(&mut self.recommended) {
+            self.up_next.clear();
+        }
+    }
 }
 
 /// Playback position and local controls remembered for an inactive video tab.
@@ -96,6 +107,7 @@ impl TabSnapshot {
     /// Drops account-scoped fields when the active YouTube session changes
     /// while preserving device-local playback position and scroll state.
     pub(crate) fn clear_account_data(&mut self) {
+        self.playing.forget_recommended();
         self.playing.playlist = None;
         self.playing.more = None;
         self.watch.details = None;

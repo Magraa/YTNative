@@ -591,6 +591,7 @@ pub enum Event {
         result: Result<Box<ytnative_youtube::ytdlp::YtdlLoaded>, DownloadError>,
     },
     /// The answer to [`Command::LookUpSignedIn`], for that session only.
+    /// [`Event::SessionExpired`] comes in its place when that is why.
     SignedInStreams {
         id: String,
         result: Result<Box<ytnative_youtube::ytdlp::YtdlLoaded>, DownloadError>,

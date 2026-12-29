@@ -83,6 +83,10 @@ struct Inner {
     visible_pass: Option<(egui::ViewportId, u64)>,
     render: Option<RenderContext>,
     target: Option<Target>,
+    /// The last picture of the video left, while it slides away.
+    kept: Option<Target>,
+    /// Targets no longer shown: deleting them needs the GL context.
+    retired: Vec<Target>,
     frame: Frame,
     redraws: Redraws,
     /// The libmpv build did not answer `NEXT_FRAME_INFO`; fall back to its
@@ -118,6 +122,8 @@ impl VideoSurface {
                 visible_pass: None,
                 render: None,
                 target: None,
+                kept: None,
+                retired: Vec::new(),
                 frame: Frame::default(),
                 redraws: Redraws::default(),
                 frame_info_missing: false,
@@ -196,6 +202,49 @@ impl VideoSurface {
         inner.frame.forget();
     }
 
+    /// Keeps the picture on screen for [`paint_kept`](Self::paint_kept) while
+    /// another video opens. Call it before [`forget`](Self::forget). Nothing is
+    /// kept when no picture was shown yet.
+    pub fn keep_picture(&self) {
+        let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        inner.retire_kept();
+        if inner.frame.visible() {
+            inner.kept = inner.target.take();
+            inner.frame.target_released();
+        }
+    }
+
+    /// Queues the picture [`keep_picture`](Self::keep_picture) kept into `rect`.
+    /// Returns whether there is one.
+    pub fn paint_kept(&self, ui: &egui::Ui, rect: egui::Rect) -> bool {
+        let has_kept = self
+            .inner
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .kept
+            .is_some();
+        if has_kept {
+            let inner = Arc::clone(&self.inner);
+            let callback = egui_glow::CallbackFn::new(move |info, painter| {
+                let inner = inner.lock().unwrap_or_else(PoisonError::into_inner);
+                inner.draw_kept(&info, painter.gl());
+            });
+            ui.painter().add(egui::PaintCallback {
+                rect,
+                callback: Arc::new(callback),
+            });
+        }
+        has_kept
+    }
+
+    /// The kept picture has left the screen.
+    pub fn drop_kept(&self) {
+        self.inner
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .retire_kept();
+    }
+
     /// Arms a one-shot no-draw GL pass after mpv confirms idle so `vo_libmpv`
     /// applies its teardown reconfiguration and frees its internal video
     /// textures without waiting for another video to open.
@@ -217,12 +266,10 @@ impl VideoSurface {
     /// redraws immediately on the next paint, even while paused. No-op once
     /// the target is already gone.
     pub fn release_target(&self, ui: &egui::Ui) {
-        let has_target = self
-            .inner
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .target
-            .is_some();
+        let has_target = {
+            let inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+            inner.target.is_some() || !inner.retired.is_empty()
+        };
         if !has_target {
             return;
         }
@@ -230,6 +277,9 @@ impl VideoSurface {
         let inner = Arc::clone(&self.inner);
         let callback = egui_glow::CallbackFn::new(move |_info, painter| {
             let mut inner = inner.lock().unwrap_or_else(PoisonError::into_inner);
+            // SAFETY: called from the egui_glow paint callback with the GL
+            // context current.
+            unsafe { inner.delete_retired(painter.gl()) };
             if inner.visible_pass == Some(pass) {
                 return;
             }
@@ -255,7 +305,7 @@ impl VideoSurface {
             if inner.frame.allowed() || inner.target.is_some() {
                 inner.frame.forget();
             }
-            !inner.frame.allowed() && (inner.target.is_some() || inner.pending_renderer_release)
+            inner.needs_idle_cleanup()
         };
         if needs_cleanup {
             self.schedule_idle_cleanup(ui);
@@ -269,7 +319,7 @@ impl VideoSurface {
     pub fn release_if_idle(&self, ui: &egui::Ui) {
         let needs_cleanup = {
             let inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
-            !inner.frame.allowed() && (inner.target.is_some() || inner.pending_renderer_release)
+            inner.needs_idle_cleanup()
         };
         if needs_cleanup {
             self.schedule_idle_cleanup(ui);
@@ -289,6 +339,7 @@ impl VideoSurface {
             // SAFETY: called from the egui_glow paint callback with the GL
             // context current.
             unsafe {
+                inner.delete_retired(gl);
                 if let Some(old) = inner.target.take() {
                     old.delete(gl);
                 }
@@ -341,6 +392,9 @@ impl VideoSurface {
             // SAFETY: the caller has the context current.
             unsafe { render.free() };
         }
+        inner.retire_kept();
+        // SAFETY: as above.
+        unsafe { inner.delete_retired(gl) };
         if let Some(target) = inner.target.take() {
             // SAFETY: as above.
             unsafe { target.delete(gl) };
@@ -349,6 +403,38 @@ impl VideoSurface {
 }
 
 impl Inner {
+    fn retire_kept(&mut self) {
+        self.retired.extend(self.kept.take());
+    }
+
+    /// # Safety
+    ///
+    /// The owning GL context must be current.
+    unsafe fn delete_retired(&mut self, gl: &glow::Context) {
+        for old in self.retired.drain(..) {
+            unsafe { old.delete(gl) };
+        }
+    }
+
+    fn needs_idle_cleanup(&self) -> bool {
+        !self.frame.allowed()
+            && (self.target.is_some() || !self.retired.is_empty() || self.pending_renderer_release)
+    }
+
+    fn draw_kept(&self, info: &egui::PaintCallbackInfo, gl: &glow::Context) {
+        let Some(kept) = &self.kept else {
+            return;
+        };
+        // SAFETY: called from the egui_glow paint callback with the GL
+        // context current; the bindings are put back for egui.
+        unsafe {
+            let previous_draw = gl.get_parameter_i32(glow::DRAW_FRAMEBUFFER_BINDING);
+            let previous_read = gl.get_parameter_i32(glow::READ_FRAMEBUFFER_BINDING);
+            blit(gl, kept, info, previous_draw);
+            restore(gl, previous_draw, previous_read);
+        }
+    }
+
     fn ensure_renderer(&mut self) {
         if self.render.is_none() && !self.failed {
             // SAFETY: called from the paint callback, context current.
@@ -381,6 +467,8 @@ impl Inner {
             return;
         }
         self.pending_renderer_release = false;
+        // SAFETY: called from the paint callback, context current.
+        unsafe { self.delete_retired(gl) };
         self.ensure_renderer();
         if self.failed {
             return;
@@ -532,31 +620,51 @@ impl Inner {
                 return;
             }
 
-            gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(target.framebuffer));
-            gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, framebuffer(previous_draw));
-            // libmpv changes GL state, including the scissor test. Reinstate
-            // egui's clip before the blit so video cannot cover the toolbar.
-            gl.enable(glow::SCISSOR_TEST);
-            gl.scissor(
-                clip.left_px,
-                clip.from_bottom_px,
-                clip.width_px,
-                clip.height_px,
-            );
-            gl.blit_framebuffer(
-                0,
-                0,
-                width,
-                height,
-                viewport.left_px,
-                viewport.from_bottom_px,
-                viewport.left_px + width,
-                viewport.from_bottom_px + height,
-                glow::COLOR_BUFFER_BIT,
-                glow::NEAREST,
-            );
+            blit(gl, target, info, previous_draw);
             restore(gl, previous_draw, previous_read);
         }
+    }
+}
+
+/// Copies `target` onto the callback's rectangle in the framebuffer `draw`.
+/// Changes the framebuffer bindings and the scissor.
+///
+/// # Safety
+///
+/// The GL context must be current.
+unsafe fn blit(gl: &glow::Context, target: &Target, info: &egui::PaintCallbackInfo, draw: i32) {
+    let viewport = video_viewport(info);
+    let clip = info.clip_rect_in_pixels();
+    // The window can change size while a kept picture slides away.
+    let same_size = (target.width, target.height) == (viewport.width_px, viewport.height_px);
+    unsafe {
+        gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(target.framebuffer));
+        gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, framebuffer(draw));
+        // libmpv changes GL state, including the scissor test. Reinstate
+        // egui's clip before the blit so video cannot cover the toolbar.
+        gl.enable(glow::SCISSOR_TEST);
+        gl.scissor(
+            clip.left_px,
+            clip.from_bottom_px,
+            clip.width_px,
+            clip.height_px,
+        );
+        gl.blit_framebuffer(
+            0,
+            0,
+            target.width,
+            target.height,
+            viewport.left_px,
+            viewport.from_bottom_px,
+            viewport.left_px + viewport.width_px,
+            viewport.from_bottom_px + viewport.height_px,
+            glow::COLOR_BUFFER_BIT,
+            if same_size {
+                glow::NEAREST
+            } else {
+                glow::LINEAR
+            },
+        );
     }
 }
 

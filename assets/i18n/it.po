@@ -2515,8 +2515,8 @@ msgstr "Impossibile leggere l'accesso salvato del browser. Accedi invece con la 
 msgid "The browser's sign-in window could not be opened."
 msgstr "Impossibile aprire la finestra di accesso del browser."
 
-msgid "The sign-in window closed before you were signed in to YouTube. Retry."
-msgstr "La finestra di accesso si è chiusa prima che accedessi a YouTube. Riprova."
+msgid "The sign-in window closed before YouTube had finished signing you in. Retry, and wait for YouTube's home page to load before you close it."
+msgstr "La finestra di accesso si è chiusa prima che YouTube completasse l'accesso. Riprova e attendi che la pagina iniziale di YouTube sia caricata prima di chiuderla."
 
 msgid "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them."
 msgstr "Questi cookie non contengono una sessione di YouTube con accesso effettuato. Accedi a youtube.com prima di esportarli."
@@ -2544,6 +2544,12 @@ msgstr "YouTube ha chiesto di confermare che non sei un bot per questa connessio
 
 msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
 msgstr "YouTube ha chiesto di confermare che non sei un bot anche se hai effettuato l'accesso. Controlla che youtube.com funzioni nel browser o riprova più tardi."
+
+msgid "YouTube asked to confirm you are not a bot, and the video could not be looked up with your account either. Try again later."
+msgstr "YouTube ha chiesto di confermare che non sei un bot e non è stato possibile cercare il video nemmeno con il tuo account. Riprova più tardi."
+
+msgid "Your YouTube sign-in is incomplete, so videos cannot play with your account. Sign in again, and wait for YouTube's home page to load before you close the window."
+msgstr "Il tuo accesso a YouTube è incompleto, quindi i video non possono essere riprodotti con il tuo account. Accedi di nuovo e attendi che la pagina iniziale di YouTube sia caricata prima di chiudere la finestra."
 
 msgid "Recommendations"
 msgstr "Consigli"

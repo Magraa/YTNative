@@ -178,18 +178,20 @@ all'interno del segmento (se non era già silenziata) e riattivano l'audio all'u
 all'arresto, all'apertura di un altro video o al cambio manuale dell'audio.
 
 La pagina del video mostra anche la descrizione (i minutaggi spostano la
-riproduzione), i capitoli e i commenti, caricati tramite InnerTube. Commenti e
-risposte mostrano anche gli allegati di immagini e di GIF/WebP animate. Gli allegati
-usano la cache limitata delle miniature, vengono decodificati in background e si
-animano solo quando sono visibili.
-Le pagine dei canali hanno delle schede — video,
-shorts, dirette, playlist e informazioni — e una ricerca tra i video del
-canale stesso.
+riproduzione), i capitoli e i commenti, caricati tramite InnerTube. I capitoli
+sono a destra del video, sopra **A seguire**, e l'elenco segue la riproduzione;
+in modalità cinema e in una finestra stretta sono sotto la descrizione. Commenti
+e risposte mostrano anche gli allegati di immagini e di GIF/WebP animate. Gli
+allegati usano la cache limitata delle miniature, vengono decodificati in
+background e si animano solo quando sono visibili. Le pagine dei canali hanno
+delle schede — video, shorts, dirette, playlist e informazioni — e una ricerca
+tra i video del canale stesso.
 
 Le pagine dei canali includono un banner e l'ordinamento dei video. Le playlist
 mostrano la copertina, i metadati e l'elemento in riproduzione. Gli Shorts usano
 uno spazio verticale con controlli successivo/precedente e navigazione con la
-rotella. Quando gli Shorts dell'elenco finiscono, seguono quelli proposti da
+rotella; il successivo entra scorrendo verso l'alto e il precedente verso il
+basso. Quando gli Shorts dell'elenco finiscono, seguono quelli proposti da
 YouTube, così puoi continuare. I video riservati ai membri mostrano il badge
 **Solo per membri** sulle miniature dei video normali (una stella dorata sulle
 miniature compatte) e sotto il titolo nella pagina del video quando YouTube
@@ -339,10 +341,13 @@ il **Per te** del profilo. **Account Google** mostra i consigli di YouTube per
 l'account con cui hai effettuato l'accesso; se YouTube non ne ha, YTNative lo
 segnala e non mostra un altro elenco al loro posto. **Questo profilo
 YTNative** usa solo ciò che hai guardato in questo profilo e i suoi argomenti,
-anche dopo l'accesso. Una modifica ricarica subito **Per te**. Senza accesso
-funziona solo **Questo profilo YTNative**. I Mi piace, le playlist
-dell'account e la riproduzione con accesso usano l'account Google con entrambe
-le scelte.
+anche dopo l'accesso. Una modifica ricarica subito **Per te** e svuota gli
+elenchi **A seguire** che venivano dall'altra scelta. Conta tutto ciò che è
+stato guardato nel profilo, anche i video aperti mentre usava **Account
+Google**: per ricominciare da zero, crea un nuovo profilo, che può mantenere
+lo stesso account. Senza accesso funziona solo **Questo profilo YTNative**. I
+Mi piace, le playlist dell'account e la riproduzione con accesso usano
+l'account Google con entrambe le scelte.
 
 **Con i tuoi account YouTube**, ogni account ha un nome ed è conservato nel
 portachiavi in una voce propria: aggiungine diversi, passa dall'uno all'altro dalla
@@ -354,9 +359,10 @@ accesso per app come questa, quindi YTNative usa la sessione che un browser ha g
 - **Il login del tuo browser**: YTNative legge i cookie di YouTube del browser
   tramite yt-dlp, e li rilegge ogni volta che scadono. Su Windows, Chrome,
   Edge e i browser simili non permettono ad altre app di leggerli. YTNative
-  apre allora una finestra separata di quel browser: accedi lì a YouTube e
-  chiudila. Il profilo temporaneo della finestra viene poi eliminato, e le tue
-  finestre del browser restano come sono.
+  apre allora una finestra separata di quel browser: accedi lì a YouTube,
+  attendi che la pagina iniziale di YouTube sia caricata e chiudila. Il
+  profilo temporaneo della finestra viene poi eliminato, e le tue finestre del
+  browser restano come sono.
 - **Un file cookies.txt**: esportato da una finestra anonima, il che tiene fuori la
   sessione del browser stesso.
 
@@ -643,6 +649,12 @@ riproduzione per 30 minuti prima di riprovare da disconnesso. Per questo, le
 dirette richiedono un account letto dal browser. Se non hai effettuato
 l'accesso, l'errore offre **Accedi**. L'uso da disconnesso e i download non
 leggono mai i cookie del browser.
+
+Se anche la riproduzione con il tuo account non riesce, il player dice perché.
+Quando il tuo accesso è incompleto o scaduto, offre **Accedi**, e un account
+aggiunto da una finestra di accesso offre **Accedi di nuovo** nella pagina
+degli account. Se YouTube richiede una verifica anti-bot anche per l'account,
+attendi prima di riprovare: ogni nuovo tentativo interroga di nuovo YouTube.
 
 YouTube rifiuta i flussi di un video per qualche secondo dopo averli forniti
 (fino al loro orario `available_at`). libmpv 0.42+ (con Lua) attende

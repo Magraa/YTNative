@@ -62,6 +62,8 @@ pub enum DownloadError {
     BotCheck,
     RateLimited,
     SignInRequired,
+    /// The account's session lacks what yt-dlp needs to use it.
+    SignInIncomplete,
     Unavailable,
     Forbidden,
     Extraction,
@@ -73,6 +75,23 @@ pub enum DownloadError {
 }
 
 impl DownloadError {
+    pub const ALL: [Self; 14] = [
+        Self::YtdlpMissing,
+        Self::FfmpegMissing,
+        Self::BotCheck,
+        Self::RateLimited,
+        Self::SignInRequired,
+        Self::SignInIncomplete,
+        Self::Unavailable,
+        Self::Forbidden,
+        Self::Extraction,
+        Self::DiskFull,
+        Self::FolderUnwritable,
+        Self::Network,
+        Self::Interrupted,
+        Self::Other,
+    ];
+
     /// English source message for the interface catalog.
     pub fn message(self) -> &'static str {
         match self {
@@ -81,6 +100,9 @@ impl DownloadError {
             Self::BotCheck => "YouTube asked to verify that you are not a bot.",
             Self::RateLimited => "YouTube is limiting requests.",
             Self::SignInRequired => "This video is not available signed out.",
+            Self::SignInIncomplete => {
+                "Your YouTube sign-in is incomplete, so videos cannot play with your account. Sign in again, and wait for YouTube's home page to load before you close the window."
+            }
             Self::Unavailable => "This video is unavailable.",
             Self::Forbidden => "YouTube refused the download.",
             Self::Extraction => "Could not get the media streams. Try updating yt-dlp.",

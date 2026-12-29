@@ -16,13 +16,15 @@ use ytnative_app::Action;
 use ytnative_app::{AccountState, SignInWindow, State};
 use ytnative_appearance::icons::Icon;
 use ytnative_appearance::theme::{self, Palette, RADIUS};
-use ytnative_core::model::browser_label;
+use ytnative_core::model::{AccountSource, browser_label};
 use ytnative_i18n::{Locale, format as trf, gettext as tr};
 use ytnative_storage::library::Account;
 
 /// The room an account row keeps at its right for Rename, Remove and
 /// Sign out (or Switch).
 const ACTIONS_WIDTH: f32 = 300.0;
+/// More room, for Sign in again beside Sign out.
+const SIGN_IN_AGAIN_WIDTH: f32 = 140.0;
 /// The room a profile row keeps at its right for Sign in or Added.
 const PROFILE_WIDTH: f32 = 140.0;
 /// The room a row keeps at its right for the button of a file or Takeout
@@ -131,12 +133,24 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
     let active = state.account == AccountState::SignedIn(account.id);
     let pending = state.removing_accounts.contains(&account.id);
     let removing = state.removing == Some(account.id);
+    // The browser whose window can bring its session again.
+    let again = match &account.source {
+        AccountSource::Window(browser) if state.expired_account == Some(account.id) => {
+            Some(browser)
+        }
+        _ => None,
+    };
+    let actions_width = if active && again.is_some() {
+        ACTIONS_WIDTH + SIGN_IN_AGAIN_WIDTH
+    } else {
+        ACTIONS_WIDTH
+    };
     // The identity and the actions both answer with actions: the identity's
     // go through here so the two closures do not share `actions`.
     let mut renamed = Vec::new();
     row(
         ui,
-        ACTIONS_WIDTH,
+        actions_width,
         |ui| {
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::hover());
@@ -188,11 +202,10 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
                     ui.add(
                         egui::Label::new(
                             RichText::new(match &account.source {
-                                ytnative_core::model::AccountSource::File => {
+                                AccountSource::File => {
                                     tr(locale, "a cookies.txt file").into_owned()
                                 }
-                                ytnative_core::model::AccountSource::Browser(_)
-                                | ytnative_core::model::AccountSource::Window(_) => {
+                                AccountSource::Browser(_) | AccountSource::Window(_) => {
                                     account.source.label()
                                 }
                             })
@@ -248,8 +261,8 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
                 }
                 return;
             }
-            if active {
-                if widgets::button(
+            if active
+                && widgets::button(
                     ui,
                     &raised,
                     &tr(locale, "Sign out"),
@@ -260,12 +273,10 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
                     "Forgets the session on this computer. The account stays listed.",
                 ))
                 .clicked()
-                {
-                    actions.push(Action::SignOut);
-                }
-            } else if state.expired_account == Some(account.id)
-                && let ytnative_core::model::AccountSource::Window(browser) = &account.source
             {
+                actions.push(Action::SignOut);
+            }
+            if let Some(browser) = again {
                 let waiting = matches!(state.sign_in_window, SignInWindow::Open { .. });
                 if ui
                     .add_enabled_ui(!waiting, |ui| {
@@ -286,13 +297,14 @@ fn account_row(ui: &mut Ui, state: &State, account: &Account, actions: &mut Vec<
                 {
                     actions.push(Action::SignInAgain(account.id));
                 }
-            } else if widgets::button(
-                ui,
-                &raised,
-                &tr(locale, "Switch"),
-                widgets::ButtonStyle::Normal,
-            )
-            .clicked()
+            } else if !active
+                && widgets::button(
+                    ui,
+                    &raised,
+                    &tr(locale, "Switch"),
+                    widgets::ButtonStyle::Normal,
+                )
+                .clicked()
             {
                 actions.push(Action::SwitchAccount(account.id));
             }

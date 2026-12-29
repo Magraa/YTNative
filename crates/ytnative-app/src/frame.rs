@@ -122,6 +122,7 @@ impl eframe::App for App {
                 surface.release_if_idle(ui);
             }
         }
+        self.end_short_slide(ui.input(|input| input.time));
         for (kind, slot) in self.warm_pool.slots_mut() {
             match kind {
                 SlotKind::Idle => slot.release_if_idle(ui),

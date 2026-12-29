@@ -17,6 +17,22 @@ What each version of YTNative changed. Credits are in [NOTICE.md](NOTICE.md).
   offers the profile's own. Before, it showed them without being asked.
 - Changing where **For you** comes from reloads it at once.
 - The next videos are looked up ahead in audio-only mode too.
+- Chapters are listed to the right of the video, above **Up next**. In theater
+  mode and in a narrow window they stay under the description.
+- Going to the next or the previous Short slides it up or down into place. While
+  a Short loads, its thumbnail shows instead of a black picture.
+
+### Fixed
+- Clicking a search suggestion did nothing. It now searches it.
+- When YouTube refused a video signed out and the account could not play it
+  either, the player blamed a bot check for almost any failure. It now says what
+  failed, and the log does too. A sign-in that YouTube had not finished, or that has expired, is
+  recognised and offers to sign in again.
+- A sign-in window closed before YouTube had finished signing in is no longer
+  taken for a complete sign-in, which left videos unable to play with the account.
+- **Up next** went on with the account's recommendations after **For you** was
+  set to the profile's own, in the video playing, in the other tabs and through
+  Back. Autoplay then put them into the profile's history.
 
 ## [0.2.0] - 2026-12-28
 

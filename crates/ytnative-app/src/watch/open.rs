@@ -38,6 +38,14 @@ impl State {
         };
         self.playing_more_state = Fetch::Idle;
         self.up_next = visible_videos(self, video);
+        self.up_next_recommended = self.recommends(video);
+    }
+
+    /// Whether the list on screen that holds `video` is For you.
+    fn recommends(&self, video: &Video) -> bool {
+        self.view == View::Home
+            && self.feed_filter == ytnative_core::model::FeedFilter::ForYou
+            && !video.short
     }
 
     /// Leaves what belonged to the video watched before `id`.
@@ -94,6 +102,9 @@ impl App {
             .as_ref()
             .is_some_and(|p| self.state.carried_mute(p.status().muted));
         self.clear_sponsor_mute();
+        let slide = (origin == OpenOrigin::List)
+            .then(|| self.state.slide_to(&video))
+            .flatten();
         let outgoing_live = self.state.watching_live();
         let outgoing_loaded = self.player.as_ref().is_some_and(Mpv::has_loaded_file)
             && self.state.player_error.is_none();
@@ -299,7 +310,11 @@ impl App {
         self.state.request_dearrow(&video.id);
         // A live stream starts at its live edge, not where it was left.
         let start = start.filter(|_| !video.live);
+        self.state.short_slide = slide;
         if !promoted_warm && let Some(surface) = &self.surface {
+            if self.state.short_slide.is_some() {
+                surface.keep_picture();
+            }
             surface.forget();
         }
         if self.state.pip_open
@@ -521,7 +536,7 @@ pub(super) fn visible_videos(state: &State, opening: &Video) -> Vec<Video> {
         View::Home => {
             let listing = if opening.short {
                 &state.shorts
-            } else if state.feed_filter == ytnative_core::model::FeedFilter::ForYou {
+            } else if state.recommends(opening) {
                 &state.for_you
             } else {
                 &state.feed

@@ -182,19 +182,22 @@ la reproducción de forma automática dentro del segmento (si no estaba silencia
 antes) y reactivan el sonido al salir, detener, abrir otro vídeo o cambiar el
 silencio manualmente.
 
-La página del vídeo también muestra la descripción (las marcas de tiempo saltan a
-esa posición), los capítulos y los comentarios, cargados mediante InnerTube. Los
-comentarios y las respuestas también muestran adjuntos de imagen y GIF/WebP
-animados. Los adjuntos usan la caché acotada de miniaturas, se decodifican en
-segundo plano y solo se animan mientras están visibles.
-Las páginas de canal tienen pestañas — vídeos,
-shorts, en directo, listas de reproducción e información — y una búsqueda entre los
-vídeos del propio canal.
+La página del vídeo también muestra la descripción (las marcas de tiempo saltan
+a esa posición), los capítulos y los comentarios, cargados mediante InnerTube.
+Los capítulos aparecen a la derecha del vídeo, encima de **A continuación**, y
+la lista sigue la reproducción; en modo cine y en una ventana estrecha están
+debajo de la descripción. Los comentarios y las respuestas también muestran
+adjuntos de imagen y GIF/WebP animados. Los adjuntos usan la caché acotada de
+miniaturas, se decodifican en segundo plano y solo se animan mientras están
+visibles. Las páginas de canal tienen pestañas — vídeos, shorts, en directo,
+listas de reproducción e información — y una búsqueda entre los vídeos del
+propio canal.
 
 Las páginas de canal incluyen un banner y el orden de los vídeos. Las listas de
 reproducción muestran su portada, sus metadatos y el elemento que se está
 reproduciendo. Los Shorts usan un escenario vertical con controles de
-siguiente/anterior y navegación con la rueda. Cuando se acaban los Shorts de la
+siguiente/anterior y navegación con la rueda; el siguiente entra deslizándose
+hacia arriba y el anterior hacia abajo. Cuando se acaban los Shorts de la
 lista, siguen los que propone YouTube, así que puedes continuar. Los vídeos
 exclusivos para miembros muestran la insignia **Solo para miembros** en las
 miniaturas de vídeos normales (una estrella dorada en miniaturas compactas) y
@@ -343,10 +346,14 @@ de dónde sale el **Para ti** del perfil. **Cuenta de Google** muestra las
 recomendaciones de YouTube para la cuenta con la sesión iniciada; si YouTube
 no tiene ninguna, YTNative lo indica y no muestra otra lista en su lugar.
 **Este perfil de YTNative** usa solo lo que viste en este perfil y sus temas,
-incluso con la sesión iniciada. Un cambio recarga **Para ti** al instante. Sin
-sesión, solo funciona **Este perfil de YTNative**. Los «Me gusta», las listas
-de reproducción de la cuenta y la reproducción con sesión usan la cuenta de
-Google con cualquiera de las dos opciones.
+incluso con la sesión iniciada. Un cambio recarga **Para ti** al instante y
+vacía las listas **A continuación** que venían de la otra opción. Todo lo
+visto en el perfil cuenta, también los vídeos que abriste mientras usaba
+**Cuenta de Google**: para empezar de cero, crea un perfil nuevo, que puede
+conservar la misma cuenta. Sin sesión, solo funciona **Este perfil de
+YTNative**. Los «Me gusta», las listas de reproducción de la cuenta y la
+reproducción con sesión usan la cuenta de Google con cualquiera de las dos
+opciones.
 
 **Con tus cuentas de YouTube**, cada cuenta tiene un nombre y se guarda en el
 depósito de claves con su propia entrada: añade varias, cambia de una a otra desde la
@@ -360,8 +367,9 @@ tiene un navegador:
   navegador mediante yt-dlp, y vuelve a leerlas cada vez que caducan. En
   Windows, Chrome, Edge y navegadores similares no permiten que otras apps las
   lean. En ese caso, YTNative abre una ventana aparte de ese navegador: inicia
-  sesión en YouTube allí y ciérrala. El perfil temporal de la ventana se borra
-  después, y tus propias ventanas del navegador quedan como están.
+  sesión en YouTube allí, espera a que cargue la página principal de YouTube y
+  ciérrala. El perfil temporal de la ventana se borra después, y tus propias
+  ventanas del navegador quedan como están.
 - **Un archivo cookies.txt**: exportado desde una ventana de incógnito, lo que
   mantiene fuera la propia sesión del navegador.
 
@@ -654,6 +662,13 @@ minutos antes de volver a intentarlo sin sesión. Para esto, los directos
 necesitan una cuenta leída del navegador. Si no has iniciado sesión, el error
 ofrece **Iniciar sesión**. El uso sin sesión y las descargas nunca leen
 cookies del navegador.
+
+Si la reproducción con tu cuenta también falla, el reproductor dice por qué.
+Cuando tu inicio de sesión está incompleto o ha caducado, ofrece **Iniciar
+sesión**, y una cuenta de una ventana de inicio de sesión ofrece **Iniciar
+sesión de nuevo** en la página de cuentas. Si YouTube pide una comprobación
+antibot también para la cuenta, espera antes de reintentar: cada reintento
+vuelve a consultar a YouTube.
 
 YouTube rechaza los streams de un vídeo durante unos segundos después de
 entregarlos (hasta su hora `available_at`). libmpv 0.42+ (con Lua) espera esa

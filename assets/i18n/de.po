@@ -2515,8 +2515,8 @@ msgstr "Die gespeicherte Anmeldung des Browsers konnte nicht gelesen werden. Mel
 msgid "The browser's sign-in window could not be opened."
 msgstr "Das Anmeldefenster des Browsers konnte nicht geöffnet werden."
 
-msgid "The sign-in window closed before you were signed in to YouTube. Retry."
-msgstr "Das Anmeldefenster wurde geschlossen, bevor Sie bei YouTube angemeldet waren. Versuchen Sie es erneut."
+msgid "The sign-in window closed before YouTube had finished signing you in. Retry, and wait for YouTube's home page to load before you close it."
+msgstr "Das Anmeldefenster wurde geschlossen, bevor YouTube Ihre Anmeldung abgeschlossen hatte. Versuchen Sie es erneut und warten Sie, bis die Startseite von YouTube geladen ist, bevor Sie es schließen."
 
 msgid "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them."
 msgstr "Diese Cookies enthalten keine angemeldete YouTube-Sitzung. Melden Sie sich bei youtube.com an, bevor Sie sie exportieren."
@@ -2544,6 +2544,12 @@ msgstr "YouTube bittet für diese Verbindung um Bestätigung, dass Sie kein Bot 
 
 msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
 msgstr "YouTube bittet um Bestätigung, dass Sie kein Bot sind, obwohl Sie angemeldet sind. Prüfen Sie, ob youtube.com in Ihrem Browser funktioniert, oder versuchen Sie es später erneut."
+
+msgid "YouTube asked to confirm you are not a bot, and the video could not be looked up with your account either. Try again later."
+msgstr "YouTube bittet um Bestätigung, dass Sie kein Bot sind, und das Video konnte auch mit Ihrem Konto nicht abgerufen werden. Versuchen Sie es später erneut."
+
+msgid "Your YouTube sign-in is incomplete, so videos cannot play with your account. Sign in again, and wait for YouTube's home page to load before you close the window."
+msgstr "Ihre YouTube-Anmeldung ist unvollständig, daher können Videos nicht mit Ihrem Konto abgespielt werden. Melden Sie sich erneut an und warten Sie, bis die Startseite von YouTube geladen ist, bevor Sie das Fenster schließen."
 
 msgid "Recommendations"
 msgstr "Empfehlungen"

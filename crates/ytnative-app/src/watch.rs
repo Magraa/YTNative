@@ -25,6 +25,7 @@ pub(super) use preload::WarmSlot;
 pub(super) use requests::PlaybackRequest;
 pub use requests::failure_message;
 pub(super) use shorts::NextShorts;
+pub use shorts::ShortSlide;
 
 /// Number of inactive warm player slots held alongside the active player
 /// (`K = 1 + MAX_WARM_SLOTS = 3` total).

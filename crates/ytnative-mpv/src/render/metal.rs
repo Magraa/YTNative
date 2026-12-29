@@ -164,6 +164,17 @@ impl VideoSurface {
         inner.pending_copy = false;
     }
 
+    /// The last picture of a video left is not kept here: a Short sliding
+    /// away shows its thumbnail instead.
+    pub fn keep_picture(&self) {}
+
+    /// Whether a kept picture was drawn: never here.
+    pub fn paint_kept(&self, _ui: &egui::Ui, _rect: egui::Rect) -> bool {
+        false
+    }
+
+    pub fn drop_kept(&self) {}
+
     /// Arms a one-shot no-draw CGL pass after mpv confirms idle so `vo_libmpv`
     /// releases its internal VideoToolbox/video textures.
     pub fn release_renderer(&self) {

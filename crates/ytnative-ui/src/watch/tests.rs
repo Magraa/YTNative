@@ -4,9 +4,11 @@ use super::menus::save_menu;
 use super::*;
 use ytnative_core::model::Span;
 
+mod chapters;
 mod comments;
 mod layout;
 mod page;
+mod shorts;
 
 fn row(id: &str, replies: u32) -> CommentRow {
     CommentRow {
@@ -24,6 +26,37 @@ fn row(id: &str, replies: u32) -> CommentRow {
         by_owner: false,
         hearted: true,
     }
+}
+
+/// Every piece of text drawn, and where.
+fn texts(output: &egui::FullOutput) -> Vec<(String, Rect)> {
+    fn collect(shape: &egui::Shape, clip: Rect, found: &mut Vec<(String, Rect)>) {
+        match shape {
+            egui::Shape::Text(text) => {
+                let rect = Rect::from_min_size(text.pos, text.galley.size());
+                if clip.intersects(rect) {
+                    found.push((text.galley.text().to_owned(), rect));
+                }
+            }
+            egui::Shape::Vec(shapes) => {
+                for shape in shapes {
+                    collect(shape, clip, found);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    for shape in &output.shapes {
+        collect(&shape.shape, shape.clip_rect, &mut found);
+    }
+    found
+}
+
+fn text_at(output: &egui::FullOutput, wanted: &str) -> Option<Rect> {
+    texts(output)
+        .into_iter()
+        .find_map(|(text, rect)| (text == wanted).then_some(rect))
 }
 
 fn largest_black_rect(shape: &egui::Shape) -> Option<Rect> {

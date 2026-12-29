@@ -2515,8 +2515,8 @@ msgstr "La connexion enregistrée du navigateur n'a pas pu être lue. Connectez-
 msgid "The browser's sign-in window could not be opened."
 msgstr "La fenêtre de connexion du navigateur n'a pas pu s'ouvrir."
 
-msgid "The sign-in window closed before you were signed in to YouTube. Retry."
-msgstr "La fenêtre de connexion s'est fermée avant que vous soyez connecté à YouTube. Réessayez."
+msgid "The sign-in window closed before YouTube had finished signing you in. Retry, and wait for YouTube's home page to load before you close it."
+msgstr "La fenêtre de connexion s'est fermée avant que YouTube ait fini de vous connecter. Réessayez et attendez que la page d'accueil de YouTube soit chargée avant de la fermer."
 
 msgid "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them."
 msgstr "Ces cookies ne contiennent aucune session YouTube connectée. Connectez-vous à youtube.com avant de les exporter."
@@ -2544,6 +2544,12 @@ msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot pour cet
 
 msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
 msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot alors que vous êtes connecté. Vérifiez que youtube.com fonctionne dans votre navigateur ou réessayez plus tard."
+
+msgid "YouTube asked to confirm you are not a bot, and the video could not be looked up with your account either. Try again later."
+msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot, et la vidéo n'a pas pu être consultée avec votre compte non plus. Réessayez plus tard."
+
+msgid "Your YouTube sign-in is incomplete, so videos cannot play with your account. Sign in again, and wait for YouTube's home page to load before you close the window."
+msgstr "Votre connexion à YouTube est incomplète : les vidéos ne peuvent pas être lues avec votre compte. Reconnectez-vous et attendez que la page d'accueil de YouTube soit chargée avant de fermer la fenêtre."
 
 msgid "Recommendations"
 msgstr "Recommandations"

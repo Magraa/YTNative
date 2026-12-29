@@ -51,7 +51,8 @@ and `#dbdbdb` in light mode (`secondary` `#606060`), keeping secondary text
 at WCAG AA contrast. Letter avatars use a `secondary` circle and a `window`
 letter so they remain visible on selected rows.
 
-The video rectangle is always black.
+The video rectangle is always black; a Short shows its thumbnail in it until its
+first frame.
 
 ## Shape
 
@@ -156,9 +157,13 @@ The video rectangle is always black.
 - The **description** is a card: `1.3M views · Jun 8, 2023` in semibold,
   then the text with links in `blue`, collapsed to three lines with
   `more`/`Show less`.
-- **Chapters** when the video has them: rows with the time and the name,
-  the current one selected; a click seeks. The current chapter is also a
-  clickable player control when space permits.
+- **Chapters** when the video has them: one-line rows with the time and the
+  name, the current one selected; a click seeks. In a wide window they head the
+  column beside the video, in a list of their own that takes at most 60% of the
+  video's height, so that Up next starts beside the video too. The list follows
+  the video unless the pointer is on it. In theater mode and in a narrow window
+  they are under the description. The current chapter is also a clickable
+  player control when space permits.
 - **Transcript**: loaded on demand, searchable, clickable timestamps and
   optional following of playback. Timeline hover can show a storyboard
   preview through the same bounded image cache as other remote pictures.
@@ -166,16 +171,18 @@ The video rectangle is always black.
   avatar, `@author` in semibold and the age in `secondary`, the text,
   then the likes, the creator's heart and the replies' toggle; replies
   indented under it with smaller avatars.
-- **Up next** and **Related** to the right in a wide window (under in a
-  narrow one), as rows; when the watch page widens the sidebar, they switch to
-  the large thumbnail layout (thumbnail spanning half the column, up to
-  360 px). Queue entries keep the compact rows and offer drag reordering and
+- **Up next** and **Related** to the right in a wide window, under the
+  chapters (below the video in a narrow one), as rows; when the watch page
+  widens the sidebar, they switch to the large thumbnail layout (thumbnail
+  spanning half the column, up to 360 px). Queue entries keep the compact rows and offer drag reordering and
   explicit move/remove controls. The mini player is a compact frameless
   16:9 rounded video box (`280×157.5`) anchored to the bottom-right corner,
   showing Play/Pause and Close controls on hover and returning to the watch
   page when clicked.
 - **Shorts**: a portrait stage, an action rail and next/previous navigation;
-  wheel events are throttled to avoid skipping multiple videos at once.
+  wheel events are throttled to avoid skipping multiple videos at once. The next
+  Short pushes the one before it up and off the stage, the previous one pushes
+  it down.
 
 ## Discovery and navigation
 
@@ -215,7 +222,8 @@ The video rectangle is always black.
 - Hover, focus, selected, disabled (`dim`), loading (spinner), empty,
   error, on every list and control.
 - Motion: the theme change's reveal, egui's short hover fades
-  (`animation_time` 0.12), the spinner, toasts appearing. Nothing else.
+  (`animation_time` 0.12), the spinner, toasts appearing, and Shorts sliding
+  from one to the other (0.3 s, easing out). Nothing else.
 
 ## History setting
 

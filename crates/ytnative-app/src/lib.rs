@@ -48,7 +48,7 @@ pub use state::{
     AccountState, Page, PlayerMenu, PlaylistAdvance, RECENT_SEARCHES_LIMIT, State,
     apply_sidebar_action, sidebar_uses_automatic_rail,
 };
-pub use watch::failure_message;
+pub use watch::{ShortSlide, failure_message};
 pub use ytnative_backend::YouTubeRequestStatus;
 
 use frame::focus;

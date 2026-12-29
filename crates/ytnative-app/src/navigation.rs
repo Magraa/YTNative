@@ -30,6 +30,7 @@ pub(super) struct Location {
     cursor_active: bool,
     watching: Option<Video>,
     up_next: Vec<Video>,
+    up_next_recommended: bool,
     playing_playlist: Option<String>,
     playing_more: Option<innertube::More>,
     /// The video that took this watch page's place in its tab: going back
@@ -65,11 +66,20 @@ impl Location {
             cursor_active: s.cursor_active,
             watching: s.watching.clone(),
             up_next: s.up_next.clone(),
+            up_next_recommended: s.up_next_recommended,
             playing_playlist: s.playing_playlist.clone(),
             playing_more: s.playing_more.clone(),
             replaced_by: None,
         }
     }
+
+    /// Going here plays the video without the list For you made then.
+    fn forget_recommended(&mut self) {
+        if std::mem::take(&mut self.up_next_recommended) {
+            self.up_next.clear();
+        }
+    }
+
     /// Whether going back here would play `id` on the watch page.
     fn plays(&self, id: &str) -> bool {
         self.video() == Some(id)
@@ -143,6 +153,7 @@ impl Location {
         let watching = self.watching.filter(|_| self.view == View::Watch);
         if watching.is_some() {
             s.up_next = self.up_next;
+            s.up_next_recommended = self.up_next_recommended;
             s.playing_playlist = self.playing_playlist;
             s.playing_more = self.playing_more;
             s.playing_more_state = Fetch::Idle;
@@ -271,6 +282,12 @@ impl App {
                 self.travel(ctx, false);
             }
             None => self.apply(ctx, Action::Navigate(View::Home)),
+        }
+    }
+    /// Back and Forward do not bring back what For you recommended before.
+    pub(super) fn forget_recommended_locations(&mut self) {
+        for location in self.back.iter_mut().chain(&mut self.forward) {
+            location.forget_recommended();
         }
     }
     /// A closed tab's video does not come back through Back or Forward.
@@ -619,6 +636,26 @@ mod tests {
         assert_eq!(s.up_next.len(), 2);
         assert_eq!(s.playing_playlist.as_deref(), Some("PLfirst"));
         assert_eq!(s.queue.len(), 1);
+    }
+    #[test]
+    fn going_back_does_not_restore_recommendations_for_you_dropped() {
+        let a = Video::from_id("aaaaaaaaaaa".into());
+        let b = Video::from_id("bbbbbbbbbbb".into());
+        for recommended in [true, false] {
+            let mut s = State {
+                view: View::Watch,
+                watching: Some(a.clone()),
+                up_next: vec![a.clone(), b.clone()],
+                up_next_recommended: recommended,
+                ..State::default()
+            };
+            let mut location = Location::capture(&s);
+            assert_eq!(location.up_next_recommended, recommended);
+            location.forget_recommended();
+            assert_eq!(location.restore(&mut s), Some(a.clone()));
+            assert_eq!(s.up_next.is_empty(), recommended);
+            assert!(!s.up_next_recommended);
+        }
     }
     #[test]
     fn stale_pages_cannot_restore_an_old_playlist_or_advance_after_cancelled_autoplay() {

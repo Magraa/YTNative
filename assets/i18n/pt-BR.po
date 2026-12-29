@@ -2515,8 +2515,8 @@ msgstr "Não foi possível ler o login salvo do navegador. Entre pela janela sep
 msgid "The browser's sign-in window could not be opened."
 msgstr "Não foi possível abrir a janela de login do navegador."
 
-msgid "The sign-in window closed before you were signed in to YouTube. Retry."
-msgstr "A janela de login foi fechada antes de você entrar no YouTube. Tente novamente."
+msgid "The sign-in window closed before YouTube had finished signing you in. Retry, and wait for YouTube's home page to load before you close it."
+msgstr "A janela de login foi fechada antes de o YouTube concluir sua entrada. Tente novamente e espere a página inicial do YouTube carregar antes de fechá-la."
 
 msgid "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them."
 msgstr "Estes cookies não têm uma sessão conectada do YouTube. Entre em youtube.com antes de exportá-los."
@@ -2544,6 +2544,12 @@ msgstr "O YouTube pediu para confirmar que você não é um robô nesta conexão
 
 msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
 msgstr "O YouTube pediu para confirmar que você não é um robô mesmo com você conectado. Verifique se youtube.com funciona no navegador ou tente novamente mais tarde."
+
+msgid "YouTube asked to confirm you are not a bot, and the video could not be looked up with your account either. Try again later."
+msgstr "O YouTube pediu para confirmar que você não é um robô, e também não foi possível consultar o vídeo com sua conta. Tente novamente mais tarde."
+
+msgid "Your YouTube sign-in is incomplete, so videos cannot play with your account. Sign in again, and wait for YouTube's home page to load before you close the window."
+msgstr "Sua entrada no YouTube está incompleta, por isso os vídeos não podem ser reproduzidos com sua conta. Entre novamente e espere a página inicial do YouTube carregar antes de fechar a janela."
 
 msgid "Recommendations"
 msgstr "Recomendações"

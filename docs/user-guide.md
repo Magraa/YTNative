@@ -159,17 +159,19 @@ segments in categories set to **Skip automatically** automatically mute playback
 inside the segment (when not already muted) and unmute upon leaving, stopping, opening
 another video, or manually toggling mute.
 
-The watch page also shows the description (timestamps seek), chapters
-and comments, loaded through InnerTube. Comments and replies also display
-image and animated GIF/WebP attachments. Attachments use the bounded thumbnail
-cache, decode in the background and animate only while visible.
-Channel pages have tabs — videos,
-shorts, live, playlists and about — and a search of the channel's own
-videos.
+The watch page also shows the description (timestamps seek), chapters and
+comments, loaded through InnerTube. Chapters are listed to the right of the
+video, above **Up next**, and the list follows the video as it plays; in theater
+mode and in a narrow window they are under the description. Comments and replies
+also display image and animated GIF/WebP attachments. Attachments use the
+bounded thumbnail cache, decode in the background and animate only while
+visible. Channel pages have tabs — videos, shorts, live, playlists and about —
+and a search of the channel's own videos.
 
 Channel pages include a banner and video ordering. Playlists show their cover,
 metadata and the currently playing item. Shorts use a portrait stage with
-next/previous controls and wheel navigation. When the listed Shorts run out,
+next/previous controls and wheel navigation; the next one slides up into place
+and the previous one slides down. When the listed Shorts run out,
 YouTube's own next ones follow, so you can keep going. Members-only videos show
 a **Members only** badge on regular video thumbnails (a gold star on compact
 thumbnails) and under the title on the watch page when YouTube supplies the
@@ -303,8 +305,11 @@ profile's **For you** comes from. **Google account** shows YouTube's
 recommendations for the signed-in account; if YouTube has none, YTNative says
 so and does not show another list in their place. **This YTNative profile**
 uses only what you watched in this profile and its topics, even while you are
-signed in. A change reloads **For you** at once. Signed out, only **This
-YTNative profile** works. Likes, the account's playlists and signed-in
+signed in. A change reloads **For you** at once and empties the **Up next**
+lists that came from the other choice. Everything watched in the profile
+counts, also videos you opened while it used **Google account**: for a fresh
+start, create a new profile, which can keep the same account. Signed out, only
+**This YTNative profile** works. Likes, the account's playlists and signed-in
 playback use the Google account with either choice.
 
 **With your YouTube accounts**, each account is named and kept in the
@@ -317,9 +322,10 @@ apps like this one, so YTNative uses the session a browser already has:
 - **Your browser's login**: YTNative reads the browser's YouTube cookies
   through yt-dlp, and reads them again whenever they expire. On Windows,
   Chrome, Edge and similar browsers do not let other apps read them. YTNative
-  then opens a separate window of that browser: sign in to YouTube there and
-  close it. The window's temporary profile is deleted afterwards, and your own
-  browser windows stay as they are.
+  then opens a separate window of that browser: sign in to YouTube there, wait
+  for YouTube's home page to load, and close it. The window's temporary
+  profile is deleted afterwards, and your own browser windows stay as they
+  are.
 - **A cookies.txt file**: exported from a private window, which keeps the
   browser's own session out of it.
 
@@ -574,6 +580,12 @@ the app and keeps using it for playback for 30 minutes before trying signed
 out again. Live streams need an account read from the browser for this. When
 you are signed out, the error offers **Sign in**. Signed-out usage and
 downloads never read browser cookies.
+
+If playing with your account fails too, the player says why. When your sign-in
+is incomplete or has expired, it offers **Sign in**, and an account from a
+sign-in window offers **Sign in again** on the account page. If YouTube asks
+for a bot check for the account as well, wait before you retry: every retry
+asks YouTube again.
 
 YouTube refuses a video's streams for a few seconds after handing them out
 (until their `available_at` time). libmpv 0.42+ (with Lua) waits for that time;

@@ -5,6 +5,8 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+use ytnative_core::download::DownloadError;
+
 const MAX_BYTES: u64 = 2 * 1024 * 1024;
 
 pub fn init(filter: &str) -> Result<(), log::SetLoggerError> {
@@ -50,7 +52,7 @@ pub fn redact_log(
     if ours(record.target()) && message == startup {
         return None;
     }
-    if ours(record.target()) && controlled(message) {
+    if ours(record.target()) && (controlled(message) || says_why_a_lookup_failed(message)) {
         return None;
     }
     let category = if record.target() == "mpv" {
@@ -85,6 +87,7 @@ pub fn redact_log(
             "could not start mpv",
             "the alerts check failed",
             "refused signed out",
+            "the signed-in lookup failed",
             "opening video",
             "the video plays",
             "the streams looked up were refused",
@@ -261,6 +264,18 @@ impl Write for Rotating {
     }
 }
 
+/// The signed-in lookup's failure with one of the fixed reasons,
+/// word for word.
+fn says_why_a_lookup_failed(message: &str) -> bool {
+    message
+        .strip_prefix("the signed-in lookup failed: ")
+        .is_some_and(|reason| {
+            DownloadError::ALL
+                .iter()
+                .any(|error| error.message() == reason)
+        })
+}
+
 /// These exact codes are safe to preserve even under verbose logging. Never
 /// accept a prefix: an appended dependency error could carry a signed URL.
 pub fn controlled(message: &str) -> bool {
@@ -305,6 +320,28 @@ mod tests {
         assert!(std::fs::metadata(dir.join("ytnative.log.1")).unwrap().len() <= 64);
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_failed_signed_in_lookup_says_why_in_fixed_words_only() {
+        let shown = |target: &str, message: &str| {
+            let record = log::Record::builder().target(target).build();
+            redact_log(&record, message).map(std::borrow::Cow::into_owned)
+        };
+        for error in DownloadError::ALL {
+            let message = format!("the signed-in lookup failed: {error}");
+            assert_eq!(shown("ytnative_backend", &message), None);
+            // Anything after the reason hides it.
+            assert_eq!(
+                shown(
+                    "ytnative_backend",
+                    &format!("{message} Cookie: SID=synthetic")
+                )
+                .as_deref(),
+                Some("the signed-in lookup failed")
+            );
+            assert!(shown("reqwest", &message).is_some());
+        }
     }
 
     #[test]

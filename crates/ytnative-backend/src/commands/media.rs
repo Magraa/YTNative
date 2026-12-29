@@ -120,12 +120,22 @@ pub(super) async fn look_up_streams(context: &Context, id: String, resolution: u
 }
 
 /// The play that asked holds the permit, so its outcome decides whether
-/// requests to YouTube are paused.
+/// requests to YouTube are paused. A bot check can also mean that the session
+/// has ended, and yt-dlp does not tell the two apart.
 pub(super) async fn look_up_signed_in(context: &Context, id: String, resolution: u32) {
     let result = resolve::look_up_signed_in(&context.rp, &id, resolution).await;
     match &result {
         Ok(loaded) => tokio::time::sleep(hold(loaded, ytnative_core::util::now())).await,
-        Err(error) => log::warn!("the signed-in lookup failed: {error}"),
+        Err(error) => {
+            log::warn!("the signed-in lookup failed: {error}");
+            if *error == DownloadError::BotCheck && context.rp.session_ended().await {
+                // It ends the wait for the video too, and offers to sign in.
+                context.send(Event::SessionExpired(
+                    "Your YouTube session has expired.".to_owned(),
+                ));
+                return;
+            }
+        }
     }
     context.send(Event::SignedInStreams {
         id,

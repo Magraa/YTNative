@@ -21,8 +21,7 @@ pub const BROWSER_KEYRING: &str =
 pub const YTDLP_MISSING: &str =
     "yt-dlp is missing, so the browser cannot be read. Install yt-dlp, then retry.";
 pub const WINDOW_NOT_OPENED: &str = "The browser's sign-in window could not be opened.";
-pub const WINDOW_SIGNED_OUT: &str =
-    "The sign-in window closed before you were signed in to YouTube. Retry.";
+pub const WINDOW_SIGNED_OUT: &str = "The sign-in window closed before YouTube had finished signing you in. Retry, and wait for YouTube's home page to load before you close it.";
 pub const SESSION_TOO_LARGE: &str =
     "This session is too large for the system keyring, so it cannot be kept there.";
 pub const NOT_COOKIES_TXT: &str = "This is not a cookies.txt file (Netscape format).";

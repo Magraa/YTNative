@@ -622,6 +622,7 @@ const COOKIES: &str = "# Netscape HTTP Cookie File\n\
         .youtube.com\tTRUE\t/\tTRUE\t1790000000\tPREF\tf6=40000000\n\
         #HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t1790000000\tSID\tsid-value\n\
         .youtube.com\tTRUE\t/\tTRUE\t1790000000\tSAPISID\tsapisid/value\n\
+        #HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t1790000000\tLOGIN_INFO\tlogin:value==\n\
         .youtube.com\tTRUE\t/feed\tTRUE\t1790000000\tPATHED\tskipped\n\
         www.youtube.com\tFALSE\t/\tTRUE\t1790000000\tHOSTONLY\tskipped\n\
         .google.com\tTRUE\t/\tTRUE\t1790000000\tNID\tother-site\n";
@@ -630,7 +631,7 @@ const COOKIES: &str = "# Netscape HTTP Cookie File\n\
 fn header_from_cookies_txt() {
     assert_eq!(
         cookie_header(COOKIES).unwrap(),
-        "PREF=f6=40000000; SID=sid-value; SAPISID=sapisid/value"
+        "PREF=f6=40000000; SID=sid-value; SAPISID=sapisid/value; LOGIN_INFO=login:value=="
     );
 }
 
@@ -643,4 +644,28 @@ fn signed_out_cookies_are_refused() {
             .contains("no signed-in")
     );
     assert!(cookie_header("<html>not cookies</html>").is_err());
+}
+
+#[test]
+fn a_sign_in_youtube_has_not_finished_is_refused() {
+    // Google's cookies are there and YouTube's own is not: the window was
+    // closed, or the file exported, too soon.
+    let unfinished: String = COOKIES
+        .lines()
+        .filter(|line| !line.contains("LOGIN_INFO"))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    assert_eq!(
+        cookie_header(&unfinished).unwrap_err(),
+        privacy::COOKIES_SIGNED_OUT
+    );
+    assert!(is_signed_in("SAPISID=a; LOGIN_INFO=b"));
+    assert!(is_signed_in("LOGIN_INFO=b; __Secure-3PAPISID=a"));
+    for incomplete in [
+        "SAPISID=a; SID=b",
+        "LOGIN_INFO=b",
+        "SAPISID=a; X=LOGIN_INFO=",
+    ] {
+        assert!(!is_signed_in(incomplete), "{incomplete}");
+    }
 }

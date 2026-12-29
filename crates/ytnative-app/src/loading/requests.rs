@@ -321,6 +321,7 @@ impl App {
         }
         self.save_settings();
         if moved {
+            self.forget_recommended_locations();
             // Chosen once, on whichever page: nothing to wait for.
             self.for_you_refresh = ForYouRefresh::default();
             self.load_for_you(false, false);

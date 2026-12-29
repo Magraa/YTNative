@@ -1,6 +1,7 @@
 //! What the views draw from: the state, and the small types it holds.
 
 use ytnative_backend::YouTubeRequestStatus;
+use ytnative_core::download::DownloadError;
 
 use super::{
     Account, AccountSubscriptionsIndex, Action, Channel, ChannelAbout, ChannelHeader, ChannelMeta,
@@ -195,6 +196,10 @@ pub struct State {
     pub watching: Option<Video>,
     /// The list the video being watched was opened from.
     pub up_next: Vec<Video>,
+    /// `up_next` is For you's: it goes when those recommendations do.
+    pub up_next_recommended: bool,
+    /// The Short being left, while the next one pushes it off the stage.
+    pub short_slide: Option<crate::ShortSlide>,
     /// Shown over the video in place of the picture.
     pub player_error: Option<String>,
     pub youtube_requests: YouTubeRequestStatus,
@@ -282,7 +287,8 @@ pub struct State {
     pub browser_profiles: Vec<account::BrowserProfile>,
     /// The browser's separate sign-in window.
     pub sign_in_window: crate::SignInWindow,
-    /// The account whose kept session YouTube no longer accepts.
+    /// The account whose kept session YouTube no longer accepts, or cannot
+    /// play videos.
     pub expired_account: Option<u32>,
     /// The form's Advanced part (a browser and profile by hand) is open.
     pub account_advanced: bool,
@@ -426,17 +432,27 @@ impl State {
         matches!(self.account, AccountState::SignedIn(_))
     }
 
-    /// Whether the video failed in a way that signing in can get past.
+    /// Whether the video failed in a way that signing in can get past, for
+    /// the account signed in too when its session cannot play videos.
     pub fn sign_in_could_help(&self) -> bool {
-        !self.signed_in()
-            && self.player_error.as_deref().is_some_and(|error| {
-                [
-                    ytnative_mpv::Failure::BotCheck,
-                    ytnative_mpv::Failure::AgeRestricted,
-                ]
-                .into_iter()
-                .any(|failure| error == crate::failure_message(failure))
-            })
+        self.player_error.as_deref().is_some_and(|error| {
+            error == DownloadError::SignInIncomplete.message()
+                || !self.signed_in()
+                    && [
+                        ytnative_mpv::Failure::BotCheck,
+                        ytnative_mpv::Failure::AgeRestricted,
+                    ]
+                    .into_iter()
+                    .any(|failure| error == crate::failure_message(failure))
+        })
+    }
+
+    /// Has the account signed in offer to sign in again. It stays signed in:
+    /// its session still opens everything but videos.
+    pub(crate) fn sign_in_is_incomplete(&mut self) {
+        if let AccountState::SignedIn(id) = self.account {
+            self.expired_account = Some(id);
+        }
     }
 
     /// Whether `index` is the active keyboard cursor row or card.

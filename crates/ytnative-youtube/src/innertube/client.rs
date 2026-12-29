@@ -196,28 +196,10 @@ impl Client {
         if extract_sapisid(&cookie).is_none() {
             return Err(Error::Auth(AuthError::NoLogin));
         }
-        *self
-            .cookie
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(cookie);
-        let check = self
-            .post_raw(
-                "account/account_menu",
-                &json!({
-                    "deviceTheme": "DEVICE_THEME_SUPPORTED",
-                    "userInterfaceTheme": "USER_INTERFACE_THEME_DARK"
-                }),
-                true,
-                None,
-            )
-            .await;
-        match check {
-            Ok(resp) => {
-                let logged_in = resp
-                    .at("/responseContext/mainAppWebResponseContext/loggedOut")
-                    .and_then(Value::as_bool)
-                    != Some(true)
-                    && resp.get("actions").is_some();
+        self.hold_cookie(cookie);
+        match self.account_menu().await {
+            Ok(menu) => {
+                let logged_in = !logged_out(&menu) && menu.get("actions").is_some();
                 if logged_in {
                     Ok(())
                 } else {
@@ -230,6 +212,34 @@ impl Client {
                 Err(err)
             }
         }
+    }
+
+    /// Keeps a session in memory, unchecked.
+    pub(crate) fn hold_cookie(&self, cookie: String) {
+        *self
+            .cookie
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(cookie);
+    }
+
+    /// Asks for the account's menu, which only a live session gets.
+    async fn account_menu(&self) -> Result<Value, Error> {
+        self.post_raw(
+            "account/account_menu",
+            &json!({
+                "deviceTheme": "DEVICE_THEME_SUPPORTED",
+                "userInterfaceTheme": "USER_INTERFACE_THEME_DARK"
+            }),
+            true,
+            None,
+        )
+        .await
+    }
+
+    /// Whether YouTube says that the session has ended. Any other failure
+    /// leaves it open, a 403 too: that can be a limit on requests.
+    pub async fn session_ended(&self) -> bool {
+        says_ended(&self.account_menu().await)
     }
 
     pub async fn user_auth_remove_cookie(&self) {
@@ -465,6 +475,21 @@ impl Client {
         let (_, permit) = check_get(response, permit).await?;
         permit.success();
         Ok(())
+    }
+}
+
+/// Whether YouTube answered as it does to somebody signed out.
+fn logged_out(answer: &Value) -> bool {
+    answer
+        .at("/responseContext/mainAppWebResponseContext/loggedOut")
+        .and_then(Value::as_bool)
+        == Some(true)
+}
+
+fn says_ended(menu: &Result<Value, Error>) -> bool {
+    match menu {
+        Ok(menu) => logged_out(menu),
+        Err(error) => matches!(error, Error::HttpStatus(401, _)),
     }
 }
 

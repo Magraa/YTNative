@@ -114,6 +114,7 @@ fn show_pip_contents(
             locale,
             audio_only: snapshot.audio_only,
             thumbnail: snapshot.thumbnail.as_deref(),
+            poster: None,
             player_error: snapshot.player_error.as_deref(),
             retry_hint: None,
             demo_synthetic_images: snapshot.demo_synthetic_images,

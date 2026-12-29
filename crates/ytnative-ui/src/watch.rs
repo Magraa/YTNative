@@ -1,8 +1,9 @@
 //! The watch page, laid out as YouTube's: the video pane and its
 //! controls, the title, the channel's line with the actions, the
-//! description, chapters and comments, and the Up next pane beside them.
+//! description and comments, and beside them the chapters and Up next.
 
 mod actions;
+mod chapters;
 mod comments;
 mod heights;
 mod layout;
@@ -10,11 +11,12 @@ mod menus;
 mod queue;
 mod shorts;
 mod video;
+use chapters::{chapters_below, chapters_beside};
 use layout::{
     GAP, METADATA_RESERVE, WIDE, theater_columns, video_box, watch_aspect, watch_columns,
 };
 use queue::{queue, related, up_next};
-use shorts::shorts;
+use shorts::{Slide, shorts};
 use video::{about_video, video_pane};
 
 use egui::{
@@ -82,7 +84,7 @@ pub fn show(
                     ui.horizontal_top(|ui| {
                         ui.vertical(|ui| {
                             ui.set_width(main);
-                            about_video(ui, state, &watching, status, actions);
+                            about_video(ui, state, &watching, status, true, actions);
                         });
                         ui.add_space((GAP - ui.spacing().item_spacing.x).max(0.0));
                         ui.vertical(|ui| {
@@ -95,7 +97,7 @@ pub fn show(
                     });
                     ui.add_space(24.0);
                 } else {
-                    about_video(ui, state, &watching, status, actions);
+                    about_video(ui, state, &watching, status, true, actions);
                     ui.add_space(24.0);
                     queue(ui, state, actions);
                     up_next(ui, state, false, actions);
@@ -111,12 +113,13 @@ pub fn show(
                         ui.set_width(columns.video.x);
                         scrolled_past_video =
                             video_pane(ui, state, status, surface, columns.video, actions);
-                        about_video(ui, state, &watching, status, actions);
+                        about_video(ui, state, &watching, status, false, actions);
                     });
                     ui.add_space((GAP - ui.spacing().item_spacing.x).max(0.0));
                     ui.vertical(|ui| {
                         ui.set_width(columns.sidebar);
                         let large = columns.large;
+                        chapters_beside(ui, state, status, columns.video.y, actions);
                         queue(ui, state, actions);
                         up_next(ui, state, large, actions);
                         ui.add_space(24.0);
@@ -127,7 +130,7 @@ pub fn show(
             } else {
                 let size = video_box(vec2(ui.available_width(), height_budget), aspect);
                 scrolled_past_video = video_pane(ui, state, status, surface, size, actions);
-                about_video(ui, state, &watching, status, actions);
+                about_video(ui, state, &watching, status, true, actions);
                 ui.add_space(24.0);
                 queue(ui, state, actions);
                 up_next(ui, state, false, actions);
@@ -159,7 +162,19 @@ pub fn fullscreen(
         .frame(Frame::new().fill(Color32::BLACK))
         .show(ui, |ui| {
             let rect = ui.max_rect();
-            player::player(ui, rect, state, status, surface, Mode::Fullscreen, actions);
+            let slide = Slide::on(ui, state, rect);
+            slide.clipped(ui, |ui| {
+                player::player(
+                    ui,
+                    slide.new,
+                    state,
+                    status,
+                    surface,
+                    Mode::Fullscreen,
+                    actions,
+                );
+            });
+            slide.draw_leaving(ui, state, surface, false);
         });
 }
 

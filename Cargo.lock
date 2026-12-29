@@ -6161,6 +6161,7 @@ dependencies = [
  "env_logger",
  "fastframe-instance",
  "log",
+ "ytnative-core",
 ]
 
 [[package]]

@@ -2515,8 +2515,8 @@ msgstr "No se pudo leer la sesión guardada del navegador. Inicia sesión median
 msgid "The browser's sign-in window could not be opened."
 msgstr "No se pudo abrir la ventana de inicio de sesión del navegador."
 
-msgid "The sign-in window closed before you were signed in to YouTube. Retry."
-msgstr "La ventana de inicio de sesión se cerró antes de que iniciaras sesión en YouTube. Inténtalo de nuevo."
+msgid "The sign-in window closed before YouTube had finished signing you in. Retry, and wait for YouTube's home page to load before you close it."
+msgstr "La ventana de inicio de sesión se cerró antes de que YouTube terminara de iniciar tu sesión. Inténtalo de nuevo y espera a que cargue la página principal de YouTube antes de cerrarla."
 
 msgid "These cookies have no signed-in YouTube session. Sign in to youtube.com before exporting them."
 msgstr "Estas cookies no contienen una sesión iniciada de YouTube. Inicia sesión en youtube.com antes de exportarlas."
@@ -2544,6 +2544,12 @@ msgstr "YouTube pidió confirmar que no eres un bot en esta conexión. Inicia se
 
 msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
 msgstr "YouTube pidió confirmar que no eres un bot aunque tienes la sesión iniciada. Comprueba que youtube.com funciona en tu navegador o inténtalo más tarde."
+
+msgid "YouTube asked to confirm you are not a bot, and the video could not be looked up with your account either. Try again later."
+msgstr "YouTube pidió confirmar que no eres un bot y tampoco se pudo consultar el vídeo con tu cuenta. Inténtalo más tarde."
+
+msgid "Your YouTube sign-in is incomplete, so videos cannot play with your account. Sign in again, and wait for YouTube's home page to load before you close the window."
+msgstr "Tu inicio de sesión en YouTube está incompleto, así que los vídeos no se pueden reproducir con tu cuenta. Inicia sesión de nuevo y espera a que cargue la página principal de YouTube antes de cerrar la ventana."
 
 msgid "Recommendations"
 msgstr "Recomendaciones"

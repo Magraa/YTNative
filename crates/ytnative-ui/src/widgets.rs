@@ -338,44 +338,6 @@ pub fn on_card(palette: &Palette) -> Palette {
     raised
 }
 
-/// One selectable row in a list or menu: a rounded fill on hover, and
-/// `surface_active` when selected (the keyboard's cursor). `parts` are
-/// `(text, colour)` runs.
-pub fn row(ui: &mut Ui, palette: &Palette, selected: bool, parts: &[(&str, Color32)]) -> Response {
-    let single_height = line(ui) + 12.0;
-    let top = ui.next_widget_position().y;
-    let clip = ui.clip_rect();
-    let avail = ui.available_width();
-    let single_line = !parts.iter().any(|(text, _)| text.contains('\n'));
-    let char_count: usize = parts.iter().map(|(text, _)| text.len()).sum();
-    if single_line
-        && (top > clip.bottom()
-            || (top + single_height < clip.top() && (char_count as f32) * 8.0 < avail - 20.0))
-    {
-        return ui
-            .allocate_exact_size(vec2(avail, single_height), Sense::click())
-            .1;
-    }
-    let font = theme::regular(14.0);
-    let mut job = LayoutJob::default();
-    for (text, color) in parts {
-        job.append(text, 0.0, egui::TextFormat::simple(font.clone(), *color));
-    }
-    let galley = ui.painter().layout_job(job);
-    let height = galley.rect.height().max(line(ui)) + 12.0;
-    let (rect, response) = ui.allocate_exact_size(vec2(avail, height), Sense::click());
-    if !ui.is_rect_visible(rect) {
-        return response;
-    }
-    row_fill(ui, palette, rect, &response, selected);
-    let text_pos = pos2(
-        rect.left() + 10.0,
-        rect.center().y - galley.rect.height() / 2.0,
-    );
-    ui.painter().galley(text_pos, galley, palette.text);
-    response
-}
-
 /// A round avatar in `rect`: the picture, or the name's initial on
 /// `secondary` with a `window` letter while there is none.
 pub fn avatar(ui: &Ui, palette: &Palette, url: Option<&str>, name: &str, rect: Rect) {

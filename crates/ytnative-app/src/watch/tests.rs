@@ -387,6 +387,63 @@ fn a_short_found_by_a_search_is_followed_by_shorts_and_a_video_by_videos() {
     assert_eq!(visible_videos(&state, &a), [a.clone(), b]);
 }
 
+/// Up next keeps a copy of For you: left behind, it went on playing the
+/// account's videos, and each one entered the profile's history.
+#[test]
+fn up_next_does_not_go_on_with_the_source_for_you_left() {
+    use ytnative_core::model::FeedFilter;
+
+    let [a, b, c] =
+        ["aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"].map(|id| Video::from_id(id.to_owned()));
+    let list = vec![a.clone(), b.clone(), c.clone()];
+    for prefer_local in [true, false] {
+        for filter in [FeedFilter::ForYou, FeedFilter::All] {
+            let mut state = State {
+                account: crate::AccountState::SignedIn(1),
+                view: View::Home,
+                feed_filter: filter,
+                feed: Listing::Ready(list.clone()),
+                for_you: Listing::Ready(list.clone()),
+                ..State::default()
+            };
+            state.settings.recommendations.prefer_local = !prefer_local;
+            // One video waits in its tab while another from the same list plays.
+            state.video_tabs.open(a.clone());
+            state.play_from_list(&a);
+            let playing = state.take_playing_context();
+            state.video_tabs.stash(
+                &a.id,
+                TabSnapshot {
+                    playing,
+                    ..TabSnapshot::default()
+                },
+            );
+            state.video_tabs.add(b.clone());
+            state.play_from_list(&b);
+            state.watching = Some(b.clone());
+            state.autoplay = Some((c.clone(), Instant::now()));
+            assert_eq!(state.next_video(), Some(&c));
+
+            // Tuning the same source changes nothing that plays.
+            let mut next = state.settings.recommendations.clone();
+            next.muted = "promo".into();
+            assert!(!state.use_recommendations(next.clone(), &mut HashMap::new()));
+            assert_eq!(state.up_next, list);
+
+            next.prefer_local = prefer_local;
+            assert!(state.use_recommendations(next, &mut HashMap::new()));
+            // The subscriptions' videos are nobody's recommendations.
+            let kept = filter == FeedFilter::All;
+            assert_eq!(state.next_video().is_some(), kept);
+            assert_eq!(state.autoplay.is_some(), kept);
+            let waiting = state.video_tabs.take_context(&a.id).unwrap();
+            assert_eq!(waiting.playing.up_next.is_empty(), !kept);
+            state.give_playing_context(waiting.playing);
+            assert_eq!(state.up_next.is_empty(), !kept);
+        }
+    }
+}
+
 #[test]
 fn a_tab_keeps_its_list_and_stopping_forgets_the_last_one() {
     let a = Video::from_id("aaaaaaaaaaa".into());
@@ -566,6 +623,7 @@ fn tab_snapshot_account_clear_keeps_local_playback_state() {
     let mut snapshot = TabSnapshot {
         playing: PlayingContext {
             up_next: vec![Video::from_id("vid00000002".into())],
+            recommended: true,
             playlist: Some("PLprivate".into()),
             more: None,
         },
@@ -602,6 +660,7 @@ fn tab_snapshot_account_clear_keeps_local_playback_state() {
     assert!(!cached.matches(Quality::Max(1080), false, 1_999_999_950));
 
     snapshot.clear_account_data();
+    assert!(snapshot.playing.up_next.is_empty());
     assert!(snapshot.playing.playlist.is_none());
     assert!(snapshot.watch.details.is_none());
     assert!(snapshot.watch.comments.is_none());

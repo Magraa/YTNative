@@ -281,8 +281,8 @@ impl State {
 
     /// Puts `preferences` in use and drops the recommendations they make
     /// old, with any answer on its way. Returns whether For you now comes
-    /// from the other source.
-    fn use_recommendations(
+    /// from the other source: no list of the one left stays anywhere.
+    pub(super) fn use_recommendations(
         &mut self,
         preferences: ytnative_storage::settings::Recommendations,
         generations: &mut HashMap<Slot, u64>,
@@ -292,6 +292,7 @@ impl State {
         let moved = from_account != self.for_you_from_account();
         if moved {
             self.for_you_source = None;
+            self.forget_recommended_up_next();
         }
         // The rest of the preferences say nothing about the account's.
         if moved || !from_account {

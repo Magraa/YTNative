@@ -13,6 +13,7 @@ egui.workspace = true
 env_logger.workspace = true
 fastframe-instance.workspace = true
 log.workspace = true
+ytnative-core.workspace = true
 
 [lints]
 workspace = true

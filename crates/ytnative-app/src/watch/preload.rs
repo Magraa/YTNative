@@ -20,6 +20,7 @@ impl WarmSlot {
     pub(crate) fn stop(&mut self) {
         if let Some(surface) = &self.surface {
             surface.set_viewport(None);
+            surface.drop_kept();
             surface.forget();
         }
         if let Err(error) = self.player.set_background(true) {
@@ -57,6 +58,7 @@ impl WarmSlot {
 pub(super) fn prepare_slot_for_warm(player: &mut Mpv, surface: Option<&VideoSurface>) {
     if let Some(surface) = surface {
         surface.set_viewport(None);
+        surface.drop_kept();
     }
     if let Err(error) = player.set_background(true) {
         log::warn!("mpv: {error}");
