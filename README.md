@@ -88,10 +88,10 @@ works and how to turn it off](docs/user-guide.md#running).
 
 | Area | In YTNative |
 |---|---|
-| Watch | In-window video, full screen, theater mode, audio-only mode, pop-out picture-in-picture, endless vertical Shorts, and a compact mini player |
+| Watch | In-window video, full screen, theater mode, audio-only mode (for one video or always), pop-out picture-in-picture, endless vertical Shorts, and a compact mini player |
 | Discover | Combined video and Shorts search with filters, channel tabs, playlists, and paginated feeds |
 | Stay in control | Captions (with global on/off setting, size, and background options), chapters, queue editing, per-channel speeds, configurable video buffer, keyboard shortcuts, `Ctrl+K` command palette, and desktop media controls |
-| Keep a library | Separate local profiles without an account, device subscriptions, Watch later, local playlists, history/resume, History sync, Google Takeout import, and optional signed-out downloads |
+| Keep a library | Separate local profiles without an account, each with its own recommendations, device subscriptions, Watch later, local playlists, history/resume, History sync, Google Takeout import, and optional signed-out downloads |
 | Read and explore | Descriptions, comments, and animated attachments; optional transcripts, timeline previews, SponsorBlock, and DeArrow |
 | Make it yours | Six interface languages (`EN`, `PT-BR`, `ES`, `FR`, `DE`, `IT`), light/dark themes, custom palettes, and system or bundled fonts |
 

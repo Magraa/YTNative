@@ -99,6 +99,7 @@ pub enum Action {
     PointAt(String),
     /// Whether to look videos up before they are opened.
     SetLookAhead(bool),
+    SetAlwaysAudioOnly(bool),
     /// The sidebar's buttons: their order and which are shown.
     SetSidebar(Vec<ytnative_storage::settings::SidebarEntry>),
     SetPlaybackBuffer(ytnative_storage::settings::PlaybackBuffer),

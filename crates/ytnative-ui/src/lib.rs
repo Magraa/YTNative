@@ -24,6 +24,7 @@ mod notifications;
 mod palette;
 mod player;
 mod profiles;
+mod recommendation_source;
 mod results;
 mod settings;
 mod shortcuts;

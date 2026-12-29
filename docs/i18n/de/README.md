@@ -92,10 +92,10 @@ ab](user-guide.md#ausführen).
 
 | Bereich | In YTNative |
 |---|---|
-| Ansehen | Video im Fenster, Vollbild, Kinomodus, Nur-Audio-Modus, separates Bild-in-Bild-Fenster, endloser vertikaler Shorts-Player und kompakter Miniplayer |
+| Ansehen | Video im Fenster, Vollbild, Kinomodus, Nur-Audio-Modus (für ein Video oder immer), separates Bild-in-Bild-Fenster, endloser vertikaler Shorts-Player und kompakter Miniplayer |
 | Entdecken | Kombinierte Video- und Shorts-Suche mit Filtern, Kanal-Tabs, Playlists und seitenweise geladenen Feeds |
 | Die Kontrolle behalten | Untertitel (mit globaler Ein/Aus-Einstellung, Größe und Hintergrund), Kapitel, bearbeitbare Warteschlange, Geschwindigkeit pro Kanal, einstellbarer Videopuffer, Tastaturkürzel, Befehlspalette (`Ctrl+K`) und Desktop-Mediensteuerung |
-| Eine Mediathek führen | Getrennte lokale Profile ohne Konto, Abos auf dem Gerät, Später ansehen, lokale Playlists, Verlauf/Fortsetzen, History sync (Verlaufssynchronisierung), Import aus Google Takeout und optionale Downloads ohne Anmeldung |
+| Eine Mediathek führen | Getrennte lokale Profile ohne Konto, jedes mit eigenen Empfehlungen, Abos auf dem Gerät, Später ansehen, lokale Playlists, Verlauf/Fortsetzen, History sync (Verlaufssynchronisierung), Import aus Google Takeout und optionale Downloads ohne Anmeldung |
 | Lesen und erkunden | Beschreibungen, Kommentare und animierte Anhänge; optionale Transkripte, Vorschaubilder in der Zeitleiste, SponsorBlock und DeArrow |
 | Nach Ihrem Geschmack | Sechs Oberflächensprachen (`EN`, `PT-BR`, `ES`, `FR`, `DE`, `IT`), helle/dunkle Designs, eigene Farbpaletten sowie System- oder mitgelieferte Schriften |
 

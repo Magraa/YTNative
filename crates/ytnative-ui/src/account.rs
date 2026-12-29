@@ -51,6 +51,8 @@ pub fn show(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
                     ui.add_space(24.0);
                     super::profiles::section(ui, state, actions);
                     ui.add_space(24.0);
+                    super::recommendation_source::section(ui, state, actions);
+                    ui.add_space(24.0);
                     add_account(ui, state);
                     ui.add_space(24.0);
                     browser_sign_in(ui, state, actions);

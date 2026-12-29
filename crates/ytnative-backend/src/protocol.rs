@@ -123,6 +123,8 @@ pub enum RecommendationCacheMode {
 
 /// Payload for [`Request::ForYou`], boxed to keep [`Request`] and [`Command`] compact.
 pub struct ForYouRequest {
+    /// YouTube's recommendations for the account; the rest is for the ones
+    /// made here.
     pub account: bool,
     /// Controls how local candidate lookups read and refresh the cache.
     pub cache_mode: RecommendationCacheMode,

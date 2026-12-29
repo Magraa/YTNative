@@ -127,9 +127,12 @@ two inactive videos stay loaded for five minutes. Low memory releases them
 sooner, along with offscreen thumbnails; switching back to a released video
 takes longer.
 Audio-only mode (`Shift+A` or the headphones button in the player's controls)
-streams and decodes
-only the audio track (`ba/b` and `vid=no`) for the current video, resetting to
-standard video when opening another video or restarting the app.
+streams and decodes only the audio track (`ba/b` and `vid=no`) for the current
+video, resetting to standard video when opening another video or restarting
+the app. Settings → Playback → **Always play audio only** (off by default)
+opens every video and Short that way instead; `Shift+A` or the button then
+brings the picture back for the current video only. A video tab you go back to
+stays as you left it, and each profile remembers its own choice.
 
 Settings → Playback → **Get the next videos ready** (on by default) looks
 videos up before you open them, because finding a video's streams is most of
@@ -286,10 +289,23 @@ palette. Each profile has its own subscriptions, history, Watch later,
 playlists, hidden videos, blocked channels, open tabs and **For you** topics.
 Signed out, its **For you** comes from the videos YouTube lists as related to
 what you watched in that profile, and from the topics you choose; the more you
-watch in it, the better it fits. Settings and downloads are shared. An account
-you sign in to belongs to the profile in use, so a profile can also have an
-account of its own. A library backup holds the profile in use. There can be
-ten profiles, and removing one deletes its lists.
+watch in it, the better it fits. The **Recommendations** and **Always play
+audio only** choices belong to the profile too; the other settings and the
+downloads are shared. An account you sign in to belongs to the profile in use,
+so a profile can also have an account of its own. A profile you create while
+signed in keeps using the same Google account, unless you turn that off beside
+its name; its **For you** then starts on **This YTNative profile**. A library
+backup holds the profile in use. There can be ten profiles, and removing one
+deletes its lists.
+
+**Recommendations**, below the profiles on the account page, chooses where the
+profile's **For you** comes from. **Google account** shows YouTube's
+recommendations for the signed-in account; if YouTube has none, YTNative says
+so and does not show another list in their place. **This YTNative profile**
+uses only what you watched in this profile and its topics, even while you are
+signed in. A change reloads **For you** at once. Signed out, only **This
+YTNative profile** works. Likes, the account's playlists and signed-in
+playback use the Google account with either choice.
 
 **With your YouTube accounts**, each account is named and kept in the
 keyring under its own entry: add several, switch from the account page
@@ -383,13 +399,16 @@ duration filter excludes videos with unknown length. Duration only filters
 existing history-based candidates. Select a topic (or opt in to a custom-interest
 search) to fetch new candidates matching the selected duration.
 
-When signed in, YouTube's recommendations remain the default; enable **Use
-local ranking instead of YouTube recommendations** to apply these settings to
-your feed. Enable **Search YouTube for custom interests without watch history (signed out)** to search for custom interests if
-there is no eligible watch history. Enable **Search YouTube for custom interests with watch history (signed out)** separately to search
-for them when there is eligible history. Either allows up to three custom terms
-within the limit of five topic searches per refresh. Muted terms never leave the
-device.
+When signed in, YouTube's recommendations remain the default, and these
+settings are greyed out because YouTube chooses the videos. Enable **Use local
+ranking instead of YouTube recommendations** to apply them to your feed. It is
+the same setting as **Recommendations** on the account page: changing one
+changes the other. Enable **Search YouTube for custom interests without watch
+history (signed out)** to search for custom interests if there is no eligible
+watch history. Enable **Search YouTube for custom interests with watch history
+(signed out)** separately to search for them when there is eligible history.
+Either allows up to three custom terms within the limit of five topic searches
+per refresh. Muted terms never leave the device.
 
 ## New-upload alerts
 

@@ -102,6 +102,12 @@ Five things the owner reported on 28 December 2026, in the order they were done.
   was watched in that profile, plus chosen topics, ranked on this PC. YouTube's
   personal Home feed exists only for signed-in accounts.
 
+- **Where For you comes from** is a choice of each profile, on the account page:
+  the Google account or the profile itself. One never fills in for the other. A
+  profile created while signed in can share the account and starts on its own
+  recommendations.
+- **Always play audio only** is a choice of each profile too.
+
 ### Phase 6: Next features (not started)
 1. Use the video format the graphics card can decode. The GTX 1650 SUPER is
    believed to lack AV1 decoding, which would push that work to the processor.

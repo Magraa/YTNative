@@ -1,6 +1,6 @@
 //! Deliberately isolated UI harness. No backend, keyring, user files, network,
 //! media controls or single-instance channel are created here.
-use ytnative_app::{Action, Page, State, apply_sidebar_action};
+use ytnative_app::{AccountState, Action, Page, State, apply_sidebar_action};
 use ytnative_appearance::theme;
 use ytnative_core::model::*;
 use ytnative_i18n::{Locale, gettext as tr};
@@ -198,7 +198,7 @@ pub(crate) fn fixture(page: &str) -> State {
         "liked" => View::Liked,
         "playlists" => View::Playlists,
         "settings" => View::Settings,
-        "account" => View::Account,
+        "account" | "account-signed-in" => View::Account,
         _ => View::Home,
     };
     if page == "subscriptions" {
@@ -214,7 +214,7 @@ pub(crate) fn fixture(page: &str) -> State {
         state.alerts_visit = videos.iter().take(8).cloned().collect();
         state.notifications_popup_open = true;
     }
-    if page == "account" {
+    if matches!(page, "account" | "account-signed-in") {
         state.library.rename_profile(1, "Study");
         state.library.add_profile("Music");
         state
@@ -225,6 +225,10 @@ pub(crate) fn fixture(page: &str) -> State {
                 name: "Demo account".into(),
                 source: AccountSource::File,
             });
+    }
+    if page == "account-signed-in" {
+        state.account = AccountState::SignedIn(1);
+        state.library.active_account = Some(1);
     }
     if page == "playlist" {
         state.page = Some(Page::Playlist {

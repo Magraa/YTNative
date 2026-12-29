@@ -349,10 +349,9 @@ impl App {
     }
 
     /// Whether answers looked up ahead could be used at all: they are
-    /// signed out, and for the picture.
+    /// signed out.
     fn looks_ahead(&self, now: Instant) -> bool {
         self.state.settings.look_ahead
-            && !self.state.audio_only
             && self.player.is_some()
             && self.quick_lookup.args(false).is_some()
             && !self.bot_check.needs_session(now)
@@ -458,9 +457,14 @@ impl App {
         let streams = found
             .as_ref()
             .and_then(|loaded| loaded.streams.clone())
-            .filter(|_| !self.state.audio_only);
+            .map(|streams| {
+                let quality = self.state.settings.quality;
+                CachedStreams::looked_up(streams, quality, self.state.audio_only)
+            });
         let opened = match &streams {
-            Some(streams) => DirectFallback::open(player, streams, awaited.start, paused).map(Some),
+            Some(cached) => {
+                DirectFallback::open(player, &cached.streams, awaited.start, paused).map(Some)
+            }
             None => {
                 player.set_quick_lookup(None);
                 DirectFallback::look_up(player, &video.url(), awaited.start, paused, false)
@@ -476,11 +480,7 @@ impl App {
                 ));
                 self.direct_fallback = fallback;
                 if let Some((streams, loaded)) = streams.zip(found) {
-                    self.active_streams = Some(CachedStreams {
-                        streams,
-                        quality: self.state.settings.quality,
-                        audio_only: false,
-                    });
+                    self.active_streams = Some(streams);
                     self.show_looked_up(loaded);
                 }
             }

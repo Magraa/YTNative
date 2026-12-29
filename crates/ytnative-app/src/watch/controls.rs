@@ -62,6 +62,13 @@ impl App {
         }
     }
 
+    /// Whether videos of this profile open with their sound only from now on.
+    /// The one playing and the tabs left stay as they are.
+    pub(crate) fn set_always_audio_only(&mut self, on: bool) {
+        self.state.library.always_audio_only = on;
+        self.save_library();
+    }
+
     // Local vid switches (and a refused network reload) have no new Loaded event.
     fn resume_loaded_picture(&self) {
         if self.state.player_error.is_none()

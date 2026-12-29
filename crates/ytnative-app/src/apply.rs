@@ -72,6 +72,7 @@ impl App {
                 self.state.settings.look_ahead = on;
                 self.save_settings();
             }
+            Action::SetAlwaysAudioOnly(on) => self.set_always_audio_only(on),
             Action::SetSidebar(entries) => {
                 self.state.settings.sidebar = ytnative_storage::settings::sanitize_sidebar(entries);
                 self.save_settings();

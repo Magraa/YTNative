@@ -2544,3 +2544,51 @@ msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot pour cet
 
 msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
 msgstr "YouTube a demandé de confirmer que vous n’êtes pas un robot alors que vous êtes connecté. Vérifiez que youtube.com fonctionne dans votre navigateur ou réessayez plus tard."
+
+msgid "Recommendations"
+msgstr "Recommandations"
+
+msgid "Google account"
+msgstr "Compte Google"
+
+msgid "This YTNative profile"
+msgstr "Ce profil YTNative"
+
+msgid "Where For you comes from. Each profile remembers its own choice. Likes, the account's playlists and signed-in playback use your Google account with either one."
+msgstr "D'où vient Pour vous. Chaque profil retient son propre choix. Les « J'aime », les playlists du compte et la lecture connectée utilisent votre compte Google dans les deux cas."
+
+msgid "YouTube's recommendations for “{name}”."
+msgstr "Les recommandations de YouTube pour « {name} »."
+
+msgid "YouTube's recommendations for your account."
+msgstr "Les recommandations de YouTube pour votre compte."
+
+msgid "Sign in to a Google account to use this."
+msgstr "Connectez-vous à un compte Google pour utiliser ce choix."
+
+msgid "Only from what you watched in “{name}” and the topics you chose, even while you are signed in."
+msgstr "Uniquement à partir de ce que vous avez regardé dans « {name} » et des sujets choisis, même lorsque vous êtes connecté."
+
+msgid "The topics on Home are greyed out: YouTube chooses these videos, and topics only shape the profile's own recommendations."
+msgstr "Les sujets de l'Accueil sont grisés : YouTube choisit ces vidéos, et les sujets n'influencent que les recommandations propres au profil."
+
+msgid "These are greyed out because For you uses your Google account: YouTube chooses the videos. Turn the switch above on to use them."
+msgstr "Ces réglages sont grisés, car Pour vous utilise votre compte Google : YouTube choisit les vidéos. Activez l'interrupteur ci-dessus pour les utiliser."
+
+msgid "YouTube has no recommendations for your Google account now. It may need some watch history first."
+msgstr "YouTube n'a pas de recommandations pour votre compte Google pour l'instant. Il lui faut peut-être d'abord un peu d'historique de visionnage."
+
+msgid "Use this YTNative profile's"
+msgstr "Utiliser celles de ce profil YTNative"
+
+msgid "Keep using “{name}” in the new profile"
+msgstr "Continuer à utiliser « {name} » dans le nouveau profil"
+
+msgid "Its For you starts on “This YTNative profile”. When off, the new profile starts signed out."
+msgstr "Son Pour vous commence sur « Ce profil YTNative ». Désactivé, le nouveau profil démarre déconnecté."
+
+msgid "Always play audio only"
+msgstr "Toujours lire uniquement l'audio"
+
+msgid "Every video and Short opens with its sound only, without downloading the picture. Shift+A brings the picture back for the current video. Each profile remembers its own choice."
+msgstr "Chaque vidéo et chaque Short s'ouvre avec le son seul, sans télécharger l'image. Shift+A rétablit l'image pour la vidéo en cours. Chaque profil retient son propre choix."

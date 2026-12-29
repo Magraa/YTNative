@@ -21,7 +21,7 @@ off by default does nothing until you turn it on.
 | 6 | Queue, autoplay, loop | Keep |
 | 7 | Mini player inside the app | Keep |
 | 8 | Picture-in-picture (separate small window) | Keep |
-| 9 | Audio-only mode | Keep |
+| 9 | Audio-only mode, for one video or always (a choice of each profile) | Keep |
 | 10 | Transcript panel | Keep |
 | 11 | Live streams | Keep |
 
@@ -32,7 +32,7 @@ off by default does nothing until you turn it on.
 | 12 | Search with filters and suggestions, now with Shorts | Keep |
 | 13 | Home feed, Subscriptions, channel pages, playlists | Keep |
 | 14 | Comments and replies (reading only) | Keep |
-| 15 | "For you": recommendations worked out on this PC, with topics and muted words | Keep |
+| 15 | "For you": recommendations worked out on this PC, with topics and muted words, or YouTube's for the signed-in account; each profile chooses | Keep |
 | 16 | Hide watched, Not interested, Don't recommend channel | Keep |
 
 ## Your library

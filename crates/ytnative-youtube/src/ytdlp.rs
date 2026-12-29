@@ -76,6 +76,15 @@ impl StreamUrls {
     pub fn is_fresh(&self, now: i64) -> bool {
         self.expires_at.saturating_sub(now) > EXPIRY_MARGIN_SECS
     }
+
+    /// The same without the picture, when its sound is a stream of its own.
+    #[must_use]
+    pub fn sound_only(mut self) -> Self {
+        if let Some(audio) = self.audio_url.take() {
+            self.primary_url = audio;
+        }
+        self
+    }
 }
 
 impl fmt::Debug for StreamUrls {
@@ -372,6 +381,24 @@ mod tests {
         assert_eq!(found.as_deref(), program.to_str());
         // Test programs have none beside them.
         assert_eq!(super::program(), "yt-dlp");
+    }
+
+    #[test]
+    fn sound_only_leaves_out_a_separate_picture() {
+        let streams = StreamUrls {
+            primary_url: "https://video.example.invalid/picture".to_owned(),
+            audio_url: Some("https://video.example.invalid/sound".to_owned()),
+            user_agent: Some("agent".to_owned()),
+            request_size: Some(1024),
+            expires_at: 2_000_000_000,
+        };
+        let sound = streams.clone().sound_only();
+        assert_eq!(sound.primary_url, "https://video.example.invalid/sound");
+        assert_eq!(sound.audio_url, None);
+        assert_eq!(sound.user_agent, streams.user_agent);
+        assert_eq!(sound.request_size, streams.request_size);
+        // One stream with both has no sound of its own to pick.
+        assert_eq!(sound.clone().sound_only(), sound);
     }
 
     #[test]

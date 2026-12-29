@@ -107,10 +107,8 @@ impl App {
                 return;
             }
         };
-        if self.state.audio_only
-            && let Some(audio) = streams.audio_url.take()
-        {
-            streams.primary_url = audio;
+        if self.state.audio_only {
+            streams = streams.sound_only();
         }
         // Paused or resumed since: what the player says now holds.
         let paused = player.status().paused;

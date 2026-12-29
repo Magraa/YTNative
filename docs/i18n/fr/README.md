@@ -92,10 +92,10 @@ désactivation](user-guide.md#lancement).
 
 | Domaine | Dans YTNative |
 |---|---|
-| Regarder | Vidéo dans la fenêtre, plein écran, mode cinéma, mode audio seul, fenêtre incrustée (PiP), Shorts verticaux en continu et mini-lecteur compact |
+| Regarder | Vidéo dans la fenêtre, plein écran, mode cinéma, mode audio seul (pour une vidéo ou toujours), fenêtre incrustée (PiP), Shorts verticaux en continu et mini-lecteur compact |
 | Découvrir | Recherche combinée vidéos et Shorts avec filtres, onglets de chaîne, playlists et flux paginés |
 | Garder le contrôle | Sous-titres (option globale activer/désactiver, taille et arrière-plan), chapitres, édition de la file d'attente, vitesse par chaîne, tampon vidéo configurable, raccourcis clavier, palette de commandes (`Ctrl+K`) et contrôles multimédias du bureau |
-| Gérer une bibliothèque | Profils locaux séparés sans compte, abonnements sur l'appareil, À regarder plus tard, playlists locales, historique/reprise, History sync (synchronisation de l'historique), import depuis Google Takeout et téléchargements facultatifs hors connexion |
+| Gérer une bibliothèque | Profils locaux séparés sans compte, chacun avec ses propres recommandations, abonnements sur l'appareil, À regarder plus tard, playlists locales, historique/reprise, History sync (synchronisation de l'historique), import depuis Google Takeout et téléchargements facultatifs hors connexion |
 | Lire et explorer | Descriptions, commentaires et pièces jointes animées ; transcriptions, aperçus sur la barre de progression, SponsorBlock et DeArrow en option |
 | Personnaliser | Six langues d'interface (`EN`, `PT-BR`, `ES`, `FR`, `DE`, `IT`), thèmes clair/sombre, palettes personnalisées et polices du système ou embarquées |
 

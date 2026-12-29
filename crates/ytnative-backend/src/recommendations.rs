@@ -39,21 +39,7 @@ pub(super) async fn for_you(
         topic_search_consent,
     } = request;
     if account {
-        match innertube::recommended(rp).await {
-            Ok((videos, more)) if !videos.is_empty() => {
-                return Ok(Payload::ForYou {
-                    videos,
-                    more,
-                    from_account: true,
-                    partial: false,
-                });
-            }
-            Ok(_) => log::info!("the account has no recommendations; making some here"),
-            Err(error) if error == ytnative_core::privacy::YOUTUBE_RATE_LIMITED => {
-                return Err(error);
-            }
-            Err(error) => log::warn!("the account's recommendations failed: {error}"),
-        }
+        return from_account(innertube::recommended(rp).await);
     }
     let rp = rp.clone();
     let public = rp.public_client();
@@ -109,6 +95,19 @@ pub(super) async fn for_you(
         videos,
         more: None,
         from_account: false,
+        partial: false,
+    })
+}
+
+/// YouTube's recommendations for the account, chosen over the profile's own:
+/// those never stand in for them, not even when there are none.
+fn from_account(
+    answer: Result<(Vec<Video>, Option<innertube::More>), String>,
+) -> Result<Payload, String> {
+    answer.map(|(videos, more)| Payload::ForYou {
+        videos,
+        more,
+        from_account: true,
         partial: false,
     })
 }

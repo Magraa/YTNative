@@ -33,6 +33,11 @@ pub(super) fn for_you(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
         Listing::Idle => {}
         Listing::Loading => results::loading(ui, state, "recommendations"),
         Listing::Failed(error) => results::failed(ui, state, error, actions),
+        Listing::Ready(videos)
+            if videos.is_empty() && state.for_you_source == Some(Source::Account) =>
+        {
+            nothing_from_account(ui, state, actions);
+        }
         Listing::Ready(videos) if videos.is_empty() => results::nothing(
             ui,
             state,
@@ -108,6 +113,38 @@ pub(super) fn for_you(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
     }
 }
 
+/// YouTube had nothing for the account: the profile's own recommendations
+/// are one click away, and never appear by themselves.
+fn nothing_from_account(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
+    let locale = state.settings.language;
+    results::centered(ui, |ui| {
+        ui.add(
+            egui::Label::new(
+                RichText::new(tr(
+                    locale,
+                    "YouTube has no recommendations for your Google account now. It may need some watch history first.",
+                ))
+                .font(theme::regular(14.0))
+                .color(state.palette.secondary),
+            )
+            .wrap(),
+        );
+        ui.add_space(8.0);
+        if widgets::button(
+            ui,
+            &state.palette,
+            &tr(locale, "Use this YTNative profile's"),
+            widgets::ButtonStyle::Primary,
+        )
+        .clicked()
+        {
+            let mut next = state.settings.recommendations.clone();
+            next.prefer_local = true;
+            actions.push(Action::SetRecommendations(next));
+        }
+    });
+}
+
 #[derive(Clone, Copy, Default)]
 struct RecommendationPanelState {
     open: bool,
@@ -132,7 +169,11 @@ pub(super) fn recommendation_controls(ui: &mut Ui, state: &State, actions: &mut 
     let locale = state.settings.language;
     let palette = &state.palette;
     let saved = &state.settings.recommendations;
-    let defaults = Recommendations::default();
+    // Where For you comes from is a choice of its own, which a reset keeps.
+    let defaults = Recommendations {
+        prefer_local: saved.prefer_local,
+        ..Recommendations::default()
+    };
 
     let panel_id = egui::Id::unique("local recommendation settings panel");
     let mut panel = ui
@@ -148,6 +189,8 @@ pub(super) fn recommendation_controls(ui: &mut Ui, state: &State, actions: &mut 
         .map_or_else(|| saved_text.clone(), |(_, draft)| draft);
     let text_dirty = interests_draft != saved.interests || muted_draft != saved.muted;
     let has_active_filters = *saved != defaults;
+    // YouTube's recommendations for the account take none of these.
+    let local_active = !state.for_you_from_account();
 
     let hairline = if palette.dark {
         Color32::from_white_alpha(20)
@@ -171,14 +214,14 @@ pub(super) fn recommendation_controls(ui: &mut Ui, state: &State, actions: &mut 
                     ui,
                     palette,
                     header_title.as_ref(),
-                    panel.open || has_active_filters,
+                    panel.open || (has_active_filters && local_active),
                     panel.open,
                 );
                 if toggle_resp.clicked() {
                     panel.open = !panel.open;
                 }
 
-                if !panel.open && has_active_filters {
+                if !panel.open && has_active_filters && local_active {
                     let summary = recommendation_summary(locale, saved);
                     if !summary.is_empty() {
                         ui.add_space(4.0);
@@ -250,8 +293,18 @@ pub(super) fn recommendation_controls(ui: &mut Ui, state: &State, actions: &mut 
                 ui.add_space(12.0);
             }
 
-            let local_fallback = state.for_you_source == Some(Source::Device);
-            let local_active = !state.signed_in() || saved.prefer_local || local_fallback;
+            if !local_active {
+                recommendation_hint(
+                    ui,
+                    palette,
+                    tr(
+                        locale,
+                        "These are greyed out because For you uses your Google account: YouTube chooses the videos. Turn the switch above on to use them.",
+                    )
+                    .as_ref(),
+                );
+                ui.add_space(12.0);
+            }
 
             ui.add_enabled_ui(local_active, |ui| {
                 // Topics section

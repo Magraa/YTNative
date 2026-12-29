@@ -1,27 +1,74 @@
 use super::*;
 
 #[test]
-fn signed_in_device_fallback_is_retained_until_an_explicit_account_probe() {
+fn for_you_is_the_accounts_only_while_signed_in_and_chosen() {
+    let mut state = State::default();
+    for (account, signed_in) in [
+        (AccountState::SignedOut, false),
+        (AccountState::SigningIn, false),
+        (AccountState::Failed("expired".into()), false),
+        (AccountState::SignedIn(1), true),
+    ] {
+        state.account = account;
+        state.settings.recommendations.prefer_local = false;
+        assert_eq!(state.for_you_from_account(), signed_in);
+        state.settings.recommendations.prefer_local = true;
+        assert!(!state.for_you_from_account());
+    }
+}
+
+#[test]
+fn choosing_the_other_source_drops_its_recommendations_and_late_answers() {
+    for (prefer_local, source) in [(true, Source::Account), (false, Source::Device)] {
+        for listing in [
+            Listing::Ready(vec![Video::from_id("other-source".into())]),
+            Listing::Loading,
+        ] {
+            let mut state = State {
+                account: AccountState::SignedIn(1),
+                for_you: listing,
+                for_you_source: Some(source),
+                for_you_more: Some(more("other-source")),
+                for_you_more_state: Fetch::Loading,
+                for_you_partial: true,
+                ..State::default()
+            };
+            state.settings.recommendations.prefer_local = !prefer_local;
+            let mut next = state.settings.recommendations.clone();
+            next.prefer_local = prefer_local;
+            // The generation is what lets an answer on its way land.
+            let mut generations = HashMap::from([(Slot::ForYou, 1), (Slot::Feed, 2)]);
+            assert!(state.use_recommendations(next, &mut generations));
+            assert_eq!(state.settings.recommendations.prefer_local, prefer_local);
+            assert!(matches!(state.for_you, Listing::Idle));
+            assert!(state.for_you_more.is_none() && !state.for_you_partial);
+            assert_eq!(state.for_you_source, None);
+            assert_eq!(generations, HashMap::from([(Slot::Feed, 2)]));
+        }
+    }
+}
+
+#[test]
+fn the_profiles_own_preferences_leave_the_accounts_recommendations_alone() {
     let mut state = State {
         account: AccountState::SignedIn(1),
-        for_you: Listing::Ready(vec![Video::from_id("device-fallback".into())]),
-        for_you_source: Some(Source::Device),
+        for_you: Listing::Loading,
         ..State::default()
     };
-    let mut preferences = state.settings.recommendations.clone();
-    preferences.muted = "promo".into();
-    assert!(state.recommendation_edit_is_ranking_only(&preferences));
     let mut generations = HashMap::from([(Slot::ForYou, 1)]);
-    state.invalidate_local_for_you(&mut generations);
-    assert!(matches!(state.for_you, Listing::Idle));
-    assert!(!state.should_request_account_for_you(false));
-    assert!(state.should_request_account_for_you(true));
+    let mut next = state.settings.recommendations.clone();
+    next.muted = "promo".into();
+    assert!(!state.use_recommendations(next.clone(), &mut generations));
+    assert!(matches!(state.for_you, Listing::Loading));
+    assert_eq!(generations.get(&Slot::ForYou), Some(&1));
 
-    state.settings.recommendations.prefer_local = true;
-    assert!(!state.should_request_account_for_you(true));
-    state.settings.recommendations.prefer_local = false;
-    state.for_you_source = None;
-    assert!(state.should_request_account_for_you(false));
+    // Signed out they are the only source, whatever the choice says.
+    state.account = AccountState::SignedOut;
+    next.muted = "advert".into();
+    next.prefer_local = true;
+    assert!(!state.use_recommendations(next, &mut generations));
+    assert!(matches!(state.for_you, Listing::Idle));
+    assert!(generations.is_empty());
 }
 
 #[test]

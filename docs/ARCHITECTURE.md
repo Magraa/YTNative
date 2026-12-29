@@ -61,7 +61,7 @@ All paths below are relative to [`crates/`](../crates/).
 |---|---|
 | `ytnative` | `src/main.rs`: startup; `src/cli.rs`: production arguments; `src/demo.rs`: offline harness and extended Clap options behind `demo`; `build.rs`: Windows icon embedding and PNG extraction from the packaged ICO |
 | `ytnative-http` | Public downloads on blocking workers, using pooled reqwest clients and a shared single-worker I/O runtime. Bounded metadata reads and streaming archive verification. |
-| `ytnative-ui` | `frame`: shell with `topbar`, `sidebar`, `shortcuts` and `toast`; `palette`: command palette modal; `player`, `watch`, `downloads`, `library`, `widgets`, `settings`, `account`, `profiles`: presentation; `bench`: frame-cost harness |
+| `ytnative-ui` | `frame`: shell with `topbar`, `sidebar`, `shortcuts` and `toast`; `palette`: command palette modal; `player`, `watch`, `downloads`, `library`, `widgets`, `settings`, `account`, `profiles`, `recommendation_source`: presentation; `bench`: frame-cost harness |
 | `ytnative-app` | `App`: runtime handles; `state`, `snapshots`, `history_cache`, `listing_caches`: view state; `lifecycle`, `frame`, `events`, `apply`: startup, frame loop, backend events and actions; `loading`, `watch`, `downloads`, `selection`, `accounts`, `profiles`, `notifications`, `player`, `images`, `dearrow`, `now_playing` |
 | `ytnative-backend` | `lib`: interface handle; `protocol`: `Command`, `Event`, `Slot`; `runtime` and `context`: worker startup and shared state; `dispatch`: task ordering; `commands/`: routing and domain handlers; `loading`: deadlines and cancellation; `recommendations`: For you candidates; `sessions`: account changes; `persistence`: background writers and final saves; `downloads`: signed-out download queue manager |
 | `ytnative-youtube` | `backoff`: shared request circuit; `innertube`: data/account API; `ytdlp`: extraction JSON and the quick lookup's arguments; `resolve`: one video's streams, looked up ahead; `download`: signed-out yt-dlp runner, line parser and progress tracker; `captions`: caption lists and their text for the player; `extras`: transcripts/storyboards; `thumbs`: bounded image cache; `sponsorblock`: segments; `dearrow`: community titles/thumbnails |
@@ -188,8 +188,9 @@ Lookups are requests to YouTube, so they are rationed: two at a time, none while
 a video the user opened is still loading, 24 kept, 30 unused ones per ten
 minutes. A bot check, HTTP 429 or a missing yt-dlp stops them for 30 minutes and
 never opens the request pause that would stop the user's own videos. They are
-off in audio-only mode, when memory is short, and when
-**Settings → Playback → Get the next videos ready** is off. Live and
+off when memory is short and when
+**Settings → Playback → Get the next videos ready** is off. A video opened with
+its sound only plays the audio address of the same lookup. Live and
 members-only videos are never looked up.
 
 A failed retry also ends in the playback error (and opens the request pause if
@@ -243,6 +244,9 @@ stateDiagram-v2
 | Native integration | Pass Wayland/X11 display handles to mpv for hardware-decoding interop; the eframe fork exposes `CreationContext::get_proc_address` |
 | End of video | `keep-open` makes `eof-reached`, not an end-file event, the playback completion signal |
 | Next video | Queue first, then Up next, then related; playlists keep mixed video and Shorts order, while standalone Shorts loop with `loop-file` |
+
+`State::opens_audio_only` decides how a video opens: a tab as it was left, any
+other video as the profile has it (`Library::always_audio_only`).
 
 In audio-only mode or with a playback error (including timeout), the root UI
 invalidates the picture and schedules deletion of the active RGBA8 target on
@@ -396,11 +400,14 @@ or listing requests. Cache hits are never paused.
 
 ## Local recommendations
 
-Home requests account recommendations by default when signed in. The device
-feed is a fallback or an explicit choice. Once the device fallback is on
-screen, preference edits keep using it; an explicit refresh, source change
-or session change can try the account feed again. Local preferences persist
-immediately, supersede any pending local load, and trigger a new local load
+For you has one source at a time, `State::for_you_from_account`: the Google
+account while signed in, unless the profile in use has `prefer_local` set. The
+switch on Home and **Recommendations** on the account page
+(`recommendation_source`) both edit that setting. Neither source stands in for
+the other: an account feed that is empty or fails says so. Moving to the other
+source (`State::use_recommendations`) clears the list, its next page and its
+request's generation, so a late answer from the source left is dropped, and
+loads the new one at once. Local preferences persist immediately, supersede any pending local load, and trigger a new local load
 after a 600 ms pause. A device library import or the first eligible watch
 invalidates a local result or a pending first page, but preserves ready account
 recommendations and their pagination. A change in eligible-history state
@@ -478,7 +485,7 @@ sequenceDiagram
 | Stored data | Location and guarantees |
 |---|---|
 | Library | `paths::Dirs::library`: device subscriptions, history/resume positions, Watch later, hidden videos and blocked channels, open video tabs (`open_tabs`, device-only, bounded to `OPEN_TABS_LIMIT`, reopened in the background on launch and excluded from backups), and device-only playlists (`local-` prefix, up to 200 playlists × 5,000 videos). Resume timestamps are pruned with history. Legacy device-scoped playlist IDs are replaced with randomly generated IDs and atomically saved at startup. |
-| Profiles | `library::profiles`: the library's own lists are those of the profile in use; the others wait in `profiles` with their recommendation preferences, open tabs and account ID. `Library::switch_profile` swaps the two and rebuilds the indexes; `App::switch_profile` stops playback, clears what belonged to the profile left and changes the session like an account switch, with a new epoch. A file with one unnamed profile is written as before. Backups hold the profile in use; accounts and the other settings are shared. |
+| Profiles | `library::profiles`: the library's own lists are those of the profile in use; the others wait in `profiles` with their recommendation preferences, audio-only choice, open tabs and account ID. `Library::share_account` gives a profile created while signed in the account in use, with `prefer_local` set. `Library::switch_profile` swaps the two and rebuilds the indexes; `App::switch_profile` stops playback, clears what belonged to the profile left and changes the session like an account switch, with a new epoch. A file with one unnamed profile is written as before. Backups hold the profile in use; accounts and the other settings are shared. |
 | Feed filter persistence | Rebuild indexes on deserialization, keeping the newest 5,000 unique hidden video IDs and 1,000 unique blocked channels. |
 | Settings | `paths::Dirs::settings`: playback, appearance and other preferences; new persisted fields need `#[serde(default)]` |
 | Downloads | `paths::Dirs::downloads`: device-local restartable download queue and history (bounded to 500 records, evicting oldest Finished/Failed first and never active work), persisted through its own `SaveGate` and `App::on_exit` final save; partial files live in `<cache>/downloads/partial/<id>/` and saved thumbnails in `<data>/downloads/thumbnails/` |

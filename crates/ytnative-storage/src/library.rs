@@ -86,6 +86,9 @@ pub struct Library {
     /// background tabs on launch. Device-local: excluded from backups.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     open_tabs: Arc<Vec<Video>>,
+    /// Videos open with their sound only. Each profile has its own choice.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub always_audio_only: bool,
     /// Whether loading assigned fresh IDs that must be saved.
     #[serde(skip)]
     migrated_playlist_ids: bool,

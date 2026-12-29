@@ -4,7 +4,7 @@
 use egui::{Label, Rect, RichText, Sense, Ui, vec2};
 
 use super::account::{active_pill, field};
-use super::settings::{row, row_text};
+use super::settings::{row, row_text, switch_row};
 use super::widgets::{self, ButtonStyle};
 use ytnative_app::{Action, ProfileAction, State, profile_name};
 use ytnative_appearance::theme;
@@ -44,6 +44,7 @@ pub(super) fn section(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
             }
             ui.add_space(12.0);
             create_row(ui, state, actions);
+            keep_account_row(ui, state, actions);
         });
     });
 }
@@ -215,6 +216,39 @@ fn create_row(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
     );
 }
 
+/// While signed in, whether the new profile uses the account too.
+fn keep_account_row(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
+    let account = state
+        .library
+        .active_account
+        .and_then(|id| state.library.account(id));
+    let Some(account) = account.filter(|_| state.signed_in() && state.library.can_add_profile())
+    else {
+        return;
+    };
+    let locale = state.settings.language;
+    let keep = !state.profile_form.signed_out;
+    let label = trf(
+        locale,
+        "Keep using “{name}” in the new profile",
+        &[("name", &account.name)],
+    );
+    ui.add_space(12.0);
+    if switch_row(
+        ui,
+        &state.palette,
+        &label,
+        &tr(
+            locale,
+            "Its For you starts on “This YTNative profile”. When off, the new profile starts signed out.",
+        ),
+        keep,
+        &label,
+    ) {
+        push(actions, ProfileAction::SetKeepAccount(!keep));
+    }
+}
+
 /// Whether the top bar has the button: with one profile there is nothing to
 /// switch.
 pub(super) fn in_top_bar(state: &State) -> bool {
@@ -269,10 +303,10 @@ pub(super) fn top_bar_button(ui: &mut Ui, state: &State, actions: &mut Vec<Actio
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    fn draw(
+    pub(crate) fn draw(
         ctx: &egui::Context,
         width: f32,
         events: Vec<egui::Event>,
@@ -302,7 +336,7 @@ mod tests {
         (actions, texts)
     }
 
-    fn click(at: egui::Pos2) -> [Vec<egui::Event>; 2] {
+    pub(crate) fn click(at: egui::Pos2) -> [Vec<egui::Event>; 2] {
         [true, false].map(|pressed| {
             vec![
                 egui::Event::PointerMoved(at),
@@ -316,7 +350,7 @@ mod tests {
         })
     }
 
-    fn find(texts: &[(String, Rect)], label: &str, nth: usize) -> egui::Pos2 {
+    pub(crate) fn find(texts: &[(String, Rect)], label: &str, nth: usize) -> egui::Pos2 {
         texts
             .iter()
             .filter(|(text, _)| text == label)
@@ -326,7 +360,7 @@ mod tests {
             .center()
     }
 
-    fn context() -> egui::Context {
+    pub(crate) fn context() -> egui::Context {
         let ctx = egui::Context::default();
         theme::install_fonts(&ctx);
         ctx
@@ -393,9 +427,46 @@ mod tests {
         );
     }
 
+    /// Signed in to the account 1, which has this name.
+    pub(crate) fn signed_in(name: &str) -> State {
+        let mut state = State {
+            account: ytnative_app::AccountState::SignedIn(1),
+            ..State::default()
+        };
+        state
+            .library
+            .accounts
+            .push(ytnative_storage::library::Account {
+                id: 1,
+                name: name.into(),
+                source: ytnative_core::model::AccountSource::File,
+            });
+        state.library.active_account = Some(1);
+        state
+    }
+
+    #[test]
+    fn a_new_profile_keeps_the_account_unless_told_not_to() {
+        const KEEP: &str = "Keep using “Work” in the new profile";
+        let mut state = signed_in("Work");
+        for signed_out in [false, true] {
+            state.profile_form.signed_out = signed_out;
+            assert_eq!(
+                press(&context(), &state, KEEP, 0),
+                [Action::Profile(ProfileAction::SetKeepAccount(signed_out))]
+            );
+        }
+        // Signed out there is no account to keep.
+        state.account = ytnative_app::AccountState::SignedOut;
+        let (_, texts) = draw(&context(), 900.0, Vec::new(), |ui, actions| {
+            section(ui, &state, actions);
+        });
+        assert!(texts.iter().all(|(text, _)| text != KEEP));
+    }
+
     #[test]
     fn everything_fits_a_narrow_window() {
-        let mut state = State::default();
+        let mut state = signed_in(&"Account ".repeat(6));
         let music = state.library.add_profile(&"Music ".repeat(6)).unwrap();
         for removing in [None, Some(music)] {
             state.profile_form.removing = removing;

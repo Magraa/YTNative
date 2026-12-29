@@ -250,8 +250,7 @@ impl App {
         }
     }
 
-    /// Asks for Home's For you: the account's when signed in, with this
-    /// computer's history as the seeds either way, in case it has none.
+    /// Asks for Home's For you, from the source the profile uses.
     pub(super) fn load_for_you(&mut self, force: bool, allow_probe: bool) {
         let refresh = std::mem::take(&mut self.for_you_refresh);
         let cache_mode = if !force && refresh.cache_only == Some(true) {
@@ -264,8 +263,7 @@ impl App {
         self.revoke_topic_search();
         let state = &self.state;
         let preferences = state.settings.recommendations.clone();
-        let account = cache_mode != RecommendationCacheMode::CacheOnly
-            && state.should_request_account_for_you(force);
+        let account = state.for_you_from_account();
         let seeds = ytnative_logic::recommend::seeds_for_library(&state.library);
         if seeds.is_empty() && !account && preferences.topic_queries(false).is_empty() {
             self.generations.remove(&Slot::ForYou);
@@ -311,24 +309,24 @@ impl App {
         if self.state.settings.recommendations == preferences {
             return;
         }
-        let source_changed =
-            self.state.settings.recommendations.prefer_local != preferences.prefer_local;
         let cache_only = !self.state.for_you_partial
             && (self.for_you_refresh.cache_only.is_some() || self.state.for_you_source.is_some())
             && self.state.recommendation_edit_is_ranking_only(&preferences);
         self.revoke_topic_search();
-        self.state.settings.recommendations = preferences;
+        let moved = self
+            .state
+            .use_recommendations(preferences, &mut self.generations);
         if self.state.view == View::Home && self.state.feed_filter == FeedFilter::ForYou {
             self.state.selection.clear();
         }
         self.save_settings();
-        // A source switch must discard even a ready account feed. Other edits
-        // only affect device candidates, not the account's rows or continuation.
-        if source_changed {
-            self.state.for_you_source = None;
+        if moved {
+            // Chosen once, on whichever page: nothing to wait for.
+            self.for_you_refresh = ForYouRefresh::default();
+            self.load_for_you(false, false);
+            return;
         }
-        self.state.invalidate_local_for_you(&mut self.generations);
-        if matches!(self.state.for_you, Listing::Ready(_)) {
+        if self.state.for_you_from_account() {
             return;
         }
         self.for_you_refresh

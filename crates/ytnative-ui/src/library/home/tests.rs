@@ -277,13 +277,13 @@ fn enter_in_custom_interests_submits_and_keeps_apply_button_rendered() {
 }
 
 #[test]
-fn signed_in_loading_device_fallback_keeps_local_topic_chips_enabled() {
-    let state = State {
+fn topic_chips_work_signed_in_once_the_profile_is_the_source() {
+    let mut state = State {
         account: AccountState::SignedIn(1),
         for_you: Listing::Loading,
-        for_you_source: Some(Source::Device),
         ..State::default()
     };
+    state.settings.recommendations.prefer_local = true;
     let mut driver = RecommendationControlsDriver::new(&state);
     let output = driver.open();
     let chip = find_text_center(&output.shapes, "Computing & Tech").expect("Computing & Tech chip");
@@ -292,6 +292,111 @@ fn signed_in_loading_device_fallback_keeps_local_topic_chips_enabled() {
         driver.actions,
         [Action::SetRecommendations(Recommendations {
             topics: vec![RecommendationTopic::Computing],
+            prefer_local: true,
+            ..Recommendations::default()
+        })]
+    );
+}
+
+const GREYED: &str = "These are greyed out because For you uses your Google account: YouTube chooses the videos. Turn the switch above on to use them.";
+
+#[test]
+fn greyed_topics_say_why_only_while_youtube_recommends() {
+    for (account, prefer_local, greyed) in [
+        (AccountState::SignedIn(1), false, true),
+        (AccountState::SignedIn(1), true, false),
+        (AccountState::SignedOut, false, false),
+    ] {
+        let mut state = State {
+            account,
+            // A list left on the screen is not what decides it.
+            for_you_source: Some(Source::Device),
+            ..State::default()
+        };
+        state.settings.recommendations.prefer_local = prefer_local;
+        let mut driver = RecommendationControlsDriver::new(&state);
+        let output = driver.open();
+        assert_eq!(
+            find_text_rect(&output.shapes, GREYED).is_some(),
+            greyed,
+            "{:?}, {prefer_local}",
+            state.account
+        );
+    }
+}
+
+#[test]
+fn a_reset_keeps_where_for_you_comes_from() {
+    let mut state = State {
+        account: AccountState::SignedIn(1),
+        ..State::default()
+    };
+    state.settings.recommendations.prefer_local = true;
+    let mut driver = RecommendationControlsDriver::new(&state);
+    let output = driver.open();
+    let reset = find_text_center(&output.shapes, "Reset to defaults").unwrap();
+    driver.click(reset, 2.1);
+    assert_eq!(driver.actions, [], "there is nothing to reset");
+
+    state.settings.recommendations.muted = "promo".into();
+    let mut driver = RecommendationControlsDriver::new(&state);
+    let output = driver.open();
+    let reset = find_text_center(&output.shapes, "Reset to defaults").unwrap();
+    driver.click(reset, 2.1);
+    assert_eq!(
+        driver.actions,
+        [Action::SetRecommendations(Recommendations {
+            prefer_local: true,
+            ..Recommendations::default()
+        })]
+    );
+}
+
+#[test]
+fn an_account_without_recommendations_offers_the_profiles_own() {
+    let ctx = egui::Context::default();
+    ytnative_appearance::theme::install_fonts(&ctx);
+    let state = State {
+        account: AccountState::SignedIn(1),
+        for_you: Listing::Ready(Vec::new()),
+        for_you_source: Some(Source::Account),
+        ..State::default()
+    };
+    let draw = |events: Vec<egui::Event>| {
+        let mut actions = Vec::new();
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(900.0, 600.0))),
+                events,
+                ..Default::default()
+            },
+            |ui| super::recommendations::for_you(ui, &state, &mut actions),
+        );
+        output.textures_delta.clear();
+        (actions, output.shapes)
+    };
+    draw(Vec::new());
+    let (_, shapes) = draw(Vec::new());
+    let button = find_text_center(&shapes, "Use this YTNative profile's").expect("the button");
+    let mut actions = Vec::new();
+    for pressed in [true, false] {
+        actions.extend(
+            draw(vec![
+                egui::Event::PointerMoved(button),
+                egui::Event::PointerButton {
+                    pos: button,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ])
+            .0,
+        );
+    }
+    assert_eq!(
+        actions,
+        [Action::SetRecommendations(Recommendations {
+            prefer_local: true,
             ..Recommendations::default()
         })]
     );

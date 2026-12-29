@@ -46,6 +46,21 @@ pub(crate) fn playback(ui: &mut Ui, state: &State, actions: &mut Vec<Action>) {
                 actions.push(Action::SetCaptions(!captions));
             }
             ui.add_space(12.0);
+            let audio_only = state.library.always_audio_only;
+            if switch_row(
+                ui,
+                palette,
+                &tr(locale, "Always play audio only"),
+                &tr(
+                    locale,
+                    "Every video and Short opens with its sound only, without downloading the picture. Shift+A brings the picture back for the current video. Each profile remembers its own choice.",
+                ),
+                audio_only,
+                &tr(locale, "Always play audio only"),
+            ) {
+                actions.push(Action::SetAlwaysAudioOnly(!audio_only));
+            }
+            ui.add_space(12.0);
             let look_ahead = state.settings.look_ahead;
             if switch_row(
                 ui,

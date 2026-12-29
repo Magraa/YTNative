@@ -147,9 +147,14 @@ Bis zu zwei inaktive Videos bleiben fünf Minuten geladen. Bei Speichermangel
 werden sie früher freigegeben, zusammen mit nicht sichtbaren Vorschaubildern;
 die Rückkehr zu einem freigegebenen Video dauert länger.
 Der Nur-Audio-Modus (`Shift+A` oder die Kopfhörer-Schaltfläche in der
-Player-Steuerung) streamt und dekodiert
-nur die Tonspur (`ba/b` und `vid=no`) des aktuellen Videos und kehrt beim Öffnen
-eines anderen Videos oder beim Neustart der App zum normalen Video zurück.
+Player-Steuerung) streamt und dekodiert nur die Tonspur (`ba/b` und `vid=no`)
+des aktuellen Videos und kehrt beim Öffnen eines anderen Videos oder beim
+Neustart der App zum normalen Video zurück. Einstellungen → Wiedergabe →
+**Immer nur Audio abspielen** (standardmäßig aus) öffnet jedes Video und jeden
+Short auf diese Weise; `Shift+A` oder die Schaltfläche bringt das Bild dann
+nur für das aktuelle Video zurück. Ein Video-Tab, zu dem Sie zurückkehren,
+bleibt, wie Sie ihn verlassen haben, und jedes Profil merkt sich seine eigene
+Auswahl.
 
 Einstellungen → Wiedergabe → **Nächste Videos vorbereiten** (standardmäßig an)
 fragt Videos ab, bevor Sie sie öffnen, denn das Finden der Streams macht den
@@ -332,11 +337,26 @@ eigenen Verlauf, eigenes „Später ansehen“, eigene Playlists, ausgeblendete
 Videos, blockierte Kanäle, offene Tabs und Themen für **Für dich**. Ohne
 Anmeldung stammt sein **Für dich** aus den Videos, die YouTube als verwandt
 mit dem in diesem Profil Angesehenen nennt, und aus den von Ihnen gewählten
-Themen; je mehr Sie darin ansehen, desto besser passt es. Einstellungen und
-Downloads gelten für alle Profile. Ein Konto, bei dem Sie sich anmelden,
-gehört zum verwendeten Profil; ein Profil kann also auch ein eigenes Konto
-haben. Eine Sicherung der Mediathek enthält das verwendete Profil. Zehn
-Profile sind möglich, und das Entfernen eines Profils löscht seine Listen.
+Themen; je mehr Sie darin ansehen, desto besser passt es. Auch die Auswahl bei
+**Empfehlungen** und **Immer nur Audio abspielen** gehört zum Profil; die
+übrigen Einstellungen und die Downloads gelten für alle Profile. Ein Konto,
+bei dem Sie sich anmelden, gehört zum verwendeten Profil; ein Profil kann also
+auch ein eigenes Konto haben. Ein Profil, das Sie angemeldet erstellen,
+verwendet dasselbe Google-Konto weiter, sofern Sie das neben seinem Namen
+nicht ausschalten; sein **Für dich** beginnt dann mit **Dieses
+YTNative-Profil**. Eine Sicherung der Mediathek enthält das verwendete Profil.
+Zehn Profile sind möglich, und das Entfernen eines Profils löscht seine
+Listen.
+
+**Empfehlungen**, unter den Profilen auf der Kontoseite, legt fest, woher das
+**Für dich** des Profils kommt. **Google-Konto** zeigt die Empfehlungen von
+YouTube für das angemeldete Konto; hat YouTube keine, sagt YTNative das und
+zeigt keine andere Liste an ihrer Stelle. **Dieses YTNative-Profil** verwendet
+nur, was Sie in diesem Profil angesehen haben, und dessen Themen, auch wenn
+Sie angemeldet sind. Eine Änderung lädt **Für dich** sofort neu. Ohne
+Anmeldung funktioniert nur **Dieses YTNative-Profil**. „Mag ich“, die
+Playlists des Kontos und die Wiedergabe mit Anmeldung verwenden bei beiden das
+Google-Konto.
 
 **Mit Ihren YouTube-Konten** wird jedes Konto benannt und unter einem eigenen
 Eintrag im Schlüsselbund gespeichert: Fügen Sie mehrere hinzu, wechseln Sie auf
@@ -446,13 +466,17 @@ filtert nur vorhandene Vorschläge aus dem Verlauf. Wählen Sie ein Thema (oder
 erlauben Sie die Suche nach eigenen Interessen), um neue Vorschläge mit der
 gewählten Dauer abzurufen.
 
-Bei Anmeldung bleiben YouTube-Empfehlungen der Standard. Wählen Sie
-**Lokale Rangfolge statt YouTube-Empfehlungen verwenden**, um die Einstellungen
-auf den Feed anzuwenden. Aktivieren Sie **Eigene Interessen ohne Wiedergabeverlauf auf YouTube suchen (ohne Anmeldung)**, um bei fehlendem geeignetem
-Wiedergabeverlauf nach eigenen Interessen zu suchen. Aktivieren Sie **Eigene Interessen mit Wiedergabeverlauf auf YouTube suchen (ohne Anmeldung)**
-separat für die Suche bei geeignetem Verlauf. Beide Optionen erlauben bis zu drei
-eigene Begriffe innerhalb der Grenze von fünf Themensuchen pro Aktualisierung.
-Stumme Begriffe verlassen das Gerät nie.
+Bei Anmeldung bleiben YouTube-Empfehlungen der Standard, und diese
+Einstellungen sind ausgegraut, weil YouTube die Videos auswählt. Wählen Sie
+**Lokale Rangfolge statt YouTube-Empfehlungen verwenden**, um sie auf den Feed
+anzuwenden. Es ist dieselbe Einstellung wie **Empfehlungen** auf der
+Kontoseite: Eine Änderung hier gilt auch dort. Aktivieren Sie **Eigene
+Interessen ohne Wiedergabeverlauf auf YouTube suchen (ohne Anmeldung)**, um
+bei fehlendem geeignetem Wiedergabeverlauf nach eigenen Interessen zu suchen.
+Aktivieren Sie **Eigene Interessen mit Wiedergabeverlauf auf YouTube suchen
+(ohne Anmeldung)** separat für die Suche bei geeignetem Verlauf. Beide
+Optionen erlauben bis zu drei eigene Begriffe innerhalb der Grenze von fünf
+Themensuchen pro Aktualisierung. Stumme Begriffe verlassen das Gerät nie.
 
 ## Benachrichtigungen über neue Uploads
 

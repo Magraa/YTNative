@@ -2544,3 +2544,51 @@ msgstr "YouTube bittet für diese Verbindung um Bestätigung, dass Sie kein Bot 
 
 msgid "YouTube asked to confirm you are not a bot even though you are signed in. Check that youtube.com works in your browser, or try again later."
 msgstr "YouTube bittet um Bestätigung, dass Sie kein Bot sind, obwohl Sie angemeldet sind. Prüfen Sie, ob youtube.com in Ihrem Browser funktioniert, oder versuchen Sie es später erneut."
+
+msgid "Recommendations"
+msgstr "Empfehlungen"
+
+msgid "Google account"
+msgstr "Google-Konto"
+
+msgid "This YTNative profile"
+msgstr "Dieses YTNative-Profil"
+
+msgid "Where For you comes from. Each profile remembers its own choice. Likes, the account's playlists and signed-in playback use your Google account with either one."
+msgstr "Woher „Für dich“ kommt. Jedes Profil merkt sich seine eigene Auswahl. „Mag ich“, die Playlists des Kontos und die Wiedergabe mit Anmeldung verwenden bei beiden Ihr Google-Konto."
+
+msgid "YouTube's recommendations for “{name}”."
+msgstr "Die Empfehlungen von YouTube für „{name}“."
+
+msgid "YouTube's recommendations for your account."
+msgstr "Die Empfehlungen von YouTube für Ihr Konto."
+
+msgid "Sign in to a Google account to use this."
+msgstr "Melden Sie sich bei einem Google-Konto an, um dies zu verwenden."
+
+msgid "Only from what you watched in “{name}” and the topics you chose, even while you are signed in."
+msgstr "Nur aus dem, was Sie in „{name}“ angesehen haben, und den gewählten Themen, auch wenn Sie angemeldet sind."
+
+msgid "The topics on Home are greyed out: YouTube chooses these videos, and topics only shape the profile's own recommendations."
+msgstr "Die Themen auf der Startseite sind ausgegraut: YouTube wählt diese Videos aus, und Themen beeinflussen nur die eigenen Empfehlungen des Profils."
+
+msgid "These are greyed out because For you uses your Google account: YouTube chooses the videos. Turn the switch above on to use them."
+msgstr "Diese Einstellungen sind ausgegraut, weil „Für dich“ Ihr Google-Konto verwendet: YouTube wählt die Videos aus. Schalten Sie den Schalter oben ein, um sie zu verwenden."
+
+msgid "YouTube has no recommendations for your Google account now. It may need some watch history first."
+msgstr "YouTube hat gerade keine Empfehlungen für Ihr Google-Konto. Möglicherweise braucht es zuerst etwas Wiedergabeverlauf."
+
+msgid "Use this YTNative profile's"
+msgstr "Die dieses YTNative-Profils verwenden"
+
+msgid "Keep using “{name}” in the new profile"
+msgstr "„{name}“ im neuen Profil weiterverwenden"
+
+msgid "Its For you starts on “This YTNative profile”. When off, the new profile starts signed out."
+msgstr "Sein „Für dich“ beginnt mit „Dieses YTNative-Profil“. Wenn ausgeschaltet, ist das neue Profil anfangs abgemeldet."
+
+msgid "Always play audio only"
+msgstr "Immer nur Audio abspielen"
+
+msgid "Every video and Short opens with its sound only, without downloading the picture. Shift+A brings the picture back for the current video. Each profile remembers its own choice."
+msgstr "Jedes Video und jeder Short öffnet nur mit Ton, ohne das Bild herunterzuladen. Shift+A bringt das Bild für das aktuelle Video zurück. Jedes Profil merkt sich seine eigene Auswahl."

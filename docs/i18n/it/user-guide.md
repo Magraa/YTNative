@@ -139,10 +139,14 @@ e torna ai limiti scelti per un minuto ogni volta che la riproduzione si blocca.
 Fino a due video inattivi restano caricati per cinque minuti. Se la memoria
 scarseggia, vengono liberati prima, insieme alle miniature fuori schermo;
 tornare a un video liberato richiede più tempo.
-La modalità Solo audio (`Shift+A` o il pulsante delle cuffie nei controlli del player)
-scarica e decodifica
-solo la traccia audio (`ba/b` e `vid=no`) del video corrente e torna al video
-standard quando apri un altro video o riavvii l'app.
+La modalità Solo audio (`Shift+A` o il pulsante delle cuffie nei controlli del
+player) scarica e decodifica solo la traccia audio (`ba/b` e `vid=no`) del
+video corrente e torna al video standard quando apri un altro video o riavvii
+l'app. Impostazioni → Riproduzione → **Riproduci sempre solo l'audio**
+(disattivato per impostazione predefinita) apre così ogni video e ogni Short;
+`Shift+A` o il pulsante riportano allora l'immagine solo per il video
+corrente. Una scheda video a cui torni resta come l'hai lasciata, e ogni
+profilo ricorda la propria scelta.
 
 Impostazioni → Riproduzione → **Prepara i prossimi video** (attivo per
 impostazione predefinita) cerca i video prima che tu li apra, perché trovare i
@@ -321,10 +325,24 @@ iscrizioni, cronologia, Guarda più tardi, playlist, video nascosti, canali
 bloccati, schede aperte e argomenti di **Per te**. Senza accesso, il suo **Per
 te** viene dai video che YouTube indica come correlati a ciò che hai guardato
 in quel profilo e dagli argomenti che scegli; più guardi in quel profilo,
-meglio si adatta. Impostazioni e download sono condivisi. L'account con cui
-accedi appartiene al profilo in uso, quindi un profilo può avere anche un
-proprio account. Il backup della raccolta contiene il profilo in uso. Ci
-possono essere dieci profili, e rimuoverne uno elimina i suoi elenchi.
+meglio si adatta. Anche le scelte **Consigli** e **Riproduci sempre solo
+l'audio** appartengono al profilo; le altre impostazioni e i download sono
+condivisi. L'account con cui accedi appartiene al profilo in uso, quindi un
+profilo può avere anche un proprio account. Un profilo creato dopo l'accesso
+continua a usare lo stesso account Google, a meno che tu non lo disattivi
+accanto al suo nome; il suo **Per te** parte allora da **Questo profilo
+YTNative**. Il backup della raccolta contiene il profilo in uso. Ci possono
+essere dieci profili, e rimuoverne uno elimina i suoi elenchi.
+
+**Consigli**, sotto i profili nella pagina dell'account, sceglie da dove viene
+il **Per te** del profilo. **Account Google** mostra i consigli di YouTube per
+l'account con cui hai effettuato l'accesso; se YouTube non ne ha, YTNative lo
+segnala e non mostra un altro elenco al loro posto. **Questo profilo
+YTNative** usa solo ciò che hai guardato in questo profilo e i suoi argomenti,
+anche dopo l'accesso. Una modifica ricarica subito **Per te**. Senza accesso
+funziona solo **Questo profilo YTNative**. I Mi piace, le playlist
+dell'account e la riproduzione con accesso usano l'account Google con entrambe
+le scelte.
 
 **Con i tuoi account YouTube**, ogni account ha un nome ed è conservato nel
 portachiavi in una voce propria: aggiungine diversi, passa dall'uno all'altro dalla
@@ -430,13 +448,18 @@ esclude i video di durata sconosciuta. La durata filtra solo i video già sugger
 in base alla cronologia. Scegli un argomento (o attiva la ricerca di interessi
 personalizzati) per trovare nuovi video della durata selezionata.
 
-Dopo l’accesso, i consigli di YouTube rimangono la scelta predefinita. Attiva
-**Usa la classifica locale invece dei consigli di YouTube** per applicare le
-impostazioni al feed. Attiva **Cerca interessi personalizzati su YouTube senza cronologia di visualizzazione (senza accesso)** per cercare interessi personalizzati in
-assenza di una cronologia di visualizzazione utilizzabile. Attiva separatamente
-**Cerca interessi personalizzati su YouTube con cronologia di visualizzazione (senza accesso)** per cercarli quando la cronologia è utilizzabile. Entrambe le opzioni
-consentono fino a tre termini personalizzati entro il limite di cinque ricerche
-di argomenti per aggiornamento. I termini silenziati non lasciano mai il dispositivo.
+Dopo l’accesso, i consigli di YouTube rimangono la scelta predefinita, e
+queste impostazioni sono disattivate perché YouTube sceglie i video. Attiva
+**Usa la classifica locale invece dei consigli di YouTube** per applicarle al
+feed. È la stessa impostazione di **Consigli** nella pagina dell'account:
+cambiandone una cambia anche l'altra. Attiva **Cerca interessi personalizzati
+su YouTube senza cronologia di visualizzazione (senza accesso)** per cercare
+interessi personalizzati in assenza di una cronologia di visualizzazione
+utilizzabile. Attiva separatamente **Cerca interessi personalizzati su YouTube
+con cronologia di visualizzazione (senza accesso)** per cercarli quando la
+cronologia è utilizzabile. Entrambe le opzioni consentono fino a tre termini
+personalizzati entro il limite di cinque ricerche di argomenti per
+aggiornamento. I termini silenziati non lasciano mai il dispositivo.
 
 ## Avvisi di nuovi caricamenti
 

@@ -143,10 +143,14 @@ la tasa de bits, y vuelve a los límites elegidos durante un minuto cada vez que
 se interrumpe la reproducción. Hasta dos vídeos inactivos permanecen cargados
 durante cinco minutos. Si queda poca memoria, se liberan antes, junto con las
 miniaturas fuera de la vista; volver a un vídeo liberado tarda más.
-El modo solo audio (`Shift+A` o el botón de los auriculares en los controles del
-reproductor) transmite y decodifica
-solo la pista de audio (`ba/b` y `vid=no`) del vídeo actual, y vuelve al vídeo
-estándar al abrir otro vídeo o reiniciar la app.
+El modo solo audio (`Shift+A` o el botón de los auriculares en los controles
+del reproductor) transmite y decodifica solo la pista de audio (`ba/b` y
+`vid=no`) del vídeo actual, y vuelve al vídeo estándar al abrir otro vídeo o
+reiniciar la app. Configuración → Reproducción → **Reproducir siempre solo el
+audio** (desactivado de forma predeterminada) abre así todos los vídeos y
+Shorts; `Shift+A` o el botón recuperan entonces la imagen solo en el vídeo
+actual. Una pestaña de vídeo a la que vuelves sigue como la dejaste, y cada
+perfil recuerda su propia elección.
 
 Configuración → Reproducción → **Preparar los próximos vídeos** (activado de
 forma predeterminada) consulta los vídeos antes de que los abras, porque
@@ -324,11 +328,25 @@ suscripciones, historial, Ver más tarde, listas de reproducción, vídeos
 ocultos, canales bloqueados, pestañas abiertas y temas de **Para ti**. Sin
 cuenta, su **Para ti** sale de los vídeos que YouTube muestra como
 relacionados con lo que viste en ese perfil y de los temas que elijas; cuanto
-más ves en él, mejor se ajusta. La configuración y las descargas se comparten.
-La cuenta en la que inicias sesión pertenece al perfil en uso, así que un
-perfil también puede tener su propia cuenta. La copia de seguridad de la
+más ves en él, mejor se ajusta. Las opciones **Recomendaciones** y
+**Reproducir siempre solo el audio** también pertenecen al perfil; el resto de
+la configuración y las descargas se comparten. La cuenta en la que inicias
+sesión pertenece al perfil en uso, así que un perfil también puede tener su
+propia cuenta. Un perfil creado con la sesión iniciada sigue usando la misma
+cuenta de Google, salvo que lo desactives junto a su nombre; su **Para ti**
+empieza entonces en **Este perfil de YTNative**. La copia de seguridad de la
 biblioteca contiene el perfil en uso. Puede haber diez perfiles, y al quitar
 uno se borran sus listas.
+
+**Recomendaciones**, debajo de los perfiles en la página de la cuenta, elige
+de dónde sale el **Para ti** del perfil. **Cuenta de Google** muestra las
+recomendaciones de YouTube para la cuenta con la sesión iniciada; si YouTube
+no tiene ninguna, YTNative lo indica y no muestra otra lista en su lugar.
+**Este perfil de YTNative** usa solo lo que viste en este perfil y sus temas,
+incluso con la sesión iniciada. Un cambio recarga **Para ti** al instante. Sin
+sesión, solo funciona **Este perfil de YTNative**. Los «Me gusta», las listas
+de reproducción de la cuenta y la reproducción con sesión usan la cuenta de
+Google con cualquiera de las dos opciones.
 
 **Con tus cuentas de YouTube**, cada cuenta tiene un nombre y se guarda en el
 depósito de claves con su propia entrada: añade varias, cambia de una a otra desde la
@@ -439,13 +457,18 @@ los vídeos existentes basados en el historial. Elige un tema (o activa la
 búsqueda de intereses personalizados) para obtener vídeos nuevos con la
 duración elegida.
 
-Con una sesión iniciada, las recomendaciones de YouTube siguen siendo la opción
-predeterminada. Activa **Usar la clasificación local en vez de las recomendaciones de YouTube**
-para aplicar los ajustes al feed. Activa **Buscar intereses personalizados en YouTube sin historial de reproducción (sin sesión)** para buscar intereses personalizados
-si no hay un historial de reproducción apto. Activa **Buscar intereses personalizados en YouTube con historial de reproducción (sin sesión)** por separado para
-buscarlos cuando sí lo haya. Ambas opciones permiten hasta tres términos propios
-dentro del límite de cinco búsquedas de temas por actualización. Los términos
-silenciados nunca salen del dispositivo.
+Con una sesión iniciada, las recomendaciones de YouTube siguen siendo la
+opción predeterminada, y estos ajustes aparecen atenuados porque YouTube elige
+los vídeos. Activa **Usar la clasificación local en vez de las recomendaciones
+de YouTube** para aplicarlos al feed. Es la misma opción que
+**Recomendaciones** en la página de la cuenta: al cambiar una, cambia la otra.
+Activa **Buscar intereses personalizados en YouTube sin historial de
+reproducción (sin sesión)** para buscar intereses personalizados si no hay un
+historial de reproducción apto. Activa **Buscar intereses personalizados en
+YouTube con historial de reproducción (sin sesión)** por separado para
+buscarlos cuando sí lo haya. Ambas opciones permiten hasta tres términos
+propios dentro del límite de cinco búsquedas de temas por actualización. Los
+términos silenciados nunca salen del dispositivo.
 
 ## Avisos de nuevas subidas
 

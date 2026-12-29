@@ -25,6 +25,7 @@ pub(super) struct RawLibrary {
     hidden_videos: Vec<String>,
     blocked_channels: Vec<Channel>,
     open_tabs: Vec<Video>,
+    always_audio_only: bool,
     account: Option<AccountSource>,
     playlists: Vec<DevicePlaylist>,
 }
@@ -52,6 +53,7 @@ impl From<RawLibrary> for Library {
             hidden_videos: Arc::new(raw.hidden_videos),
             blocked_channels: Arc::new(raw.blocked_channels),
             open_tabs: Arc::new(super::normalize_open_tabs(raw.open_tabs)),
+            always_audio_only: raw.always_audio_only,
             migrated_playlist_ids: false,
             account: raw.account,
             watched_ids: Arc::new(HashMap::new()),

@@ -4,6 +4,20 @@ What each version of YTNative changed. Credits are in [NOTICE.md](NOTICE.md).
 
 ## [Unreleased]
 
+### Added
+- **Recommendations** on the account page chooses where **For you** comes from:
+  your Google account, or only what you watched in the YTNative profile. Each
+  profile remembers its own choice, and the switch on Home is the same setting.
+- A profile created while signed in can keep using the same Google account.
+- **Settings → Playback → Always play audio only** opens every video with its
+  sound only. Each profile remembers its own choice.
+
+### Changed
+- When YouTube has no recommendations for the account, **For you** says so and
+  offers the profile's own. Before, it showed them without being asked.
+- Changing where **For you** comes from reloads it at once.
+- The next videos are looked up ahead in audio-only mode too.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

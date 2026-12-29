@@ -147,11 +147,14 @@ et au débit, et revient aux limites choisies pendant une minute chaque fois que
 la lecture se bloque. Jusqu'à deux vidéos inactives restent chargées cinq
 minutes. Si la mémoire manque, elles sont libérées plus tôt, avec les miniatures
 hors écran ; revenir à une vidéo libérée prend plus de temps.
-Le mode audio seul (`Shift+A` ou le bouton casque dans les commandes du lecteur)
-diffuse et décode
-uniquement la piste audio (`ba/b` et `vid=no`) de la vidéo actuelle, et revient
-à la vidéo standard à l'ouverture d'une autre vidéo ou au redémarrage de
-l'application.
+Le mode audio seul (`Shift+A` ou le bouton casque dans les commandes du
+lecteur) diffuse et décode uniquement la piste audio (`ba/b` et `vid=no`) de
+la vidéo actuelle, et revient à la vidéo standard à l'ouverture d'une autre
+vidéo ou au redémarrage de l'application. Paramètres → Lecture → **Toujours
+lire uniquement l'audio** (désactivé par défaut) ouvre ainsi toutes les vidéos
+et tous les Shorts ; `Shift+A` ou le bouton rétablit alors l'image pour la
+vidéo en cours seulement. Un onglet vidéo que vous retrouvez reste tel que
+vous l'avez laissé, et chaque profil retient son propre choix.
 
 Paramètres → Lecture → **Préparer les vidéos suivantes** (activé par défaut)
 recherche les vidéos avant que vous ne les ouvriez, car trouver leurs flux
@@ -340,11 +343,25 @@ propres abonnements, historique, À regarder plus tard, playlists, vidéos
 masquées, chaînes bloquées, onglets ouverts et sujets de **Pour vous**. Sans
 compte, son **Pour vous** vient des vidéos que YouTube indique comme liées à
 ce que vous avez regardé dans ce profil, et des sujets que vous choisissez ;
-plus vous y regardez de vidéos, mieux il vous correspond. Les paramètres et
-les téléchargements sont partagés. Le compte auquel vous vous connectez
-appartient au profil utilisé : un profil peut donc aussi avoir son propre
-compte. Une sauvegarde de la bibliothèque contient le profil utilisé. Il peut
-y avoir dix profils, et en supprimer un efface ses listes.
+plus vous y regardez de vidéos, mieux il vous correspond. Les choix
+**Recommandations** et **Toujours lire uniquement l'audio** appartiennent
+aussi au profil ; les autres paramètres et les téléchargements sont partagés.
+Le compte auquel vous vous connectez appartient au profil utilisé : un profil
+peut donc aussi avoir son propre compte. Un profil créé alors que vous êtes
+connecté continue d'utiliser le même compte Google, sauf si vous désactivez
+cette option à côté de son nom ; son **Pour vous** commence alors sur **Ce
+profil YTNative**. Une sauvegarde de la bibliothèque contient le profil
+utilisé. Il peut y avoir dix profils, et en supprimer un efface ses listes.
+
+**Recommandations**, sous les profils sur la page du compte, définit d'où
+vient le **Pour vous** du profil. **Compte Google** affiche les
+recommandations de YouTube pour le compte connecté ; si YouTube n'en a aucune,
+YTNative l'indique et n'affiche pas d'autre liste à la place. **Ce profil
+YTNative** utilise uniquement ce que vous avez regardé dans ce profil et ses
+sujets, même lorsque vous êtes connecté. Un changement recharge **Pour vous**
+aussitôt. Sans compte, seul **Ce profil YTNative** fonctionne. Les « J'aime »,
+les playlists du compte et la lecture connectée utilisent le compte Google
+dans les deux cas.
 
 **Avec vos comptes YouTube**, chaque compte est nommé et conservé dans le
 trousseau sous sa propre entrée : ajoutez-en plusieurs, passez de l'un à
@@ -460,12 +477,18 @@ recherche de centres d’intérêt personnalisés) pour obtenir de nouvelles vid
 correspondant à la durée choisie.
 
 Lorsque vous êtes connecté, les recommandations YouTube restent la valeur par
-défaut. Activez **Utiliser le classement local au lieu des recommandations YouTube**
-pour appliquer ces réglages au flux. Activez **Rechercher des centres d’intérêt personnalisés sur YouTube sans historique de visionnage (sans compte)** pour rechercher vos centres d’intérêt
-si aucun historique de visionnage n’est exploitable. Activez séparément **Rechercher des centres d’intérêt personnalisés sur YouTube avec un historique de visionnage (sans compte)**
-pour les rechercher quand un historique est exploitable. Chaque option permet
-jusqu’à trois termes personnalisés dans la limite de cinq recherches de sujets
-par actualisation. Les termes masqués ne quittent jamais l’appareil.
+défaut, et ces réglages sont grisés, car YouTube choisit les vidéos. Activez
+**Utiliser le classement local au lieu des recommandations YouTube** pour les
+appliquer au flux. C'est le même réglage que **Recommandations** sur la page
+du compte : modifier l'un modifie l'autre. Activez **Rechercher des centres
+d’intérêt personnalisés sur YouTube sans historique de visionnage (sans
+compte)** pour rechercher vos centres d’intérêt si aucun historique de
+visionnage n’est exploitable. Activez séparément **Rechercher des centres
+d’intérêt personnalisés sur YouTube avec un historique de visionnage (sans
+compte)** pour les rechercher quand un historique est exploitable. Chaque
+option permet jusqu’à trois termes personnalisés dans la limite de cinq
+recherches de sujets par actualisation. Les termes masqués ne quittent jamais
+l’appareil.
 
 ## Alertes de nouvelles vidéos
 

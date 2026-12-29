@@ -557,47 +557,69 @@ fn dearrow_settings_show_switches_and_video_id_disclosure() {
     );
 }
 
+/// What a click on the switch of the Playback row `label` does.
+fn click_playback_switch(state: &State, label: &str) -> Vec<Action> {
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(900.0, 1600.0));
+    let ctx = egui::Context::default();
+    theme::install_fonts(&ctx);
+    let draw = |events: Vec<egui::Event>| {
+        let mut actions = Vec::new();
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(screen),
+                events,
+                ..Default::default()
+            },
+            |ui| playback(ui, state, &mut actions),
+        );
+        let row = output.shapes.iter().find_map(|shape| match &shape.shape {
+            egui::Shape::Text(text) if text.galley.text() == label => Some(text.pos),
+            _ => None,
+        });
+        output.textures_delta.clear();
+        (actions, row.unwrap_or_else(|| panic!("no {label} row")))
+    };
+    let (_, row) = draw(Vec::new());
+    // The switch is at the row's right end.
+    let pos = egui::pos2(screen.right() - 40.0, row.y + 16.0);
+    let press = |pressed| {
+        vec![
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ]
+    };
+    draw(press(true));
+    draw(press(false)).0
+}
+
 #[test]
 fn the_captions_switch_follows_the_setting_and_turns_it_around() {
-    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(900.0, 1600.0));
     for kept in [None, Some("en".to_owned())] {
-        let ctx = egui::Context::default();
-        theme::install_fonts(&ctx);
         let mut state = State::default();
         state.settings.captions = kept.clone();
-        let draw = |events: Vec<egui::Event>| {
-            let mut actions = Vec::new();
-            let mut output = ctx.run_ui(
-                egui::RawInput {
-                    screen_rect: Some(screen),
-                    events,
-                    ..Default::default()
-                },
-                |ui| playback(ui, &state, &mut actions),
-            );
-            let row = output.shapes.iter().find_map(|shape| match &shape.shape {
-                egui::Shape::Text(text) if text.galley.text() == "Captions" => Some(text.pos),
-                _ => None,
-            });
-            output.textures_delta.clear();
-            (actions, row.expect("a Captions row"))
-        };
-        let (_, row) = draw(Vec::new());
-        // The switch is at the row's right end.
-        let pos = egui::pos2(screen.right() - 40.0, row.y + 16.0);
-        let press = |pressed| {
-            vec![
-                egui::Event::PointerMoved(pos),
-                egui::Event::PointerButton {
-                    pos,
-                    button: egui::PointerButton::Primary,
-                    pressed,
-                    modifiers: egui::Modifiers::NONE,
-                },
-            ]
-        };
-        draw(press(true));
-        let (actions, _) = draw(press(false));
-        assert_eq!(actions, [Action::SetCaptions(kept.is_none())]);
+        assert_eq!(
+            click_playback_switch(&state, "Captions"),
+            [Action::SetCaptions(kept.is_none())]
+        );
+    }
+}
+
+#[test]
+fn the_audio_only_switch_follows_the_profile_and_turns_it_around() {
+    let mut state = State::default();
+    assert!(!state.library.always_audio_only, "off by default");
+    for on in [false, true] {
+        state.library.always_audio_only = on;
+        // The video playing has a mode of its own.
+        state.audio_only = !on;
+        assert_eq!(
+            click_playback_switch(&state, "Always play audio only"),
+            [Action::SetAlwaysAudioOnly(!on)]
+        );
     }
 }

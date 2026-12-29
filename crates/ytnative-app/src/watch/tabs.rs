@@ -21,6 +21,12 @@ impl State {
         muted && self.sponsor_muted.is_none()
     }
 
+    /// Whether a video opens with its sound only: a tab as it was left, any
+    /// other video as the profile has it.
+    pub(super) fn opens_audio_only(&self, left: Option<&PlaybackSnapshot>) -> bool {
+        left.map_or(self.library.always_audio_only, |left| left.audio_only)
+    }
+
     /// Hands over what the playing video plays from, leaving nothing.
     pub(super) fn take_playing_context(&mut self) -> PlayingContext {
         PlayingContext {

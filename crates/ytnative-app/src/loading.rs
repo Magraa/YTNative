@@ -272,10 +272,32 @@ impl State {
             && previous.topic_queries(has_history) == preferences.topic_queries(has_history)
     }
 
-    fn should_request_account_for_you(&self, force: bool) -> bool {
-        self.signed_in()
-            && !self.settings.recommendations.prefer_local
-            && (force || self.for_you_source != Some(Source::Device))
+    /// Whether For you has YouTube's recommendations for the account, and not
+    /// those made here from the profile's history and topics. One never
+    /// stands in for the other.
+    pub fn for_you_from_account(&self) -> bool {
+        self.signed_in() && !self.settings.recommendations.prefer_local
+    }
+
+    /// Puts `preferences` in use and drops the recommendations they make
+    /// old, with any answer on its way. Returns whether For you now comes
+    /// from the other source.
+    fn use_recommendations(
+        &mut self,
+        preferences: ytnative_storage::settings::Recommendations,
+        generations: &mut HashMap<Slot, u64>,
+    ) -> bool {
+        let from_account = self.for_you_from_account();
+        self.settings.recommendations = preferences;
+        let moved = from_account != self.for_you_from_account();
+        if moved {
+            self.for_you_source = None;
+        }
+        // The rest of the preferences say nothing about the account's.
+        if moved || !from_account {
+            self.invalidate_local_for_you(generations);
+        }
+        moved
     }
 
     /// Defers signed-out Home loads while an account sign-in or startup

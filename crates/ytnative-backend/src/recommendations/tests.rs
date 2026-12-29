@@ -765,3 +765,19 @@ async fn revoked_topic_consent_does_not_trigger_network_or_paused_error() {
     .unwrap();
     assert_eq!(videos[0].id, "cached-seed");
 }
+
+#[test]
+fn an_account_without_recommendations_gets_none_made_here() {
+    let Ok(Payload::ForYou {
+        videos,
+        from_account: true,
+        partial: false,
+        ..
+    }) = from_account(Ok((Vec::new(), None)))
+    else {
+        panic!("an empty answer is still the account's");
+    };
+    assert!(videos.is_empty());
+    let error = "Could not complete the YouTube request. Retry.";
+    assert_eq!(from_account(Err(error.into())).err().unwrap(), error);
+}

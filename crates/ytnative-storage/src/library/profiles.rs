@@ -61,6 +61,7 @@ pub(super) struct Shelf {
     alerts_seen_at: Option<i64>,
     alerts_notified_at: Option<i64>,
     active_account: Option<u32>,
+    always_audio_only: bool,
     /// The settings file has those of the profile in use.
     recommendations: Recommendations,
 }
@@ -124,6 +125,20 @@ impl Library {
             ..Shelf::default()
         });
         Some(id)
+    }
+
+    /// Lets the waiting profile `id` use the account in use too. Its For you
+    /// starts on what is watched in it, or it would show the same videos as
+    /// this one.
+    pub fn share_account(&mut self, id: u32) {
+        let account = self.active_account;
+        if let Some(shelf) = Arc::make_mut(&mut self.profiles)
+            .iter_mut()
+            .find(|shelf| shelf.profile.id == id)
+        {
+            shelf.active_account = account;
+            shelf.recommendations.prefer_local = true;
+        }
     }
 
     fn next_profile_id(&self) -> Option<u32> {
@@ -193,6 +208,10 @@ impl Library {
                 next.alerts_notified_at,
             ),
             active_account: std::mem::replace(&mut self.active_account, next.active_account),
+            always_audio_only: std::mem::replace(
+                &mut self.always_audio_only,
+                next.always_audio_only,
+            ),
             recommendations,
         };
         Arc::make_mut(&mut self.profiles)[at] = left;
@@ -388,6 +407,53 @@ mod tests {
         assert!(library.accounts.is_empty());
         library.switch_profile(1, Recommendations::default());
         assert_eq!(library.active_account, None);
+    }
+
+    #[test]
+    fn a_shared_account_starts_the_new_profile_on_its_own_recommendations() {
+        let mut library = Library {
+            active_account: Some(7),
+            ..Library::default()
+        };
+        let alone = library.add_profile("Alone").unwrap();
+        let shared = library.add_profile("Shared").unwrap();
+        library.share_account(shared);
+
+        let account_feed = Recommendations::default();
+        let new = library
+            .switch_profile(shared, account_feed.clone())
+            .unwrap();
+        assert_eq!(library.active_account, Some(7));
+        assert!(new.prefer_local);
+        assert!(library.history().is_empty());
+        let back = library.switch_profile(1, new).unwrap();
+        assert_eq!(back, account_feed, "the first profile keeps its choice");
+        assert_eq!(library.active_account, Some(7));
+        let new = library.switch_profile(alone, back).unwrap();
+        assert_eq!(library.active_account, None);
+        assert!(!new.prefer_local);
+    }
+
+    #[test]
+    fn each_profile_has_its_own_audio_only_choice_and_the_file_keeps_it() {
+        let mut library = Library::default();
+        let music = library.add_profile("Music").unwrap();
+        let written = serde_json::to_value(&library).unwrap();
+        assert!(written.get("always_audio_only").is_none(), "off is default");
+
+        library.switch_profile(music, Recommendations::default());
+        assert!(!library.always_audio_only);
+        library.always_audio_only = true;
+        library.switch_profile(1, Recommendations::default());
+        assert!(!library.always_audio_only);
+
+        let raw = serde_json::to_string(&library).unwrap();
+        let mut library: Library = serde_json::from_str(&raw).unwrap();
+        library.switch_profile(music, Recommendations::default());
+        assert!(library.always_audio_only);
+        let raw = serde_json::to_string(&library).unwrap();
+        let library: Library = serde_json::from_str(&raw).unwrap();
+        assert!(library.always_audio_only);
     }
 
     #[test]

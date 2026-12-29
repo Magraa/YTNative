@@ -138,9 +138,12 @@ reprodução trava. Até dois vídeos inativos ficam carregados por cinco minuto
 Quando há pouca memória, o app os libera antes, junto com as miniaturas fora
 da tela; voltar a um vídeo liberado demora mais.
 O modo apenas áudio (`Shift+A` ou o botão de fones de ouvido nos controles do
-player) transmite e decodifica
-apenas a faixa de áudio (`ba/b` e `vid=no`) do vídeo atual, voltando ao vídeo
-normal ao abrir outro vídeo ou reiniciar o app.
+player) transmite e decodifica apenas a faixa de áudio (`ba/b` e `vid=no`) do
+vídeo atual, voltando ao vídeo normal ao abrir outro vídeo ou reiniciar o app.
+Configurações → Reprodução → **Sempre reproduzir apenas o áudio** (desativado
+por padrão) faz todo vídeo e Short abrir assim; `Shift+A` ou o botão então
+trazem a imagem de volta só no vídeo atual. Uma aba de vídeo à qual você volta
+fica como você a deixou, e cada perfil lembra a própria escolha.
 
 Configurações → Reprodução → **Preparar os próximos vídeos** (ativado por
 padrão) consulta os vídeos antes de você abri-los, porque encontrar os streams
@@ -313,11 +316,24 @@ comandos. Cada perfil tem suas próprias inscrições, histórico, Assistir mais
 tarde, playlists, vídeos ocultos, canais bloqueados, abas abertas e temas de
 **Para você**. Sem conta, o **Para você** dele vem dos vídeos que o YouTube
 lista como relacionados ao que você assistiu nesse perfil e dos temas que você
-escolhe; quanto mais você assiste nele, melhor ele se ajusta. As configurações
-e os downloads são compartilhados. A conta em que você entra pertence ao
-perfil em uso, então um perfil também pode ter a própria conta. O backup da
+escolhe; quanto mais você assiste nele, melhor ele se ajusta. As escolhas de
+**Recomendações** e **Sempre reproduzir apenas o áudio** também pertencem ao
+perfil; as outras configurações e os downloads são compartilhados. A conta em
+que você entra pertence ao perfil em uso, então um perfil também pode ter a
+própria conta. Um perfil criado com a conta conectada continua usando a mesma
+conta do Google, a menos que você desative isso ao lado do nome dele; o **Para
+você** dele então começa em **Este perfil do YTNative**. O backup da
 biblioteca contém o perfil em uso. Pode haver dez perfis, e remover um exclui
 as listas dele.
+
+**Recomendações**, abaixo dos perfis na página da conta, define de onde vem o
+**Para você** do perfil. **Conta do Google** mostra as recomendações do
+YouTube para a conta conectada; se o YouTube não tiver nenhuma, o YTNative
+avisa e não mostra outra lista no lugar. **Este perfil do YTNative** usa só o
+que você assistiu neste perfil e os tópicos dele, mesmo com a conta conectada.
+Uma mudança recarrega o **Para você** na hora. Sem conta, só **Este perfil do
+YTNative** funciona. As curtidas, as playlists da conta e a reprodução com
+login usam a conta do Google com qualquer uma das escolhas.
 
 **Com suas contas do YouTube**, cada conta tem um nome e é guardada no
 chaveiro em uma entrada própria: adicione várias, troque pela página da conta
@@ -423,13 +439,17 @@ desconhecida. A duração só filtra os vídeos já sugeridos com base no histó
 Selecione um tópico (ou ative a busca por interesses personalizados) para buscar
 novos vídeos com a duração escolhida.
 
-Com a conta conectada, as recomendações do YouTube continuam sendo o padrão;
-ative **Usar ranking local em vez das recomendações do YouTube** para aplicar
-essas preferências ao feed. Ative **Buscar interesses personalizados no YouTube sem histórico de exibição (sem login)** para buscar interesses personalizados
-quando não houver histórico de exibição elegível. Ative **Buscar interesses personalizados no YouTube com histórico de exibição (sem login)** separadamente
-para buscá-los quando houver histórico elegível. Cada opção permite até três
-termos personalizados dentro do limite de cinco buscas de tópicos por
-atualização. Os termos silenciados nunca saem do dispositivo.
+Com a conta conectada, as recomendações do YouTube continuam sendo o padrão, e
+estas preferências ficam esmaecidas porque o YouTube escolhe os vídeos. Ative
+**Usar ranking local em vez das recomendações do YouTube** para aplicá-las ao
+feed. É a mesma opção de **Recomendações** na página da conta: mudar uma muda
+a outra. Ative **Buscar interesses personalizados no YouTube sem histórico de
+exibição (sem login)** para buscar interesses personalizados quando não houver
+histórico de exibição elegível. Ative **Buscar interesses personalizados no
+YouTube com histórico de exibição (sem login)** separadamente para buscá-los
+quando houver histórico elegível. Cada opção permite até três termos
+personalizados dentro do limite de cinco buscas de tópicos por atualização. Os
+termos silenciados nunca saem do dispositivo.
 
 ## Alertas de novos vídeos
 

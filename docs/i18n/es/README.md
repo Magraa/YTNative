@@ -92,10 +92,10 @@ del clic. [Cómo funciona y cómo desactivarlo](user-guide.md#ejecución).
 
 | Área | En YTNative |
 |---|---|
-| Mirar | Vídeo dentro de la ventana, pantalla completa, modo cine, modo solo audio, ventana picture-in-picture separada, Shorts verticales continuos y un minirreproductor compacto |
+| Mirar | Vídeo dentro de la ventana, pantalla completa, modo cine, modo solo audio (para un vídeo o siempre), ventana picture-in-picture separada, Shorts verticales continuos y un minirreproductor compacto |
 | Descubrir | Búsqueda combinada de vídeos y Shorts con filtros, pestañas de canal, listas de reproducción y feeds paginados |
 | Mantener el control | Subtítulos (con ajuste global para activar/desactivar, tamaño y fondo), capítulos, edición de la cola, velocidad por canal, búfer de vídeo configurable, atajos de teclado, paleta de comandos (`Ctrl+K`) y controles multimedia del escritorio |
-| Conservar una biblioteca | Perfiles locales separados sin cuenta, suscripciones en el dispositivo, Ver más tarde, listas locales, historial/reanudación, History sync (sincronización del historial), importación desde Google Takeout y descargas opcionales sin sesión |
+| Conservar una biblioteca | Perfiles locales separados sin cuenta, cada uno con sus propias recomendaciones, suscripciones en el dispositivo, Ver más tarde, listas locales, historial/reanudación, History sync (sincronización del historial), importación desde Google Takeout y descargas opcionales sin sesión |
 | Leer y explorar | Descripciones, comentarios y adjuntos animados; transcripciones, vistas previas en la línea de tiempo, SponsorBlock y DeArrow opcionales |
 | Hacerlo tuyo | Seis idiomas de interfaz (`EN`, `PT-BR`, `ES`, `FR`, `DE`, `IT`), temas claro/oscuro, paletas personalizadas y fuentes del sistema o incluidas |
 

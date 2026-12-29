@@ -240,7 +240,7 @@ impl App {
         let target_audio_only = if promoted_warm {
             self.player.as_ref().is_some_and(Mpv::audio_only)
         } else {
-            playback_snapshot.as_ref().is_some_and(|p| p.audio_only)
+            self.state.opens_audio_only(playback_snapshot.as_ref())
         };
         if self.state.audio_only != target_audio_only
             || (!promoted_warm
@@ -375,17 +375,14 @@ impl App {
                             });
                         let quick = self.quick_lookup.args(video.live).filter(|_| !signed_in);
                         player.set_quick_lookup(quick);
-                        // What was looked up ahead is for the picture.
-                        let ahead = streams.is_none() && quick.is_some() && !target_audio_only;
+                        let ahead = streams.is_none() && quick.is_some();
                         if ahead {
                             looked_up = self.look_ahead.open(&video.id, quality, util::now());
                             streams = looked_up
                                 .as_ref()
                                 .and_then(|loaded| loaded.streams.clone())
-                                .map(|streams| CachedStreams {
-                                    streams,
-                                    quality,
-                                    audio_only: false,
+                                .map(|streams| {
+                                    CachedStreams::looked_up(streams, quality, target_audio_only)
                                 });
                         }
                         self.playback_request = None;

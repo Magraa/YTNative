@@ -56,6 +56,24 @@ pub struct CachedStreams {
 }
 
 impl CachedStreams {
+    /// Streams looked up with the picture, for a video that may play its
+    /// sound only.
+    pub(crate) fn looked_up(
+        streams: ytdlp::StreamUrls,
+        quality: Quality,
+        audio_only: bool,
+    ) -> Self {
+        Self {
+            streams: if audio_only {
+                streams.sound_only()
+            } else {
+                streams
+            },
+            quality,
+            audio_only,
+        }
+    }
+
     /// Whether these cached streams match the requested playback mode and have
     /// enough lifetime left before YouTube's signed expiry.
     pub(crate) fn matches(&self, quality: Quality, audio_only: bool, now: i64) -> bool {

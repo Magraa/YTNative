@@ -522,6 +522,46 @@ fn watch_snapshot_bounds_comments_drops_loading_replies_and_restores_ui_state() 
 }
 
 #[test]
+fn a_video_opens_as_the_profile_has_it_and_a_tab_as_it_was_left() {
+    let mut state = State::default();
+    let left = |audio_only| PlaybackSnapshot {
+        audio_only,
+        ..PlaybackSnapshot::default()
+    };
+    for always in [false, true] {
+        state.library.always_audio_only = always;
+        // Shift+A is for the video playing, not for the next one.
+        state.audio_only = !always;
+        assert_eq!(state.opens_audio_only(None), always);
+        assert!(state.opens_audio_only(Some(&left(true))));
+        assert!(!state.opens_audio_only(Some(&left(false))));
+    }
+}
+
+#[test]
+fn streams_looked_up_ahead_serve_both_modes() {
+    let streams = ytdlp::StreamUrls {
+        primary_url: "https://video.example.invalid/picture".into(),
+        audio_url: Some("https://video.example.invalid/sound".into()),
+        user_agent: None,
+        request_size: None,
+        expires_at: 2_000_000_000,
+    };
+    let quality = Quality::Max(1080);
+    let picture = CachedStreams::looked_up(streams.clone(), quality, false);
+    assert_eq!(picture.streams, streams);
+    assert!(picture.matches(quality, false, 1_999_999_000));
+    let sound = CachedStreams::looked_up(streams, quality, true);
+    assert_eq!(
+        sound.streams.primary_url,
+        "https://video.example.invalid/sound"
+    );
+    assert_eq!(sound.streams.audio_url, None);
+    assert!(sound.matches(quality, true, 1_999_999_000));
+    assert!(!sound.matches(quality, false, 1_999_999_000));
+}
+
+#[test]
 fn tab_snapshot_account_clear_keeps_local_playback_state() {
     let mut snapshot = TabSnapshot {
         playing: PlayingContext {

@@ -76,7 +76,7 @@ fn add_account_form_text_fits_narrow_window() {
     let state = State::default();
     let mut output = ctx.run_ui(
         egui::RawInput {
-            screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(360.0, 1400.0))),
+            screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(360.0, 2000.0))),
             ..Default::default()
         },
         |ui| show(ui, &state, &mut Vec::new()),

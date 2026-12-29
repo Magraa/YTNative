@@ -10,6 +10,8 @@ pub enum ProfileAction {
     Switch(u32),
     /// The name typed for a new one.
     SetNewName(String),
+    /// Whether the new one uses the account in use too.
+    SetKeepAccount(bool),
     /// Makes a profile with the name typed, and uses it.
     Add,
     /// The row being renamed and its text; `None` closes the field.
@@ -27,6 +29,8 @@ pub enum ProfileAction {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ProfileForm {
     pub new_name: String,
+    /// The new profile starts signed out, even while an account is in use.
+    pub signed_out: bool,
     pub renaming: Option<(u32, String)>,
     pub removing: Option<u32>,
 }
@@ -41,6 +45,15 @@ pub fn profile_name(locale: ytnative_i18n::Locale, profile: &Profile) -> std::bo
 }
 
 impl State {
+    /// Makes the profile the form describes. `None` when its name will not do.
+    fn create_profile(&mut self) -> Option<u32> {
+        let id = self.library.add_profile(&self.profile_form.new_name)?;
+        if self.signed_in() && !self.profile_form.signed_out {
+            self.library.share_account(id);
+        }
+        Some(id)
+    }
+
     /// Brings out the profile `id` with its preferences, and closes what
     /// belonged to the one left. Returns `false` when there is nothing to do.
     fn change_profile(&mut self, id: u32) -> bool {
@@ -78,11 +91,10 @@ impl App {
         match action {
             ProfileAction::Switch(id) => self.switch_profile(ctx, id),
             ProfileAction::SetNewName(name) => self.state.profile_form.new_name = name,
+            ProfileAction::SetKeepAccount(keep) => self.state.profile_form.signed_out = !keep,
             ProfileAction::Add => {
-                let name = std::mem::take(&mut self.state.profile_form.new_name);
-                match self.state.library.add_profile(&name) {
-                    Some(id) => self.switch_profile(ctx, id),
-                    None => self.state.profile_form.new_name = name,
+                if let Some(id) = self.state.create_profile() {
+                    self.switch_profile(ctx, id);
                 }
             }
             ProfileAction::SetRenaming(renaming) => {
@@ -205,6 +217,55 @@ mod tests {
         assert!(state.library.watched("lecture0001"));
         assert!(state.change_profile(music));
         assert_eq!(state.settings.recommendations.interests, "jazz");
+    }
+
+    #[test]
+    fn a_new_profile_can_keep_the_account_and_starts_on_its_own_for_you() {
+        let mut state = State {
+            account: AccountState::SignedIn(7),
+            ..State::default()
+        };
+        state.library.active_account = Some(7);
+        for (name, signed_out) in [("Shared", false), ("Alone", true)] {
+            state.profile_form.new_name = name.to_owned();
+            state.profile_form.signed_out = signed_out;
+            let id = state.create_profile().unwrap();
+            assert_eq!(state.create_profile(), None, "the name is taken now");
+            assert!(state.change_profile(id));
+            assert_eq!(
+                state.library.active_account.is_none(),
+                signed_out,
+                "{name} asked for it"
+            );
+            assert_eq!(
+                state.settings.recommendations.prefer_local, !signed_out,
+                "{name} starts on its own only when it shares the account"
+            );
+            assert!(state.change_profile(1));
+            assert_eq!(state.library.active_account, Some(7));
+            assert!(!state.settings.recommendations.prefer_local);
+        }
+
+        // Without an account in use there is none to keep.
+        state.account = AccountState::Failed("expired".to_owned());
+        state.profile_form.new_name = "Later".to_owned();
+        let id = state.create_profile().unwrap();
+        assert!(state.change_profile(id));
+        assert_eq!(state.library.active_account, None);
+    }
+
+    #[test]
+    fn each_profile_remembers_where_its_for_you_comes_from() {
+        let mut state = State {
+            account: AccountState::SignedIn(7),
+            ..State::default()
+        };
+        state.settings.recommendations.prefer_local = true;
+        let music = state.library.add_profile("Music").unwrap();
+        assert!(state.change_profile(music));
+        assert!(state.for_you_from_account());
+        assert!(state.change_profile(1));
+        assert!(!state.for_you_from_account());
     }
 
     #[test]
